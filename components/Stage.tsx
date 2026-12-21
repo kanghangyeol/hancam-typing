@@ -1,0 +1,37 @@
+"use client";
+import Link from 'next/link';
+import { useLang } from './LanguageProvider';
+import { LANGS } from '@/lib/i18n';
+
+/** 16:9 스테이지: 배경 장면 이미지 위에 글자와 버튼을 얹는 공통 구조 */
+export function Stage({ bg, children, showTopBar = true }: {
+  bg: string; children: React.ReactNode; showTopBar?: boolean;
+}) {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div className="stage-wrap">
+      <div className="stage">
+        {/* 배경 이미지는 public/ui/ 에 넣습니다. 없으면 하늘색 배경만 보입니다. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="stage-bg" src={bg} alt="" />
+        <div className="stage-ui">
+          {showTopBar && (
+            <div className="flex items-center justify-between p-[1.2%]">
+              <div className="flex gap-2">
+                <Link href="/home" className="game-btn" aria-label={t.home}>🏠</Link>
+                <Link href="/settings" className="game-btn" aria-label={t.settings}>⚙️</Link>
+              </div>
+              <div className="flex gap-2">
+                {LANGS.map((l) => (
+                  <button key={l.code} onClick={() => setLang(l.code)}
+                    className={`game-btn ${lang === l.code ? 'primary' : ''}`}>{l.label}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="flex-1 min-h-0">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

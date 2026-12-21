@@ -25,6 +25,21 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon public key>
 SUPABASE_SERVICE_ROLE_KEY=<service_role key>
 ```
 
+## 로컬 실행과 배포
+
+```bash
+npm install
+cp .env.example .env.local   # Supabase URL과 키 입력
+npm run dev                  # http://localhost:3000
+npm run build                # 배포 전 빌드 확인
+```
+
+Vercel에서는 이 레포를 Import하고 환경변수 3개
+(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`)를 넣으면 배포됩니다.
+장면 이미지는 [`public/ui/README.md`](public/ui/README.md) 표대로
+`public/ui/`에 넣고 커밋해야 배포 화면에 보입니다.
+
 ## 보안 원칙
 
 - 학생 PIN 원문은 저장하지 않고 서버에서 해시한 값만 저장합니다.

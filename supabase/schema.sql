@@ -165,6 +165,9 @@ create policy game_scores_public_read on public.game_scores
 -- students / typing_records / daily_missions / avatar_unlocks /
 -- admin_audit_logs 는 anon 정책이 없어 직접 접근이 막힙니다.
 -- 학생 명단은 students_public 뷰, 랭킹은 game_rankings 뷰로 읽습니다.
+-- Data API(anon)가 정책이 있는 테이블을 읽을 수 있도록 권한을 명시합니다.
+grant select on public.classes to anon, authenticated;
+grant select on public.game_scores to anon, authenticated;
 grant select on public.students_public to anon, authenticated;
 grant select on public.game_rankings to anon, authenticated;
 
