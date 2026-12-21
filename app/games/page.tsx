@@ -59,9 +59,6 @@ export default function GamesPage() {
             </span>
           </span>
         ))}
-        <span className="absolute left-1/2 bottom-[0.4%] -translate-x-1/2 z-20 pointer-events-none">
-          <Sprite src={SPRITE.logo} className="w-[11cqw] max-h-[5.5cqh]" />
-        </span>
       </div>
     </Stage>
   );

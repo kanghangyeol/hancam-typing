@@ -51,8 +51,8 @@ export default function SignupPage() {
 
   return (
     <Stage bg={UI_ASSETS.characterSelection} hideLogin>
-      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[0.9cqh] px-[17%] overflow-hidden py-[0.5cqh]">
-        <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.firstTime}</h2>
+      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[0.9cqh] px-[17%] overflow-hidden pt-[0.5cqh] pb-[8.5cqh]">
+        <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.signupButton}</h2>
         <div className="flex items-start justify-center gap-[2.5cqw] w-full">
           <div className="flex flex-col items-center gap-[1cqh] w-[52%]">
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name}

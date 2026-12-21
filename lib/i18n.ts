@@ -8,7 +8,7 @@ export const LANGS: { code: Lang; label: string }[] = [
 const ko = {
   title: '한캄타자연습', firstTime: '처음 왔어요', returning: '다시 왔어요', guest: '게스트로 시작',
   home: '홈', settings: '설정', practice: '타자 연습', games: '게임', ranking: '랭킹', records: '내 기록',
-  name: '이름', className: '반', avatar: '아바타', pin: '숫자 4자리 PIN', signup: '가입하기', login: '들어가기', loginButton: '로그인',
+  name: '이름', className: '반', avatar: '아바타', pin: '숫자 4자리 PIN', signup: '가입하기', signupButton: '회원가입', login: '들어가기', loginButton: '로그인',
   score: '점수', time: '시간', combo: '콤보', correct: '정답', wrong: '틀렸어요', start: '시작', again: '다시 하기',
   typeWord: '단어를 입력하세요', chooseWord: '맞는 단어를 고르세요', result: '결과', loading: '불러오는 중…',
   noRanking: '아직 기록이 없어요', demoNotice: '서버 연결 전이라 예시 기록을 보여줍니다',
@@ -54,7 +54,7 @@ export type Dict = typeof ko;
 const km: Dict = {
   title: 'ហាត់វាយអក្សរ', firstTime: 'មកលើកដំបូង', returning: 'មកម្តងទៀត', guest: 'ចាប់ផ្តើមជាភ្ញៀវ',
   home: 'ទំព័រដើម', settings: 'ការកំណត់', practice: 'ហាត់វាយ', games: 'ហ្គេម', ranking: 'ចំណាត់ថ្នាក់', records: 'កំណត់ត្រារបស់ខ្ញុំ',
-  name: 'ឈ្មោះ', className: 'ថ្នាក់', avatar: 'រូបតំណាង', pin: 'លេខសម្ងាត់ ៤ ខ្ទង់', signup: 'ចុះឈ្មោះ', login: 'ចូល', loginButton: 'ចូល',
+  name: 'ឈ្មោះ', className: 'ថ្នាក់', avatar: 'រូបតំណាង', pin: 'លេខសម្ងាត់ ៤ ខ្ទង់', signup: 'ចុះឈ្មោះ', signupButton: 'ចុះឈ្មោះ', login: 'ចូល', loginButton: 'ចូល',
   score: 'ពិន្ទុ', time: 'ពេលវេលា', combo: 'បន្តបន្ទាប់', correct: 'ត្រូវហើយ', wrong: 'ខុសហើយ', start: 'ចាប់ផ្តើម', again: 'លេងម្តងទៀត',
   typeWord: 'វាយពាក្យនេះ', chooseWord: 'ជ្រើសពាក្យដែលត្រូវ', result: 'លទ្ធផល', loading: 'កំពុងផ្ទុក…',
   noRanking: 'មិនទាន់មានកំណត់ត្រាទេ', demoNotice: 'បង្ហាញកំណត់ត្រាឧទាហរណ៍មុនភ្ជាប់ម៉ាស៊ីនមេ',
@@ -99,7 +99,7 @@ const km: Dict = {
 const en: Dict = {
   title: 'HanCam Typing', firstTime: 'First time here', returning: 'I have been here', guest: 'Start as guest',
   home: 'Home', settings: 'Settings', practice: 'Typing practice', games: 'Games', ranking: 'Ranking', records: 'My records',
-  name: 'Name', className: 'Class', avatar: 'Avatar', pin: '4-digit PIN', signup: 'Sign up', login: 'Enter', loginButton: 'Log in',
+  name: 'Name', className: 'Class', avatar: 'Avatar', pin: '4-digit PIN', signup: 'Sign up', signupButton: 'Sign up', login: 'Enter', loginButton: 'Log in',
   score: 'Score', time: 'Time', combo: 'Combo', correct: 'Correct!', wrong: 'Try again', start: 'Start', again: 'Play again',
   typeWord: 'Type the word', chooseWord: 'Choose the right word', result: 'Result', loading: 'Loading…',
   noRanking: 'No records yet', demoNotice: 'Showing sample records until the server is connected',

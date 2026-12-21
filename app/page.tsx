@@ -52,7 +52,7 @@ export default function RootPage() {
           style={{ top: '57.9%', width: '38cqw', height: '12.5cqh' }}>
           {t.enterButton}
         </Link>
-        <Link href="/auth" className="game-btn absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[4.4cqh]"
+        <Link href="/login" className="game-btn absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[4.4cqh]"
           style={{ top: '73.8%', width: '38cqw', height: '12.5cqh' }}>
           {t.loginButton}
         </Link>

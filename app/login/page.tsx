@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { UI_ASSETS } from '@/lib/games';
@@ -11,9 +12,10 @@ import { errorText } from '@/lib/i18n';
 type Student = { id: string; class_id: string | null; name: string; avatar_id: string; level: number };
 type ClassRow = { id: string; name: string };
 
-export default function LoginPage() {
+function LoginInner() {
   const { t } = useLang();
   const router = useRouter();
+  const timedOut = useSearchParams().get('timeout') === '1';
   const [students, setStudents] = useState<Student[] | null>(null);
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [classId, setClassId] = useState('');
@@ -82,38 +84,65 @@ export default function LoginPage() {
     );
   }
 
+  const classX = [35.5, 50, 64.4];
   return (
-    <Stage bg={UI_ASSETS.pinEntry} hideLogin>
-      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[1.5cqh] px-[12%] overflow-hidden py-[0.5cqh]">
-        <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.returning}</h2>
-        <div className="flex flex-wrap items-center [justify-content:safe_center] gap-2 w-full">
-          <button onClick={() => setClassId('')} className={`game-btn ${!classId ? 'primary' : ''}`}>{t.allClasses}</button>
-          {classes.map((c) => (
-            <button key={c.id} onClick={() => setClassId(c.id)}
-              className={`game-btn ${classId === c.id ? 'primary' : ''}`}>{c.name}</button>
-          ))}
-          <span className="panel center-box gap-2 px-4 py-2">
+    <Stage bg={UI_ASSETS.start} showTopBar={false}>
+      <div className="relative h-full">
+        {/* 첫 화면과 같은 로고·슬롯 구성: 베이지 칸 3개=반 선택, 돌 막대 자리=명단 패널, 아래 알약=회원가입 */}
+        <h1 className="absolute left-1/2 top-[17.5%] -translate-x-1/2 -translate-y-1/2 center-box">
+          <Sprite src={SPRITE.logo} fallback={t.title} className="w-[42cqw] max-h-[25cqh] object-contain" />
+        </h1>
+        <span className="title-pill center-box absolute left-1/2 top-[33%] -translate-x-1/2 -translate-y-1/2 font-black text-[3.4cqh] whitespace-nowrap z-20">
+          {t.loginButton}
+        </span>
+        {classes.slice(0, 3).map((c, i) => (
+          <button key={c.id} aria-pressed={classId === c.id}
+            onClick={() => setClassId(classId === c.id ? '' : c.id)}
+            className={`slot-btn text-[2.7cqh] whitespace-nowrap ${classId === c.id ? 'text-[#8a4b00]' : 'text-[#5a4632]'}`}
+            style={{ left: `${classX[i]}%`, top: '43.5%', width: '12%', height: '8%', opacity: !classId || classId === c.id ? 1 : 0.55 }}>
+            {c.name}
+          </button>
+        ))}
+        {timedOut && (
+          <p className="notice-pill center-box absolute left-1/2 top-[49.5%] -translate-x-1/2 -translate-y-1/2 z-30 font-black text-[2.3cqh] whitespace-nowrap">
+            {t.autoLogoutNotice}
+          </p>
+        )}
+        <div className="panel absolute left-1/2 top-[65.8%] -translate-x-1/2 -translate-y-1/2 w-[46%] h-[29cqh] flex flex-col items-center gap-[1cqh] px-[1.6cqw] py-[1.4cqh] z-20">
+          <span className="center-box gap-[0.5cqw] w-full">
             <Sprite src={SPRITE.search} className="w-[3.4cqh] h-[3.4cqh]" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchName} aria-label={t.searchName}
-              className="bg-transparent font-bold outline-none w-[12cqw]" />
+              className="center-box bg-transparent font-bold outline-none w-[14cqw] text-[2.5cqh]" />
           </span>
+          {students === null ? (
+            <p className="center-box flex-1 font-black text-[#5a4632] text-[2.6cqh]">{t.loading}</p>
+          ) : visible.length === 0 ? (
+            <p className="center-box flex-1 font-black text-[#5a4632] text-[2.6cqh]">{t.errNoStudents}</p>
+          ) : (
+            <div className="grid grid-cols-4 gap-[0.6cqw] w-full flex-1 overflow-auto content-start">
+              {visible.map((s) => (
+                <button key={s.id} onClick={() => setSelected(s)}
+                  className="game-btn flex-col gap-[0.3cqh] h-[10.5cqh] text-[2.2cqh]">
+                  <AvatarImage id={s.avatar_id} className="w-[5cqh] h-[5cqh]" />{s.name}
+                </button>
+              ))}
+            </div>
+          )}
+          {message && <p className="center-box font-black text-[#b3261e] text-[2.3cqh]">{message}</p>}
         </div>
-        {students === null ? (
-          <p className="panel center-box px-6 py-3 font-bold">{t.loading}</p>
-        ) : students.length === 0 ? (
-          <p className="panel center-box px-6 py-3 font-bold">{t.errNoStudents}</p>
-        ) : (
-          <div className="panel grid grid-cols-4 gap-2 w-[72%] max-h-[38cqh] overflow-auto px-[1.4cqw] py-[1.2cqh]">
-            {visible.map((s) => (
-              <button key={s.id} onClick={() => setSelected(s)}
-                className={`game-btn flex-col gap-[0.4cqh] min-h-[11cqh] py-2 text-[2.4cqh] leading-tight ${false ? 'primary' : ''}`}>
-                <AvatarImage id={s.avatar_id} className="w-12 h-12 text-3xl" />{s.name}
-              </button>
-            ))}
-          </div>
-        )}
-        {message && <p className="center-box panel px-4 py-1 font-bold">{message}</p>}
+        <Link href="/signup" className="slot-btn text-[#5a4632] text-[2.4cqh] whitespace-nowrap underline underline-offset-4"
+          style={{ left: '50%', top: '89.4%', width: '17%', height: '7.5%' }}>
+          {t.signupButton}
+        </Link>
       </div>
     </Stage>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginInner />
+    </Suspense>
   );
 }

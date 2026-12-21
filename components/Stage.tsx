@@ -47,7 +47,6 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
     return () => window.clearTimeout(id);
   }, [ready]);
 
-  const bottomBar = variant === 'game' || variant === 'practice';
   return (
     <div className="stage-wrap">
       <div className="stage" data-bg={variant}>
@@ -56,11 +55,14 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
         <div className="stage-ui" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           <div className="absolute inset-0 page-in">{children}</div>
           {showTopBar && (
-            <div className={`absolute left-[1%] right-[1%] z-40 flex items-center justify-between pointer-events-none [&>*]:pointer-events-auto ${bottomBar ? 'bottom-[1.6cqh]' : 'top-[1.4cqh]'}`}>
+            <div className="common-frame-bar">
               <div className="topbar-pill">
                 <Link href="/home" className="game-btn compact w-[4.8cqw] text-[2.4cqh]" aria-label={t.home}><Sprite src={SPRITE.home} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
                 <Link href="/settings" className="game-btn compact w-[4.8cqw] text-[2.4cqh]" aria-label={t.settings}><Sprite src={SPRITE.gear} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
               </div>
+              <Link href="/home" aria-label={t.home} className="common-frame-logo">
+                <Sprite src={SPRITE.logo} className="w-[12cqw] max-h-[5.2cqh] object-contain" />
+              </Link>
               <div className="topbar-pill items-center">
                 {LANGS.map((l) => (
                   <button key={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}
@@ -69,12 +71,13 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
                   </button>
                 ))}
                 {!hideLogin && (
-                  <Link href="/auth" className="game-btn compact primary w-[8.5cqw] text-[2.3cqh]">{t.loginButton}</Link>
+                  <Link href="/login" className="game-btn compact primary w-[8.5cqw] text-[2.3cqh]">{t.loginButton}</Link>
                 )}
               </div>
             </div>
           )}
         </div>
+        <div className="stage-frame" aria-hidden />
         {!veilGone && (
           <div className={`loading-veil ${ready ? 'done' : ''}`} aria-hidden>
             <Sprite src={SPRITE.loading} className="veil-spinner w-[7cqh] h-[7cqh]" />

@@ -85,9 +85,6 @@ export default function PracticePage() {
         <div className="progress-track" aria-hidden>
           <div className="progress-fill" style={{ width: `${targetChars.length ? Math.round((typedChars.length / targetChars.length) * 100) : 0}%` }} />
         </div>
-        <span className="absolute left-[1.2%] bottom-[1%] z-20 pointer-events-none">
-          <Sprite src={SPRITE.logo} className="w-[9cqw] max-h-[5cqh]" />
-        </span>
         {/* 모드 버튼: 진행 막대 자리 위 */}
         <div className="absolute left-1/2 top-[16.2%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.7cqw] z-20 w-[86%]">
           {TYPING_MODES.map((m) => (

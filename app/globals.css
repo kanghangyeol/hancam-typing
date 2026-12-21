@@ -185,3 +185,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ambient-fly { animation: ambientFly 16s linear infinite; }
 @keyframes arrowTo { from { transform: translate(-50%,-50%) rotate(var(--rot)); } to { transform: translate(calc(var(--dx) - 50%), calc(var(--dy) - 50%)) rotate(var(--rot)); } }
 .arrow-to { animation: arrowTo .45s ease-in both; }
+
+/* 공통 프레임: 전 화면 같은 하단 바(홈·설정 좌 / 로고 중앙 / 언어·로그인 우)와 같은 테두리 */
+.common-frame-bar { position: absolute; left: 1%; right: 1%; bottom: 1.6cqh; z-index: 40; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.common-frame-bar > * { pointer-events: auto; }
+.common-frame-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; }
+.topbar-pill { align-items: center; padding: .45cqh .45cqw; border: solid transparent; border-width: 1.1cqh .86cqw; background-color: #3d4a6b; border-image-source: url('/sprites/button-dark.webp'); border-image-slice: 52 72 fill; border-image-width: 1.1cqh .86cqw; border-image-repeat: stretch; filter: drop-shadow(0 .55cqh 0 rgba(24,44,66,.55)); }
+.stage-frame { position: absolute; inset: 0; z-index: 50; pointer-events: none; border: .45cqh solid rgba(24,44,66,.85); box-shadow: inset 0 0 0 .3cqh rgba(255,248,225,.35), inset 0 0 6cqh rgba(13,43,69,.35); }
+.stage-wrap { background: #0d2b45; }
+.stage { box-shadow: 0 0 6cqh rgba(0,0,0,.45); }
+/* 버튼 글자 크기 위계 통일: 슬롯 안에서만 조정 */
+.game-btn { font-size: 2.3cqh; }
+.game-btn.compact { font-size: 2.15cqh; }
+/* 화면 전환 통일: 페이드+살짝 상승, 로딩 베일과 같은 하늘색 */
+@keyframes pageIn { from { opacity: 0; transform: translateY(1.2cqh); } to { opacity: 1; transform: translateY(0); } }
+.page-in { animation: pageIn .28s ease both; }
+
+/* 글자 정중앙 정렬 통일: flex 중앙 + 폰트 베이스라인 광학 보정.
+   Galmuri/Press Start 글자는 줄 상자 안에서 위로 붙어 보여 위쪽 패딩으로 중심을 내립니다. */
+.game-btn, .slot-btn, .title-pill, .notice-pill, .center-box, .hud-slot {
+  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1;
+}
+.game-btn { padding-top: .16em; }
+.game-btn.compact { padding-top: .16em; }
+.slot-btn { padding-top: .16em; }
+.title-pill { padding-top: calc(.7cqh + .14em); }
+.notice-pill { padding-top: calc(.65cqh + .14em); }
+.hud-slot { padding-top: .14em; }
+input.center-box { line-height: 1; padding-top: .14em; }
+.sprite-img { display: block; }
+/* 캄보디아어: 글자 높이가 커서 줄간격을 조금 넓히고 중심을 더 내립니다 */
+html[data-lang="km"] .game-btn, html[data-lang="km"] .slot-btn,
+html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill,
+html[data-lang="km"] .center-box { line-height: 1.3; }
+html[data-lang="km"] .game-btn, html[data-lang="km"] .slot-btn { padding-top: .22em; }
+/* 영어 Press Start 2P 제목·HUD: 대문자 높이에 맞춰 중심 보정 */
+html[data-lang="en"] h1, html[data-lang="en"] h2, html[data-lang="en"] .hud-slot { padding-top: .18em; line-height: 1.2; }

@@ -45,7 +45,6 @@ export default function HomePage() {
       <div className="relative h-full">
         {/* 로고: HUD와 체크무늬 띠 아래 하늘 영역 */}
         <span className="absolute left-1/2 top-[23%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none flex flex-col items-center">
-          <Sprite src={SPRITE.logo} className="w-[21cqw] max-h-[9.5cqh]" />
           <Sprite src={SPRITE.lotusOrnament} className="w-[10cqw] max-h-[3cqh] -mt-[0.6cqh]" />
         </span>
         {/* 상단 HUD 슬롯 실제 수치: 하트 칸=하트 수 / 코인 칸 / 트로피 칸=레벨 / 별 칸=완료 미션 */}
@@ -79,7 +78,7 @@ export default function HomePage() {
             {`${student.coins} · ${t.logout}`}
           </button>
         ) : (
-          <Link href="/auth"
+          <Link href="/login"
             className="slot-btn text-[#fff8e1] text-[2.5cqh] whitespace-nowrap"
             style={{ left: '23%', top: '79.5%', width: '12%', height: '6.5%', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }}>
             {t.loginButton}
