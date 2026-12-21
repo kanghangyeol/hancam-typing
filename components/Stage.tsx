@@ -8,7 +8,7 @@ import { SPRITE, Sprite } from './Sprite';
 export function Stage({ bg, children, showTopBar = true, variant = 'scene' }: {
   bg: string; children: React.ReactNode; showTopBar?: boolean;
   /** scene: 배경 패널을 어둡게 눌러 분위기만, practice: 배경 키보드·손을 흐리게 제거, game: 플레이 장면은 밝게 */
-  variant?: 'scene' | 'practice' | 'game';
+  variant?: 'scene' | 'practice' | 'game' | 'pin';
 }) {
   const { lang, setLang, t } = useLang();
   return (

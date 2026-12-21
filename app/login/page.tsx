@@ -5,6 +5,7 @@ import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { UI_ASSETS } from '@/lib/games';
 import { AvatarImage } from '@/components/Sprite';
+import { PinPad } from '@/components/PinPad';
 import { errorText } from '@/lib/i18n';
 
 type Student = { id: string; class_id: string | null; name: string; avatar_id: string; level: number };
@@ -60,6 +61,27 @@ export default function LoginPage() {
     setMessage(errorText(t, data.code, res?.status ?? 0));
   };
 
+  if (selected) {
+    return (
+      <Stage bg={UI_ASSETS.pinEntry} variant="pin" showTopBar={false}>
+        <div className="relative h-full">
+          <div className="absolute left-[2%] top-[3%] z-30 flex items-center gap-2">
+            <button onClick={() => { setSelected(null); setPin(''); setMessage(''); }}
+              className="game-btn compact text-[2.4cqh]">← {t.back}</button>
+            <span className="notice-pill center-box gap-2 font-black text-[2.6cqh]">
+              <AvatarImage id={selected.avatar_id} className="w-[4.6cqh] h-[4.6cqh]" />{selected.name}
+            </span>
+          </div>
+          <PinPad variant="overlay" value={pin} onChange={setPin}
+            onSubmit={() => void submit()} submitLabel={t.login} />
+          {message && (
+            <p className="notice-pill center-box absolute left-1/2 bottom-[2.5%] -translate-x-1/2 z-30 font-black text-[2.5cqh]">{message}</p>
+          )}
+        </div>
+      </Stage>
+    );
+  }
+
   return (
     <Stage bg={UI_ASSETS.pinEntry}>
       <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[1.5cqh] px-[12%] overflow-hidden py-[0.5cqh]">
@@ -81,19 +103,10 @@ export default function LoginPage() {
           <div className="grid grid-cols-4 gap-2 w-full max-h-[36cqh] overflow-auto pr-1">
             {visible.map((s) => (
               <button key={s.id} onClick={() => setSelected(s)}
-                className={`game-btn flex-col gap-[0.4cqh] min-h-[13cqh] py-2 text-[2.4cqh] leading-tight ${selected?.id === s.id ? 'primary' : ''}`}>
+                className={`game-btn flex-col gap-[0.4cqh] min-h-[13cqh] py-2 text-[2.4cqh] leading-tight ${false ? 'primary' : ''}`}>
                 <AvatarImage id={s.avatar_id} className="w-12 h-12 text-3xl" />{s.name}
               </button>
             ))}
-          </div>
-        )}
-        {selected && (
-          <div className="flex items-center gap-2">
-            <input value={pin} inputMode="numeric" maxLength={4} placeholder={t.pin} aria-label={t.pin} type="password" autoComplete="off" autoFocus
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-              onKeyDown={(e) => { if (e.key === 'Enter') void submit(); }}
-              className="panel center-box w-56 min-h-[6.8cqh] py-2 text-[2.8cqh] font-bold outline-none tracking-[.5em]" />
-            <button onClick={submit} disabled={submitting} className="game-btn primary w-40 min-h-[6.8cqh] text-[2.8cqh] disabled:opacity-60">{t.login}</button>
           </div>
         )}
         {message && <p className="center-box panel px-4 py-1 font-bold">{message}</p>}

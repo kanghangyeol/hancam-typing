@@ -26,6 +26,9 @@ button, input, select { font: inherit; }
 /* 타자 연습 배경의 거대한 키보드·손·HUD는 흐리게 지워 UI 키보드 하나만 남깁니다. */
 .stage[data-bg="practice"] .stage-bg { filter: blur(5px) brightness(.5) saturate(.8); transform: scale(1.12) translateY(-7%); }
 .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(8,30,55,.84) 0, rgba(8,30,55,.64) 9%, rgba(8,30,55,.3) 17%, rgba(8,30,55,.42) 100%); }
+/* PIN 화면은 배경 돌 패드 슬롯을 실제로 쓰므로 어둡게 덮지 않습니다. */
+.stage[data-bg="pin"] .stage-bg { filter: none; transform: none; }
+.stage[data-bg="pin"]::after { background: none; }
 .stage[data-bg="game"]::after { background: linear-gradient(to bottom, rgba(8,30,55,.86) 0, rgba(8,30,55,.68) 10%, rgba(8,30,55,.18) 19%, rgba(8,30,55,.32) 100%); }
 .stage-ui { position: absolute; inset: 0; display: flex; flex-direction: column; z-index: 10; }
 .topbar-pill { display: flex; gap: .45cqw; padding: .55cqh .6cqw; border-radius: 999px; background: rgba(10,32,54,.55); box-shadow: 0 3px 0 rgba(0,0,0,.3); }

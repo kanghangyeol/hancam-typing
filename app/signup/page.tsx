@@ -6,6 +6,7 @@ import { useLang } from '@/components/LanguageProvider';
 import { AvatarPicker } from '@/components/AvatarPicker';
 import { UI_ASSETS } from '@/lib/games';
 import { errorText } from '@/lib/i18n';
+import { PinPad } from '@/components/PinPad';
 
 type ClassRow = { id: string; name: string };
 
@@ -63,9 +64,10 @@ export default function SignupPage() {
           </div>
         )}
         <AvatarPicker value={avatar} onPick={setAvatar} />
-        <input value={pin} inputMode="numeric" maxLength={4} placeholder={t.pin} aria-label={t.pin} type="password" autoComplete="off"
-          onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-          className="panel center-box w-full min-h-[6.4cqh] py-2 text-[2.8cqh] font-bold outline-none tracking-[.5em]" />
+        <div className="center-box flex-col gap-[0.6cqh]">
+          <span className="notice-pill center-box font-black text-[2.3cqh]">{t.pin}</span>
+          <PinPad value={pin} onChange={setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
+        </div>
         {message && <p className="center-box panel px-4 py-1 font-bold">{message}</p>}
         <button onClick={submit} disabled={submitting} className="game-btn primary w-full min-h-[7.4cqh] text-[3cqh] disabled:opacity-60">{t.signup}</button>
       </div>
