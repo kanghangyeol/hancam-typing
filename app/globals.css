@@ -89,3 +89,8 @@ button, input, select { font: inherit; }
 @keyframes kidAction { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-10px) scale(1.06) rotate(-2deg); } 100% { transform: translateY(0) scale(1); } }
 .kid-action { animation: kidAction .55s ease both; }
 .sprite-img { image-rendering: pixelated; }
+
+/* 키보드 포커스 표시 (접근성) */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 4px solid #f59e0b; outline-offset: 2px;
+}

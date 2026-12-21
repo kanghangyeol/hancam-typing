@@ -13,6 +13,7 @@ export default function RankingPage() {
   const [game, setGame] = useState<GameKey>('monkey_coconut');
   const [rows, setRows] = useState<Row[]>([]);
   const [live, setLive] = useState<'live' | 'polling' | 'off'>('off');
+  const [loadError, setLoadError] = useState(false);
   const gameRef = useRef(game);
   gameRef.current = game;
 
@@ -21,9 +22,9 @@ export default function RankingPage() {
       const r = await fetch(`/api/rankings?game=${target}`);
       if (!r.ok) throw new Error('api');
       const data = (await r.json()) as { rankings: Row[] };
-      if (gameRef.current === target) setRows(data.rankings);
+      if (gameRef.current === target) { setRows(data.rankings); setLoadError(false); }
     } catch {
-      if (gameRef.current === target) setRows([]);
+      if (gameRef.current === target) setLoadError(true);
     }
   }, []);
 
@@ -77,7 +78,7 @@ export default function RankingPage() {
           ))}
         </div>
         <div className="panel w-full flex-1 min-h-0 overflow-auto p-3">
-          {rows.length === 0 ? <p className="center-box py-8 font-bold">{t.noRanking}</p> : (
+          {rows.length === 0 ? <p className="center-box py-8 font-bold">{loadError ? t.errGeneric : t.noRanking}</p> : (
             <table className="w-full text-center font-bold">
               <thead>
                 <tr className="border-b-2 border-black/20">

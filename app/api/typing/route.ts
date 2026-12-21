@@ -25,9 +25,9 @@ export async function POST(request: NextRequest) {
         student_id: studentId,
         mode: body.mode,
         language: ['ko', 'km', 'en'].includes(body.language ?? '') ? body.language : 'km',
-        wpm: Math.max(0, Math.min(2000, body.speed ?? 0)),
+        wpm: Math.max(0, Math.min(800, body.speed ?? 0)),
         accuracy: Math.max(0, Math.min(100, body.accuracy ?? 0)),
-        duration_sec: Math.max(1, Math.floor(body.durationSec ?? 1)),
+        duration_sec: Math.max(1, Math.min(3600, Math.floor(body.durationSec ?? 1))),
       })
       .select('id, created_at')
       .single();

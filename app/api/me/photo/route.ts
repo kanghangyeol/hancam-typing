@@ -26,12 +26,16 @@ export async function POST(request: NextRequest) {
     if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
       return NextResponse.json({ error: '이미지 파일만 올릴 수 있습니다.', code: 'bad_type' }, { status: 400 });
     }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!isImageBytes(bytes, file.type)) {
+      return NextResponse.json({ error: '이미지 파일만 올릴 수 있습니다.', code: 'bad_type' }, { status: 400 });
+    }
     const supabase = getServerSupabase();
     const ext = file.type.split('/')[1].replace('jpeg', 'jpg');
     const path = `${studentId}/${Date.now()}.${ext}`;
     const { error: uploadError } = await supabase.storage
       .from(BUCKET)
-      .upload(path, await file.arrayBuffer(), { contentType: file.type, upsert: true });
+      .upload(path, bytes, { contentType: file.type, upsert: true });
     if (uploadError) {
       const msg = uploadError.message.toLowerCase();
       if (msg.includes('bucket') || msg.includes('not found')) {
@@ -53,5 +57,18 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     return apiError(error);
+  }
+}
+
+/** 확장자·MIME 위조 방지: 파일 앞부분 시그니처를 확인합니다. */
+function isImageBytes(b: Uint8Array, type: string): boolean {
+  const starts = (...sig: number[]) => sig.every((v, i) => b[i] === v);
+  switch (type) {
+    case 'image/png': return starts(0x89, 0x50, 0x4e, 0x47);
+    case 'image/jpeg': return starts(0xff, 0xd8, 0xff);
+    case 'image/gif': return starts(0x47, 0x49, 0x46, 0x38);
+    case 'image/webp':
+      return starts(0x52, 0x49, 0x46, 0x46) && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+    default: return false;
   }
 }

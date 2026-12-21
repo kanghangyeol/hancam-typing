@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [selected, setSelected] = useState<Student | null>(null);
   const [pin, setPin] = useState('');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     fetch('/api/classes')
@@ -40,8 +41,10 @@ export default function LoginPage() {
     (!query || s.name.toLowerCase().includes(query.toLowerCase()))), [students, classId, query]);
 
   const submit = async () => {
+    if (submitting) return;
     if (!selected) { setMessage(t.errSelectStudent); return; }
     if (!/^\d{4}$/.test(pin)) { setMessage(t.errPinFormat); return; }
+    setSubmitting(true);
     const res = await fetch('/api/auth/login', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studentId: selected.id, pin }),
@@ -51,6 +54,8 @@ export default function LoginPage() {
       router.push('/home');
       return;
     }
+    setSubmitting(false);
+    setPin('');
     const data = res ? (await res.json().catch(() => ({}))) as { code?: string } : {};
     setMessage(errorText(t, data.code, res?.status ?? 0));
   };
@@ -65,7 +70,7 @@ export default function LoginPage() {
             <button key={c.id} onClick={() => setClassId(c.id)}
               className={`game-btn ${classId === c.id ? 'primary' : ''}`}>{c.name}</button>
           ))}
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchName}
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchName} aria-label={t.searchName}
             className="panel center-box px-4 py-2 font-bold outline-none" />
         </div>
         {students === null ? (
@@ -84,11 +89,11 @@ export default function LoginPage() {
         )}
         {selected && (
           <div className="flex items-center gap-2">
-            <input value={pin} inputMode="numeric" maxLength={4} placeholder={t.pin} autoFocus
+            <input value={pin} inputMode="numeric" maxLength={4} placeholder={t.pin} aria-label={t.pin} type="password" autoComplete="off" autoFocus
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
               onKeyDown={(e) => { if (e.key === 'Enter') void submit(); }}
               className="panel center-box w-56 py-2 text-2xl font-bold outline-none tracking-[.5em]" />
-            <button onClick={submit} className="game-btn primary w-40 text-2xl">{t.login}</button>
+            <button onClick={submit} disabled={submitting} className="game-btn primary w-40 text-2xl disabled:opacity-60">{t.login}</button>
           </div>
         )}
         {message && <p className="center-box panel px-4 py-1 font-bold">{message}</p>}

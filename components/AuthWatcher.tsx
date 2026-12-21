@@ -19,7 +19,12 @@ export function AuthWatcher() {
   }, [pathname]);
 
   useEffect(() => {
+    let lastReset = 0;
     const reset = () => {
+      // 마우스 이동만으로도 미사용 타이머가 풀리게 하되, 과도한 재설정은 막습니다.
+      const now = Date.now();
+      if (now - lastReset < 30_000 && timer.current) return;
+      lastReset = now;
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(async () => {
         if (!loggedIn.current) return;
@@ -29,7 +34,7 @@ export function AuthWatcher() {
         router.push('/?timeout=1');
       }, POLICY.autoLogoutMinutes * 60 * 1000);
     };
-    const events = ['pointerdown', 'keydown', 'touchstart'] as const;
+    const events = ['pointerdown', 'pointermove', 'keydown', 'touchstart'] as const;
     events.forEach((e) => window.addEventListener(e, reset));
     reset();
     return () => {

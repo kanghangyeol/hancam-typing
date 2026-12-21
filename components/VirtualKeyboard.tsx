@@ -120,37 +120,47 @@ function Hand({ side, active }: { side: 'left' | 'right'; active: Finger | null 
 }
 
 const FINGER_X: Record<Finger, number> = { lp: -26, lr: -14, lm: -4, li: 8, ri: -8, rm: 4, rr: 14, rp: 26, thumb: 0 };
-const FINGER_DOT: Record<string, { left: string; top: string }> = {
-  lp: { left: '16%', top: '30%' }, lr: { left: '33%', top: '16%' }, lm: { left: '50%', top: '10%' },
-  li: { left: '67%', top: '20%' }, thumb: { left: '86%', top: '48%' },
-  ri: { left: '33%', top: '20%' }, rm: { left: '50%', top: '10%' }, rr: { left: '67%', top: '16%' }, rp: { left: '84%', top: '30%' },
+/** 손가락별 눌림 포즈: 다음 키의 손가락이 실제로 굽혀진 이미지로 교체됩니다. */
+const FINGER_POSE: Record<Finger, { side: 'left' | 'right'; src: string }> = {
+  lp: { side: 'left', src: SPRITE.handLeftPinky },
+  lr: { side: 'left', src: SPRITE.handLeftRing },
+  lm: { side: 'left', src: SPRITE.handLeftMiddle },
+  li: { side: 'left', src: SPRITE.handLeftIndex },
+  ri: { side: 'right', src: SPRITE.handRightIndex },
+  rm: { side: 'right', src: SPRITE.handRightMiddle },
+  rr: { side: 'right', src: SPRITE.handRightRing },
+  rp: { side: 'right', src: SPRITE.handRightPinky },
+  thumb: { side: 'right', src: SPRITE.handRightThumb },
 };
 
-/** 반투명 양손 스프라이트: 다음 키 쪽으로 이동하고, 실제 키 입력 시 눌리는 모션 */
-function SpriteHands({ active, pressedSide }: { active: Finger | null; pressedSide: 'left' | 'right' | null }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
-  const leftActive = active && ['lp', 'lr', 'lm', 'li', 'thumb'].includes(active);
-  const rightActive = active && ['ri', 'rm', 'rr', 'rp', 'thumb'].includes(active);
+/**
+ * 반투명 양손 스프라이트: 다음 키(또는 지금 누른 키)의 손가락 포즈로 교체해
+ * 손가락이 굽혀지게 하고, 반대 손은 기본 포즈를 유지합니다.
+ * 포즈 자산이 아직 없으면 기본 손 이미지로 폴백합니다.
+ */
+function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressedFinger: Finger | null }) {
+  const [poseFailed, setPoseFailed] = useState(false);
+  const [baseFailed, setBaseFailed] = useState(false);
+  if (baseFailed) return null;
+  const finger = pressedFinger ?? active;
+  const pose = finger ? FINGER_POSE[finger] : null;
   const hand = (side: 'left' | 'right') => {
-    const isActive = side === 'left' ? leftActive : rightActive;
-    const shift = isActive && active ? FINGER_X[active] : 0;
-    const dip = pressedSide === side ? 7 : 0;
-    const dot = isActive && active ? FINGER_DOT[active] : null;
+    const isActive = pose?.side === side;
+    const base = side === 'left' ? SPRITE.handLeft : SPRITE.handRight;
+    const src = isActive && pose && !poseFailed ? pose.src : base;
+    const shift = isActive && finger ? FINGER_X[finger] : 0;
+    const dip = pressedFinger && pose?.side === side ? 7 : 0;
     return (
       <div className="absolute bottom-[-16%] w-[21%] pointer-events-none transition-transform duration-300 z-20"
         style={{
           [side]: '13%',
           transform: `translate(${shift}px, ${dip}px)`,
-          opacity: isActive ? 0.92 : 0.62,
+          opacity: isActive ? 0.95 : 0.62,
         } as React.CSSProperties}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={side === 'left' ? SPRITE.handLeft : SPRITE.handRight} alt="" aria-hidden draggable={false}
-          onError={() => setFailed(true)} className="w-full h-auto" />
-        {dot && (
-          <span className="absolute w-[16%] aspect-square rounded-full border-[3px] border-orange-500 bg-yellow-300/70 -translate-x-1/2 -translate-y-1/2 animate-pulse"
-            style={{ left: dot.left, top: dot.top }} aria-hidden />
-        )}
+        <img key={src} src={src} alt="" aria-hidden draggable={false}
+          onError={() => (src === base ? setBaseFailed(true) : setPoseFailed(true))}
+          className="w-full h-auto" />
       </div>
     );
   };
@@ -176,15 +186,13 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
   }, []);
 
   const pressedKey = ALL_KEYS.find((k) => k.code === pressed);
-  const pressedSide = pressedKey?.finger
-    ? (['lp', 'lr', 'lm', 'li', 'thumb'].includes(pressedKey.finger) ? 'left' as const : 'right' as const)
-    : null;
+  const pressedFinger = pressedKey?.finger ?? null;
   const unitW = '3.9cqw';
   const unitH = '5.1cqh';
   return (
     <div className="flex flex-col items-center gap-[0.7cqh] select-none shrink-0">
       <div className="panel p-[0.8cqh] relative">
-        {showHands && <SpriteHands active={activeFinger} pressedSide={pressedSide} />}
+        {showHands && <SpriteHands active={activeFinger} pressedFinger={pressedFinger} />}
         {ROWS.map((row, r) => (
           <div key={r} className="flex gap-[0.35cqw] mb-[0.55cqh] last:mb-0" style={{ marginLeft: `calc(${unitW} * ${row.offset})` }}>
             {row.keys.map((k) => {

@@ -21,7 +21,7 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
     <div className="panel w-full p-3">
       <div className="flex flex-wrap justify-center gap-2 pb-2">
         {AVATAR_CATEGORIES.map((c) => (
-          <button key={c} type="button" onClick={() => setCategory(c)}
+          <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}
             className={`game-btn ${category === c ? 'primary' : ''} text-[clamp(12px,1.5vw,17px)]`}>
             {labels[c]}
           </button>
@@ -31,7 +31,8 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
         {AVATARS.filter((a) => a.category === category).map((a) => {
           const unlocked = isUnlocked(a.id, a.price);
           return (
-            <button key={a.id} type="button" onClick={() => onPick(a.id)}
+            <button key={a.id} type="button" aria-pressed={value === a.id}
+              aria-label={unlocked ? a.id : `${a.id} ${t.locked} ${a.price}`} onClick={() => onPick(a.id)}
               className={`center-box flex-col rounded-xl border-4 py-1 ${value === a.id ? 'border-orange-500 bg-yellow-200' : 'border-transparent bg-white/70'} ${unlocked ? '' : 'opacity-70'}`}>
               {unlocked
                 ? <AvatarImage id={a.id} className="w-[clamp(34px,4.4vw,54px)] h-[clamp(34px,4.4vw,54px)] text-[clamp(20px,2.6vw,32px)] leading-none" />

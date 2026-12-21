@@ -3,7 +3,8 @@ import { MISSIONS, POLICY, type MissionKey } from './policy';
 
 /** 오늘 날짜(캄보디아/한국 시간대 기준 서버 UTC 날짜로 단순화) */
 export function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
+  // 캄보디아(UTC+7) 날짜 기준. UTC로 자르면 현지 오전 7시에 미션이 초기화됩니다.
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Phnom_Penh' }).format(new Date());
 }
 
 export type MissionState = { key: MissionKey; goal: number; progress: number; completed: boolean };
@@ -64,9 +65,13 @@ export async function advanceMissions(
     }
   }
   if (bonusCoins > 0) {
-    const { data: student } = await supabase.from('students').select('coins').eq('id', studentId).single();
-    if (student) {
-      await supabase.from('students').update({ coins: student.coins + bonusCoins }).eq('id', studentId);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data: student } = await supabase.from('students').select('coins').eq('id', studentId).single();
+      if (!student) break;
+      const { data: updated } = await supabase.from('students')
+        .update({ coins: student.coins + bonusCoins })
+        .eq('id', studentId).eq('coins', student.coins).select('id');
+      if (updated && updated.length > 0) break;
     }
   }
   return { completedNow, bonusCoins };

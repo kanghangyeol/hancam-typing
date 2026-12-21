@@ -7,6 +7,7 @@ import { MazeGame } from '@/components/MazeGame';
 import { GAMES, WORDS, type GameKey, type Word } from '@/lib/games';
 import { POLICY, starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from '@/components/Sprite';
+import { playSound } from '@/lib/sound';
 
 const DURATION = POLICY.gameDurationSec;
 const pick = (prev?: Word) => {
@@ -25,7 +26,6 @@ const PROJECTILE: Partial<Record<GameKey, { src: string; emoji: string; straight
 const KID_POSE: Partial<Record<GameKey, { idle: string; action: string; fallback: string }>> = {
   monkey_coconut: { idle: SPRITE.kidStand, action: SPRITE.kidThrow, fallback: '🧒' },
   soccer: { idle: SPRITE.kidStand, action: SPRITE.kidKick, fallback: '🧒' },
-  volleyball: { idle: SPRITE.kidVolleyball, action: SPRITE.kidJump, fallback: '🧒' },
   archery: { idle: SPRITE.kidArchery, action: SPRITE.kidArchery, fallback: '🏹' },
   red_light_green_light: { idle: SPRITE.kidStand, action: SPRITE.kidRun, fallback: '🧒' },
   photo_quiz: { idle: SPRITE.kidStand, action: SPRITE.kidJump, fallback: '🧒' },
@@ -50,6 +50,7 @@ export default function GamePage() {
   const [shot, setShot] = useState(0);
   const [lastOk, setLastOk] = useState<boolean | null>(null);
   const [dollWatching, setDollWatching] = useState(false);
+  const [rallyStage, setRallyStage] = useState(0); // 배구 랠리: 서브→리시브→스파이크 순환
   const [resolving, setResolving] = useState(false);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedRef = useRef(false);
@@ -80,6 +81,8 @@ export default function GamePage() {
       setSaveNote(`${t.scoreSaved}${data.rewardCoins ? ` · 🪙 +${data.rewardCoins} ${t.coinsEarned}` : ''}`);
     } else if (res?.status === 401) {
       setSaveNote(t.guestScoreNotSaved);
+    } else {
+      setSaveNote(t.errServer);
     }
   }, [key, lang, t]);
 
@@ -110,6 +113,13 @@ export default function GamePage() {
     return () => { alive = false; clearTimeout(timer); setDollWatching(false); };
   }, [playing, key]);
 
+  // 배구: 플레이 중 서브→리시브→스파이크 포즈가 랠리처럼 순환합니다.
+  useEffect(() => {
+    if (!playing || key !== 'volleyball') return;
+    const id = setInterval(() => setRallyStage((s) => (s + 1) % 3), 950);
+    return () => clearInterval(id);
+  }, [playing, key]);
+
   useEffect(() => () => { if (resolveTimer.current) clearTimeout(resolveTimer.current); }, []);
 
   const start = () => {
@@ -129,6 +139,7 @@ export default function GamePage() {
       return;
     }
     setLastOk(ok);
+    playSound(ok ? 'correct' : 'wrong');
     if (ok) {
       const nextCombo = combo + 1;
       const nextCorrect = correct + 1;
@@ -174,12 +185,18 @@ export default function GamePage() {
 
   const fever = combo >= POLICY.feverCombo;
   const projectile = PROJECTILE[key];
-  const monkeySrc = lastOk === null ? SPRITE.monkeyHang
-    : lastOk ? (fever ? SPRITE.monkeyCelebrate : SPRITE.monkeyFall) : SPRITE.monkeySurprised;
+  // 원숭이: 맞힐수록 야자수 오르내리기 단계 포즈가 아래 단계로 내려갑니다.
+  const MONKEY_CLIMB = [SPRITE.monkeyClimb1, SPRITE.monkeyClimb2, SPRITE.monkeyClimb3, SPRITE.monkeyClimb4];
+  const monkeyStage = Math.min(3, Math.floor(correct / 3));
+  const monkeySrc = MONKEY_CLIMB[monkeyStage];
   const monkeyFallback = lastOk === null ? '🐵' : lastOk ? (fever ? '🤩' : '😄') : '😮';
   const kidPose = KID_POSE[key];
   const kidSrc = kidPose ? (resolving && lastOk ? kidPose.action : kidPose.idle) : null;
-  const monkeyDrop = Math.min(correct, 8) * 14; // 맞힐수록 원숭이가 한 칸씩 내려옵니다
+  // 배구 랠리 포즈: 정답 순간 환호, 평소에는 서브→리시브→스파이크 순환
+  const VOLLEY_POSES = [SPRITE.kidVolleyballServe, SPRITE.kidVolleyballReceive, SPRITE.kidVolleyballSpike];
+  const volleySrc = resolving && lastOk ? SPRITE.kidVolleyballCheer : VOLLEY_POSES[rallyStage];
+  // 축구 골키퍼: 평소 준비 자세, 오답 시 왼쪽/오른쪽 다이빙으로 막습니다.
+  const keeperDiveSrc = shot % 2 === 0 ? SPRITE.keeperDiveLeft : SPRITE.keeperDiveRight;
 
   return (
     <Stage bg={game.bg}>
@@ -207,26 +224,30 @@ export default function GamePage() {
                 className={`h-[15cqh] w-auto ${resolving && lastOk ? 'kid-action' : ''}`} />
             )}
             {key === 'monkey_coconut' && (
-              <div className="monkey-wrap" style={{ transform: `translateY(${monkeyDrop}px)` }}>
-                <span className={lastOk === null ? '' : lastOk ? 'monkey-happy inline-block' : 'monkey-surprised inline-block'}>
-                  <Sprite key={monkeySrc} src={monkeySrc} fallback={monkeyFallback} className="h-[15cqh] w-auto text-[clamp(40px,6vw,72px)]" />
-                </span>
-              </div>
+              <span className={lastOk === null ? 'inline-block' : lastOk ? 'monkey-happy inline-block' : 'monkey-surprised inline-block'}>
+                <Sprite key={monkeySrc} src={monkeySrc} fallback={monkeyFallback} className="h-[23cqh] w-auto text-[clamp(40px,6vw,72px)]" />
+              </span>
             )}
             {key === 'soccer' && (
               resolving && lastOk === false ? (
-                <Sprite src={SPRITE.kidKeeper} fallback="🧤" className="h-[15cqh] w-auto keeper-dive" />
+                <Sprite key={keeperDiveSrc} src={keeperDiveSrc} fallback="🧤" className="h-[15cqh] w-auto keeper-dive" />
               ) : (
                 <div className="relative leading-none">
                   <span className="text-[clamp(64px,9vw,110px)]">🥅</span>
-                  <span className="absolute right-[8%] bottom-[6%] text-[clamp(28px,4vw,48px)] keeper-idle">🧤</span>
+                  <span className="absolute left-1/2 bottom-[2%] -translate-x-1/2 keeper-idle">
+                    <Sprite src={SPRITE.keeperReady} fallback="🧤" className="h-[12cqh] w-auto text-[clamp(28px,4vw,48px)]" />
+                  </span>
                 </div>
               )
             )}
             {key === 'volleyball' && (
-              <span className="ball-rally inline-block">
-                <Sprite src={SPRITE.volleyball} fallback="🏐" className="h-[9cqh] w-[9cqh] text-[clamp(34px,5vw,58px)]" />
-              </span>
+              <>
+                <Sprite key={volleySrc} src={volleySrc} fallback="🧒"
+                  className={`h-[15cqh] w-auto ${resolving && lastOk ? 'kid-action' : ''}`} />
+                <span className="ball-rally inline-block">
+                  <Sprite src={SPRITE.volleyball} fallback="🏐" className="h-[9cqh] w-[9cqh] text-[clamp(34px,5vw,58px)]" />
+                </span>
+              </>
             )}
             {key === 'archery' && (
               <Sprite src={SPRITE.target} fallback="🎯" className={`h-[13cqh] w-auto ${resolving && lastOk ? 'target-hit' : ''}`} />

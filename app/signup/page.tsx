@@ -18,6 +18,7 @@ export default function SignupPage() {
   const [avatar, setAvatar] = useState('monkey');
   const [pin, setPin] = useState('');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     fetch('/api/classes')
@@ -29,8 +30,10 @@ export default function SignupPage() {
   }, []);
 
   const submit = async () => {
+    if (submitting) return;
     if (!name.trim()) { setMessage(t.errName); return; }
     if (!/^\d{4}$/.test(pin)) { setMessage(t.errPinFormat); return; }
+    setSubmitting(true);
     const res = await fetch('/api/students', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, classId: classId || null, avatarId: avatar, pin }),
@@ -40,6 +43,7 @@ export default function SignupPage() {
       router.push('/home');
       return;
     }
+    setSubmitting(false);
     const data = res ? (await res.json().catch(() => ({}))) as { code?: string } : {};
     setMessage(errorText(t, data.code, res?.status ?? 0));
   };
@@ -48,22 +52,22 @@ export default function SignupPage() {
     <Stage bg={UI_ASSETS.characterSelection}>
       <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-2 px-[20%] overflow-auto py-2">
         <h2 className="center-box title-shadow text-white font-black text-[clamp(22px,3.4vw,40px)]">{t.firstTime}</h2>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name}
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name}
           className="panel center-box w-full py-2 text-2xl font-bold outline-none" />
         {classes.length > 0 && (
           <div className="flex flex-wrap [justify-content:safe_center] gap-2">
             {classes.map((c) => (
               <button key={c.id} onClick={() => setClassId(c.id)}
-                className={`game-btn ${classId === c.id ? 'primary' : ''}`}>{c.name}</button>
+                aria-pressed={classId === c.id} className={`game-btn ${classId === c.id ? 'primary' : ''}`}>{c.name}</button>
             ))}
           </div>
         )}
         <AvatarPicker value={avatar} onPick={setAvatar} />
-        <input value={pin} inputMode="numeric" maxLength={4} placeholder={t.pin}
+        <input value={pin} inputMode="numeric" maxLength={4} placeholder={t.pin} aria-label={t.pin} type="password" autoComplete="off"
           onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
           className="panel center-box w-full py-2 text-2xl font-bold outline-none tracking-[.5em]" />
         {message && <p className="center-box panel px-4 py-1 font-bold">{message}</p>}
-        <button onClick={submit} className="game-btn primary w-full text-2xl">{t.signup}</button>
+        <button onClick={submit} disabled={submitting} className="game-btn primary w-full text-2xl disabled:opacity-60">{t.signup}</button>
       </div>
     </Stage>
   );

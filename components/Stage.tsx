@@ -24,7 +24,7 @@ export function Stage({ bg, children, showTopBar = true }: {
               </div>
               <div className="flex gap-2">
                 {LANGS.map((l) => (
-                  <button key={l.code} onClick={() => setLang(l.code)}
+                  <button key={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}
                     className={`game-btn compact text-[2.2cqh] ${lang === l.code ? 'primary' : ''}`}>{l.label}</button>
                 ))}
               </div>

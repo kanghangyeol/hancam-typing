@@ -27,6 +27,7 @@ export default function RecordsPage() {
   const [data, setData] = useState<MeData | null>(null);
   const [message, setMessage] = useState('');
   const [showPicker, setShowPicker] = useState(false);
+  const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(() => {
@@ -38,11 +39,14 @@ export default function RecordsPage() {
   useEffect(load, [load]);
 
   const pickAvatar = async (avatarId: string) => {
+    if (busy) return;
+    setBusy(true);
     const avatar = findAvatar(avatarId);
     const res = await fetch('/api/me/avatar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ avatarId }),
     }).catch(() => null);
+    setBusy(false);
     if (res?.ok) {
       setMessage(avatar && avatar.price > 0 && !(data?.unlockedAvatars ?? []).includes(avatarId)
         ? t.unlocked : '');

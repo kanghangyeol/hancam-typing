@@ -17,7 +17,9 @@ export default function SettingsPage() {
   useEffect(() => {
     setSound(localStorage.getItem('hancam-sound') !== '0');
     setHands(localStorage.getItem('hancam-hands') !== '0');
-    setFontScale(Number(localStorage.getItem('hancam-font') ?? '1') || 1);
+    const scale = Number(localStorage.getItem('hancam-font') ?? '1') || 1;
+    setFontScale(scale);
+    document.documentElement.style.fontSize = `${scale * 16}px`;
   }, []);
 
   const applyFont = (scale: number) => {

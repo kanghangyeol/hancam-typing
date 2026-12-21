@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     const supabase = getServerSupabase();
     const classId = request.nextUrl.searchParams.get('classId');
-    let query = supabase.from('students_public').select('id, class_id, name, avatar_id, level').order('name');
+    let query = supabase.from('students_public').select('id, class_id, name, avatar_id, level').order('name').limit(1000);
     if (classId) query = query.eq('class_id', classId);
     const { data, error } = await query;
     if (error) throw error;
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as {
       name?: string; classId?: string | null; avatarId?: string; pin?: string;
     };
-    const name = body.name?.trim();
+    const name = body.name?.replace(/[\u0000-\u001f\u007f]/g, '').trim();
     if (!name || name.length > 30) {
       return NextResponse.json({ error: '이름을 입력해 주세요.', code: 'name_required' }, { status: 400 });
     }
@@ -35,11 +35,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'PIN은 숫자 4자리여야 합니다.', code: 'pin_format' }, { status: 400 });
     }
     const supabase = getServerSupabase();
+    let classId: string | null = null;
+    if (body.classId) {
+      const { data: cls } = await supabase.from('classes').select('id').eq('id', body.classId).maybeSingle();
+      if (!cls) {
+        return NextResponse.json({ error: '반을 확인해 주세요.', code: 'bad_class' }, { status: 400 });
+      }
+      classId = cls.id;
+    }
     const { data, error } = await supabase
       .from('students')
       .insert({
         name,
-        class_id: body.classId ?? null,
+        class_id: classId,
         avatar_id: body.avatarId && findAvatar(body.avatarId)?.price === 0 ? body.avatarId : 'monkey',
         pin_hash: hashPin(body.pin),
         coins: POLICY.signupCoins,

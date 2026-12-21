@@ -7,6 +7,7 @@ import { UI_ASSETS } from '@/lib/games';
 import { ANTHEMS, TYPING_MODES, TYPING_TEXTS, graphemes, typingStats, type TypingMode } from '@/lib/typing';
 import { starsForAccuracy } from '@/lib/policy';
 import { SPRITE, Sprite } from '@/components/Sprite';
+import { playSound } from '@/lib/sound';
 
 export default function PracticePage() {
   const { lang, t } = useLang();
@@ -63,6 +64,7 @@ export default function PracticePage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode, language: lang, speed: final.speed, accuracy: final.accuracy, durationSec }),
       }).catch(() => null);
+      playSound('done');
       setSaveNote(res?.ok ? t.recordSaved : res?.status === 401 ? t.recordNotSaved : t.errServer);
     }
   };
@@ -99,6 +101,7 @@ export default function PracticePage() {
           ))}
         </div>
         <input autoFocus value={typed} onChange={(e) => void onChange(e.target.value)}
+          onPaste={(e) => e.preventDefault()} aria-label={t.practice}
           placeholder={t.practiceStartHint}
           className="panel center-box w-full py-[0.7cqh] text-[2.7cqh] font-bold outline-none shrink-0" />
         <div className="center-box hud gap-[2cqw] text-white font-black title-shadow text-[2.4cqh] leading-none shrink-0">

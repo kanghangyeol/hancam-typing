@@ -21,7 +21,7 @@ const ko = {
   fever: '콤보 피버!', stars: '별', bestScore: '최고 점수', totalGames: '게임 횟수',
   errGeneric: '문제가 생겼어요. 다시 해보세요',
   errName: '이름을 입력해 주세요', errPinFormat: 'PIN은 숫자 4자리여야 합니다',
-  errPinWrong: 'PIN이 맞지 않습니다', errSelectStudent: '먼저 내 이름을 골라주세요',
+  errPinWrong: 'PIN이 맞지 않습니다', errTooMany: '너무 많이 틀렸어요. 잠시 뒤에 다시 해보세요', errSelectStudent: '먼저 내 이름을 골라주세요',
   errServer: '서버가 아직 준비되지 않았어요. 선생님께 알려주세요',
   errNoStudents: '아직 가입한 학생이 없어요. 처음 왔어요로 가입해 주세요',
   selectClass: '반을 골라주세요', allClasses: '모든 반',
@@ -66,7 +66,7 @@ const km: Dict = {
   fever: 'បន្តបន្ទាប់ក្តៅ!', stars: 'ផ្កាយ', bestScore: 'ពិន្ទុខ្ពស់បំផុត', totalGames: 'ចំនួនហ្គេម',
   errGeneric: 'មានបញ្ហា។ សូមសាកល្បងម្តងទៀត',
   errName: 'សូមបញ្ចូលឈ្មោះ', errPinFormat: 'លេខសម្ងាត់ត្រូវតែជាលេខ ៤ ខ្ទង់',
-  errPinWrong: 'លេខសម្ងាត់មិនត្រូវទេ', errSelectStudent: 'សូមជ្រើសឈ្មោះរបស់អ្នកជាមុនសិន',
+  errPinWrong: 'លេខសម្ងាត់មិនត្រូវទេ', errTooMany: 'ខុសច្រើនដងពេក។ សូមរង់ចាំបន្តិច ហើយសាកល្បងម្តងទៀត', errSelectStudent: 'សូមជ្រើសឈ្មោះរបស់អ្នកជាមុនសិន',
   errServer: 'ម៉ាស៊ីនមេមិនទាន់រួចរាល់ទេ។ សូមប្រាប់គ្រូ',
   errNoStudents: 'មិនទាន់មានសិស្សចុះឈ្មោះទេ។ សូមចុះឈ្មោះនៅ "មកលើកដំបូង"',
   selectClass: 'សូមជ្រើសថ្នាក់', allClasses: 'គ្រប់ថ្នាក់',
@@ -110,7 +110,7 @@ const en: Dict = {
   fever: 'Combo fever!', stars: 'Stars', bestScore: 'Best score', totalGames: 'Games played',
   errGeneric: 'Something went wrong. Please try again',
   errName: 'Please enter your name', errPinFormat: 'PIN must be 4 digits',
-  errPinWrong: 'PIN does not match', errSelectStudent: 'Please choose your name first',
+  errPinWrong: 'PIN does not match', errTooMany: 'Too many wrong tries. Please wait a little and try again', errSelectStudent: 'Please choose your name first',
   errServer: 'The server is not ready yet. Please tell your teacher',
   errNoStudents: 'No students have signed up yet. Please sign up from "First time here"',
   selectClass: 'Please choose a class', allClasses: 'All classes',
@@ -146,6 +146,7 @@ export function errorText(t: Dict, code: string | undefined, status: number): st
     case 'name_required': return t.errName;
     case 'pin_format': return t.errPinFormat;
     case 'pin_wrong': return t.errPinWrong;
+    case 'too_many_attempts': return t.errTooMany;
     case 'server_not_configured': return t.errServer;
     case 'bucket_not_configured': return t.photoBucketMissing;
     case 'photo_too_big': return t.photoTooBig;

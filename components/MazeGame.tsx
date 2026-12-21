@@ -62,12 +62,16 @@ export function MazeGame({ onFinish }: {
   const finishedRef = useRef(false);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const mouseRef = useRef(mouse);
+  mouseRef.current = mouse;
+  const [finalScore, setFinalScore] = useState(0);
 
   const finish = useCallback((won: boolean, remainTime: number, remainLives: number) => {
     if (finishedRef.current) return;
     finishedRef.current = true;
     setState(won ? 'won' : 'lost');
     const score = won ? 500 + remainTime * 10 + remainLives * 100 : movesRef.current * 5;
+    setFinalScore(score);
     onFinish(score, won ? 1 : 0, 0);
   }, [onFinish]);
 
@@ -113,14 +117,14 @@ export function MazeGame({ onFinish }: {
     return () => clearTimeout(id);
   }, [state, time, lives, finish]);
 
-  // 고양이 추격
+  // 고양이 추격 (쥐 위치는 ref로 읽어 인터벌이 리셋되지 않게 합니다)
   useEffect(() => {
     if (state !== 'playing') return;
     const id = setInterval(() => {
-      setCat((c) => nextStepToward(c, mouse));
+      setCat((c) => nextStepToward(c, mouseRef.current));
     }, 650);
     return () => clearInterval(id);
-  }, [state, mouse]);
+  }, [state]);
 
   // 잡힘/탈출 판정
   useEffect(() => {
@@ -139,7 +143,7 @@ export function MazeGame({ onFinish }: {
   }, [mouse, cat, state]);
 
   const cells = useMemo(() => MAP.flatMap((row, y) => [...row].map((c, x) => ({ x, y, wall: c === '1' }))), []);
-  const scorePreview = state === 'won' ? 500 + time * 10 + lives * 100 : 0;
+  const scorePreview = finalScore;
 
   return (
     <div className="h-full flex flex-col items-center justify-center gap-2 px-[10%]">
@@ -162,7 +166,7 @@ export function MazeGame({ onFinish }: {
           const isCat = cat.x === x && cat.y === y;
           const isGoal = GOAL.x === x && GOAL.y === y;
           return (
-            <button key={`${x}-${y}`} type="button" aria-label={`${x},${y}`}
+            <button key={`${x}-${y}`} type="button" tabIndex={-1} aria-label={`${x},${y}`}
               onMouseEnter={() => {
                 if (Math.abs(x - mouse.x) + Math.abs(y - mouse.y) === 1) moveMouse(x, y);
               }}

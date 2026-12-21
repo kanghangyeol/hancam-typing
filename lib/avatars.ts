@@ -30,17 +30,30 @@ export const AVATARS: Avatar[] = [
   ]),
 ];
 
-// GPT 스프라이트 아바타 24종을 기존 id에 연결합니다. 나머지는 이모지 유지.
+// GPT 스프라이트 아바타 40종 전부 이미지를 연결합니다(1~24 기존, 25~40 추가).
+// 이모지는 자산 업로드 전 폴백으로만 씁니다.
 const AVATAR_IMG: Record<string, number> = {
   'kid-boy': 1, 'kid-girl': 2, student: 3, teacher: 4, artist: 5, singer: 6,
   athlete: 11, superhero: 7, ninja: 8, wizard: 9,
   monkey: 13, elephant: 14, cat: 15, dog: 16, rabbit: 17, panda: 18,
   lotus: 19, coconut: 20, 'tuk-tuk': 21, temple: 22,
   soccer: 24, volleyball: 23, crown: 12, palm: 10,
+  // 추가 16종: 크라마 소년·삼폿 소녀·축구 소년·배구 소녀·승려·농부·교사·양갈래 소녀·
+  // 호랑이·물소·악어·앵무새·망고·야자수·앙코르 노을·캄보디아 국기
+  krama: 25, rice: 26, rocket: 27, star: 28, boat: 29, bicycle: 30,
+  airplane: 31, gem: 32, tiger: 33, turtle: 34, butterfly: 35, owl: 36,
+  mango: 37, fish: 38, sun: 39, dragon: 40,
+};
+// 추가 이미지 주제에 맞춰 카테고리를 조정합니다(id·가격은 기존 해금 데이터 유지).
+const AVATAR_CATEGORY: Record<string, AvatarCategory> = {
+  boat: 'people', airplane: 'people', gem: 'people',
+  bicycle: 'cambodia', dragon: 'cambodia',
 };
 for (const a of AVATARS) {
   const n = AVATAR_IMG[a.id];
   if (n) a.img = `/sprites/avatars/avatar-${String(n).padStart(2, '0')}.webp`;
+  const category = AVATAR_CATEGORY[a.id];
+  if (category) a.category = category;
 }
 
 export const FREE_AVATAR_IDS = AVATARS.filter((a) => a.price === 0).map((a) => a.id);
