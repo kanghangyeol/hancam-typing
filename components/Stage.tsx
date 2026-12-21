@@ -17,7 +17,7 @@ const PRELOAD_SCENES = ['/ui/main_menu.webp', '/ui/game_selection.webp', '/ui/ty
 function backTarget(path: string): string | null {
   if (path === '/' || path === '/home') return null;
   if (path.startsWith('/games/')) return '/games';
-  return path === '/login' || path === '/signup' ? '/' : '/home';
+  return path === '/login' || path === '/signup' || path === '/team' ? '/' : '/home';
 }
 
 export function Stage({ bg, children, showTopBar = true, variant = 'scene', onBack }: {

@@ -21,6 +21,7 @@ export const UI_ASSETS = {
   pinEntry: '/ui/pin_entry.webp',
   settings: '/ui/settings_v1.webp',
   victory: '/ui/victory.webp',
+  chalkboard: '/ui/chalkboard.webp',
 } as const;
 
 export const GAMES: Record<GameKey, { bg: string; name: Record<Lang, string>; mode: 'choice' | 'type' | 'action' | 'maze' }> = {

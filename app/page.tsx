@@ -53,9 +53,10 @@ export default function RootPage() {
             </button>
           ))}
         </div>
-        <Link href="/home" className="game-btn primary big absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[12.4cqh] text-[5cqh] z-10">{t.enterButton}</Link>
-        <Link href="/login" className="game-btn big absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[11.4cqh] text-[4.2cqh] z-10">{t.loginButton}</Link>
-        <Link href="/signup" className="game-btn big absolute left-1/2 top-[84.4%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[11.4cqh] text-[4.2cqh] z-10">{t.signupButton}</Link>
+        <Link href="/home" className="game-btn primary big absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[11.4cqh] text-[4.8cqh] z-10">{t.enterButton}</Link>
+        <Link href="/login" className="game-btn big absolute left-1/2 top-[66%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[10cqh] text-[4cqh] z-10">{t.loginButton}</Link>
+        <Link href="/signup" className="game-btn big absolute left-1/2 top-[78%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[10cqh] text-[4cqh] z-10">{t.signupButton}</Link>
+        <Link href="/team" className="game-btn cream on absolute left-1/2 top-[90%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[8.6cqh] text-[2.9cqh] z-10" style={{ boxShadow: 'none' }}>{t.teamButton}</Link>
       </div>
     </Stage>
   );

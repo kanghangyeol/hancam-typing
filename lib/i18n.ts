@@ -8,7 +8,8 @@ export const LANGS: { code: Lang; label: string }[] = [
 const ko = {
   title: '한캄타자연습',
   home: '홈', settings: '설정', practice: '타자 연습', games: '게임', ranking: '랭킹', records: '내 기록',
-  name: '이름', className: '반', avatar: '아바타', pin: '숫자 4자리 PIN', signup: '가입하기', signupButton: '회원가입', login: '들어가기', loginButton: '로그인',
+  name: '이름', className: '반', avatar: '아바타', pin: '숫자 4자리 PIN', signup: '가입하기', signupButton: '회원가입',
+  teamButton: '허니캄보 팀원 만나기', teamTitle: '허니캄보 팀을 소개해요', teamMembers: '단원', teamRole: { dad: '아빠', director: '단장', daughter: '딸', leader: '팀장', subLeader: '부팀장' }, login: '들어가기', loginButton: '로그인',
   score: '점수', time: '시간', combo: '콤보', correct: '정답', wrong: '틀렸어요', start: '시작', again: '다시 하기',
   typeWord: '단어를 입력하세요', chooseWord: '맞는 단어를 고르세요', result: '결과', loading: '불러오는 중…',
   noRanking: '아직 기록이 없어요', 
@@ -53,7 +54,8 @@ export type Dict = typeof ko;
 const km: Dict = {
   title: 'ហាត់វាយអក្សរ',
   home: 'ទំព័រដើម', settings: 'ការកំណត់', practice: 'ហាត់វាយ', games: 'ហ្គេម', ranking: 'ចំណាត់ថ្នាក់', records: 'កំណត់ត្រារបស់ខ្ញុំ',
-  name: 'ឈ្មោះ', className: 'ថ្នាក់', avatar: 'រូបតំណាង', pin: 'លេខសម្ងាត់ ៤ ខ្ទង់', signup: 'ចុះឈ្មោះ', signupButton: 'ចុះឈ្មោះ', login: 'ចូល', loginButton: 'ចូល',
+  name: 'ឈ្មោះ', className: 'ថ្នាក់', avatar: 'រូបតំណាង', pin: 'លេខសម្ងាត់ ៤ ខ្ទង់', signup: 'ចុះឈ្មោះ', signupButton: 'ចុះឈ្មោះ',
+  teamButton: 'ស្គាល់ក្រុម HoneyCambo', teamTitle: 'ក្រុម HoneyCambo របស់យើង', teamMembers: 'សមាជិក', teamRole: { dad: 'ឪពុក', director: 'ប្រធាន', daughter: 'កូនស្រី', leader: 'ប្រធានក្រុម', subLeader: 'អនុប្រធានក្រុម' }, login: 'ចូល', loginButton: 'ចូល',
   score: 'ពិន្ទុ', time: 'ពេលវេលា', combo: 'បន្តបន្ទាប់', correct: 'ត្រូវហើយ', wrong: 'ខុសហើយ', start: 'ចាប់ផ្តើម', again: 'លេងម្តងទៀត',
   typeWord: 'វាយពាក្យនេះ', chooseWord: 'ជ្រើសពាក្យដែលត្រូវ', result: 'លទ្ធផល', loading: 'កំពុងផ្ទុក…',
   noRanking: 'មិនទាន់មានកំណត់ត្រាទេ', 
@@ -97,7 +99,8 @@ const km: Dict = {
 const en: Dict = {
   title: 'HanCam Typing',
   home: 'Home', settings: 'Settings', practice: 'Typing practice', games: 'Games', ranking: 'Ranking', records: 'My records',
-  name: 'Name', className: 'Class', avatar: 'Avatar', pin: '4-digit PIN', signup: 'Sign up', signupButton: 'Sign up', login: 'Enter', loginButton: 'Log in',
+  name: 'Name', className: 'Class', avatar: 'Avatar', pin: '4-digit PIN', signup: 'Sign up', signupButton: 'Sign up',
+  teamButton: 'Meet our team', teamTitle: 'Meet the HoneyCambo Team', teamMembers: 'Members', teamRole: { dad: 'Dad', director: 'Director', daughter: 'Daughter', leader: 'Team Leader', subLeader: 'Vice Leader' }, login: 'Enter', loginButton: 'Log in',
   score: 'Score', time: 'Time', combo: 'Combo', correct: 'Correct!', wrong: 'Try again', start: 'Start', again: 'Play again',
   typeWord: 'Type the word', chooseWord: 'Choose the right word', result: 'Result', loading: 'Loading…',
   noRanking: 'No records yet', 
