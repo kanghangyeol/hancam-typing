@@ -64,3 +64,7 @@ Vercel에서는 이 레포를 Import하고 환경변수 4개
 - 사진 단어 게임의 사진 출처·라이선스는 `public/photo-credits.json`에 있습니다.
 - 코인 보상·아바타 가격·미션 목표·별 기준 같은 정책 숫자는
   `lib/policy.ts`와 `lib/avatars.ts`에 가안으로 모아뒀습니다.
+- 이미지 자산(`public/ui`, `public/sprites`)은 base64 텍스트로
+  `assets-encoded/`에 커밋돼 있고, `npm run build`/`npm run dev` 전에
+  `scripts/decode-assets.mjs`(prebuild/predev)가 `public/` 아래로 복원합니다.
+  이미지를 바꿀 때는 원본을 `public/`에 넣고 해당 `.b64`를 다시 만들어 커밋하세요.

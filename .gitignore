@@ -6,3 +6,7 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# assets-encoded/*.b64 에서 빌드 전에 복원되는 이미지 (커밋 금지)
+public/ui/*.webp
+public/sprites/**/*.webp
