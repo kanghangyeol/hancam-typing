@@ -8,11 +8,11 @@ import { LanguageProvider } from '@/components/LanguageProvider';
 import { AuthWatcher } from '@/components/AuthWatcher';
 
 export const metadata: Metadata = {
-  title: '한캄타자연습 · ហាត់វាយអក្សរ · HanCam Typing',
-  description: 'Typing practice game for Cambodian elementary students',
+  title: '허니캄보타이핑',
   // 주소가 바뀌어도 Vercel이 알려 주는 실제 주소를 씁니다
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
-  openGraph: { images: ['/share/og.jpg'] },
+  // 설명을 비우면 카카오톡이 안내 문구를 대신 넣어서, 보이지 않는 글자(U+3164)로 채웁니다
+  openGraph: { title: '허니캄보타이핑', description: '\u3164', images: ['/share/og.jpg'] },
 };
 
 /** 첫 화면에 바로 필요한 자산은 미리 받아 로딩 중간 화면을 줄입니다. */
