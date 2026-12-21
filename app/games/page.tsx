@@ -10,13 +10,13 @@ import { SPRITE, Sprite } from '@/components/Sprite';
  * 카드·명패 좌표는 장면 이미지를 직접 측정해 맞췄습니다.
  */
 const SLOTS: { key: GameKey; x: number; y: number; w: number; h: number; labelY: number }[] = [
-  { key: 'monkey_coconut', x: 14.5, y: 35, w: 22, h: 36, labelY: 48.5 },
-  { key: 'photo_quiz', x: 38, y: 35, w: 22, h: 36, labelY: 48.5 },
-  { key: 'archery', x: 61.5, y: 35, w: 22, h: 36, labelY: 48.5 },
-  { key: 'soccer', x: 85, y: 35, w: 22, h: 36, labelY: 48.5 },
-  { key: 'volleyball', x: 22.5, y: 75, w: 26, h: 36, labelY: 89.3 },
-  { key: 'maze', x: 50, y: 75, w: 26, h: 36, labelY: 89.3 },
-  { key: 'red_light_green_light', x: 77.5, y: 75, w: 26, h: 36, labelY: 89.3 },
+  { key: 'monkey_coconut', x: 14.5, y: 35, w: 22, h: 36, labelY: 49.8 },
+  { key: 'photo_quiz', x: 38, y: 35, w: 22, h: 36, labelY: 49.8 },
+  { key: 'archery', x: 61.5, y: 35, w: 22, h: 36, labelY: 49.8 },
+  { key: 'soccer', x: 85, y: 35, w: 22, h: 36, labelY: 49.8 },
+  { key: 'volleyball', x: 22.5, y: 75, w: 26, h: 36, labelY: 90.2 },
+  { key: 'maze', x: 50, y: 75, w: 26, h: 36, labelY: 90.2 },
+  { key: 'red_light_green_light', x: 77.5, y: 75, w: 26, h: 36, labelY: 90.2 },
 ];
 
 /** 카드 속 빈 칸(사진 액자·선택지 칸·표지판)에 사용자 스프라이트를 넣어 빈 패널로 보이지 않게 합니다. */

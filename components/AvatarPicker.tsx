@@ -22,7 +22,7 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
       <div className="flex flex-wrap justify-center gap-2 pb-2">
         {AVATAR_CATEGORIES.map((c) => (
           <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}
-            className={`game-btn ${category === c ? 'primary' : ''} text-[clamp(12px,1.5vw,17px)]`}>
+            className={`game-btn w-[11cqw] ${category === c ? 'primary' : ''} text-[1.5cqw]`}>
             {labels[c]}
           </button>
         ))}
@@ -35,8 +35,8 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
               aria-label={unlocked ? a.id : `${a.id} ${t.locked} ${a.price}`} onClick={() => onPick(a.id)}
               className={`center-box flex-col rounded-xl border-4 py-1 ${value === a.id ? 'border-orange-500 bg-yellow-200' : 'border-transparent bg-white/70'} ${unlocked ? '' : 'opacity-70'}`}>
               {unlocked
-                ? <AvatarImage id={a.id} className="w-[clamp(34px,4.4vw,54px)] h-[clamp(34px,4.4vw,54px)] text-[clamp(20px,2.6vw,32px)] leading-none" />
-                : <Sprite src={SPRITE.lock} fallback="🔒" className="w-[clamp(30px,4vw,48px)] h-[clamp(30px,4vw,48px)]" />}
+                ? <AvatarImage id={a.id} className="w-[4.4cqw] h-[4.4cqw] text-[2.6cqw] leading-none" />
+                : <Sprite src={SPRITE.lock} fallback="🔒" className="w-[4cqw] h-[4cqw]" />}
               <span className="min-h-[2.2cqh] text-[1.9cqh] leading-tight font-bold flex items-center gap-1">
                 {!unlocked && <><Sprite src={SPRITE.coin} fallback="🪙" className="w-4 h-4" />{a.price}</>}
               </span>

@@ -165,9 +165,9 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
   const pressedKey = ALL_KEYS.find((k) => k.code === pressed);
   const pressedFinger = pressedKey?.finger ?? null;
   const unitW = '4.8cqw';
-  const unitH = '8.35cqh';
+  const unitH = '7.55cqh';
   return (
-    <div className="flex flex-col items-center gap-[0.7cqh] select-none shrink-0">
+    <div className="flex flex-col items-center gap-[0.55cqh] select-none shrink-0">
       <div className="panel p-[0.6cqh] relative">
         {showHands && <SpriteHands active={activeFinger} pressedFinger={pressedFinger} />}
         {ROWS.map((row, r) => (
@@ -191,7 +191,7 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
                   <span className={`keycap-label ${k.label.length > 4 ? 'text-[.46em] whitespace-nowrap tracking-tight' : 'text-[.8em]'}`}>{k.label}</span>
                   {sub && <span className="keycap-sub text-[.85em] leading-[1.2] opacity-70">{sub}</span>}
                   {(k.code === 'KeyF' || k.code === 'KeyJ') && (
-                    <span className="absolute bottom-[3px] w-[38%] h-[3px] rounded bg-gray-700" aria-hidden />
+                    <span className="absolute bottom-[0.4cqh] w-[38%] h-[0.4cqh] rounded bg-gray-700" aria-hidden />
                   )}
                 </span>
               );

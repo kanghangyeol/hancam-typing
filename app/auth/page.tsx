@@ -42,11 +42,11 @@ function AuthInner() {
           </button>
         ))}
         <Link href="/signup" className="slot-btn text-[#fff8e1] text-[3.8cqh]"
-          style={{ left: '50%', top: '56.5%', width: '38%', height: '11%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
+          style={{ left: '50%', top: '56.5%', width: '38%', height: '11%', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }}>
           {t.firstTime}
         </Link>
         <Link href="/login" className="slot-btn text-[#fff8e1] text-[3.8cqh]"
-          style={{ left: '50%', top: '69.5%', width: '38%', height: '11%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
+          style={{ left: '50%', top: '69.5%', width: '38%', height: '11%', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }}>
           {t.returning}
         </Link>
         <button onClick={startGuest} className="slot-btn text-[#5a4632] text-[2.7cqh]"

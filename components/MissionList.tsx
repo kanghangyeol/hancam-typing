@@ -32,7 +32,7 @@ export function MissionList({ missions }: { missions: MissionState[] }) {
       <div className="grid grid-cols-2 gap-2">
         {missions.map((m) => (
           <div key={m.key} className={`rounded-xl px-3 py-2 font-bold ${m.completed ? 'bg-green-200' : 'bg-white/70'}`}>
-            <div className="flex items-center justify-between gap-2 text-[clamp(12px,1.5vw,17px)]">
+            <div className="flex items-center justify-between gap-2 text-[1.5cqw]">
               <span>{m.completed ? '✅' : '⬜'} {missionLabel(t, m.key)}</span>
               <span>{m.completed ? t.missionDone : `${m.progress}/${m.goal}`}</span>
             </div>

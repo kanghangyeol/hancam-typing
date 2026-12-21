@@ -290,7 +290,7 @@ export default function GamePage() {
             {saveNote && <span className="font-bold text-[#5a4632] text-[2.3cqh]">{saveNote}</span>}
           </div>
           <button onClick={start} className="slot-btn text-white text-[3.4cqh]"
-            style={{ left: '31%', top: '89%', width: '34%', height: '11%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
+            style={{ left: '31%', top: '89%', width: '34%', height: '11%', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }}>
             {t.again}
           </button>
           <Link href="/games" className="slot-btn text-[#5a4632] text-[3.4cqh]"
@@ -330,7 +330,7 @@ export default function GamePage() {
         <span className={`hud-slot text-[2.9cqh] ${playing && time <= 10 ? 'timer-urgent' : ''}`} style={{ left: '86.5%' }}>{time}</span>
         {gain && playing && (
           <span key={gain.n} className="score-float absolute left-[67%] top-[9%] z-30 font-black text-[3.4cqh] text-[#ffe082] pointer-events-none"
-            style={{ textShadow: '2px 2px 0 rgba(0,0,0,.55)' }}>+{gain.pts}</span>
+            style={{ textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.55)' }}>+{gain.pts}</span>
         )}
         {resolving && lastOk && (
           <span key={`spark-${shot}`} className="sparkle-burst absolute left-1/2 top-[62%] z-30 pointer-events-none">
@@ -488,7 +488,7 @@ export default function GamePage() {
               {choices.map((c, i) => (
                 <button key={c.key} disabled={resolving} onClick={() => hit(c.key === word.key)}
                   className="slot-btn items-center justify-center text-center text-[#fff8e1] text-[3.2cqh] disabled:opacity-70"
-                  style={{ left: '71.5%', top: `${29 + i * 12.5}%`, width: '27%', height: '10%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
+                  style={{ left: '71.5%', top: `${29 + i * 12.5}%`, width: '27%', height: '10%', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }}>
                   {c[lang]}
                 </button>
               ))}
@@ -505,7 +505,7 @@ export default function GamePage() {
                 onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
                 placeholder={t.typeWord} aria-label={t.typeWord}
                 className="absolute left-1/2 top-[90.5%] -translate-x-1/2 -translate-y-1/2 w-[50%] h-[8%] bg-transparent border-none outline-none center-box text-center text-[#fff8e1] font-black text-[3.6cqh] placeholder:text-white/60"
-                style={{ textShadow: '2px 2px 0 rgba(0,0,0,.45)' }} />
+                style={{ textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }} />
             </>
           )
         ) : (
@@ -523,7 +523,7 @@ export default function GamePage() {
                 {saveNote && <span className="text-[2.2cqh]">{saveNote}</span>}
               </div>
             )}
-            <button onClick={start} className="game-btn primary min-h-[8.6cqh] px-[3.4cqw] text-[3.6cqh]">
+            <button onClick={start} className="game-btn primary w-[22cqw] min-h-[8.6cqh] text-[3.6cqh]">
               {time <= 0 ? t.again : t.start}
             </button>
           </div>

@@ -44,22 +44,22 @@ export default function SettingsPage() {
         <Row label={t.language} y={30}>
           {LANGS.map((l) => (
             <button key={l.code} onClick={() => setLang(l.code)}
-              className={`game-btn compact ${lang === l.code ? 'primary' : ''} text-[2.2cqh]`}>{l.label}</button>
+              className={`game-btn compact w-[10cqw] ${lang === l.code ? 'primary' : ''} text-[2.2cqh]`}>{l.label}</button>
           ))}
         </Row>
         <Row label={t.sound} y={42}>
           <button onClick={() => { const v = !sound; setSound(v); localStorage.setItem('hancam-sound', v ? '1' : '0'); }}
-            className={`game-btn compact gap-[0.4cqw] ${sound ? 'primary' : ''} text-[2.3cqh]`}><Sprite src={sound ? SPRITE.sound : SPRITE.mute} className="w-[3.2cqh] h-[3.2cqh]" />{sound ? t.on : t.off}</button>
+            className={`game-btn compact w-[10cqw] gap-[0.4cqw] ${sound ? 'primary' : ''} text-[2.3cqh]`}><Sprite src={sound ? SPRITE.sound : SPRITE.mute} className="w-[3.2cqh] h-[3.2cqh]" />{sound ? t.on : t.off}</button>
         </Row>
         <Row label={t.fontSize} y={54}>
           {[{ label: t.fontSmall, value: 0.9 }, { label: t.fontNormal, value: 1 }, { label: t.fontBig, value: 1.15 }].map((o) => (
             <button key={o.value} onClick={() => applyFont(o.value)}
-              className={`game-btn compact ${fontScale === o.value ? 'primary' : ''} text-[2.2cqh]`}>{o.label}</button>
+              className={`game-btn compact w-[10cqw] ${fontScale === o.value ? 'primary' : ''} text-[2.2cqh]`}>{o.label}</button>
           ))}
         </Row>
         <Row label={t.showHands} y={66}>
           <button onClick={() => { const v = !hands; setHands(v); localStorage.setItem('hancam-hands', v ? '1' : '0'); }}
-            className={`game-btn compact ${hands ? 'primary' : ''} text-[2.3cqh]`}>{hands ? t.on : t.off}</button>
+            className={`game-btn compact w-[10cqw] ${hands ? 'primary' : ''} text-[2.3cqh]`}>{hands ? t.on : t.off}</button>
         </Row>
         <button onClick={() => logoutAndGo(router)}
           className="slot-btn text-[#5a4632] text-[2.7cqh]"

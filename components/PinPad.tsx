@@ -52,7 +52,7 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, variant = 'pane
             aria-label={k === 'back' ? 'backspace' : k === 'submit' ? submitLabel : k}
             className={`absolute center-box font-black text-[4.2cqh] leading-none rounded-[1.6cqh] transition
               ${k === 'submit'
-                ? (value.length === 4 ? 'bg-[#3d4a6b]/85 text-[#fff8e1] shadow-[0_4px_0_rgba(0,0,0,.4)]' : 'text-[#8a7a5f]')
+                ? (value.length === 4 ? 'bg-[#3d4a6b]/85 text-[#fff8e1] shadow-[0_0.55cqh_0_rgba(0,0,0,.4)]' : 'text-[#8a7a5f]')
                 : 'text-[#4a3a26] hover:bg-white/35 active:bg-white/55'}`}
             style={{
               left: `${colX[i % 3]}%`, top: `${rowY[Math.floor(i / 3)]}%`,

@@ -70,7 +70,7 @@ export default function RankingPage() {
         <div className="absolute left-1/2 top-[13.8%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.6cqw] w-[92%] z-20">
           {GAME_KEYS.map((key) => (
             <button key={key} onClick={() => setGame(key)}
-              className={`game-btn compact ${game === key ? 'primary' : ''} text-[2.15cqh]`}>
+              className={`game-btn compact w-[12.4cqw] ${game === key ? 'primary' : ''} text-[2.05cqh]`}>
               {GAMES[key].name[lang]}
             </button>
           ))}

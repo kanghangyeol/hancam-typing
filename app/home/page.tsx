@@ -32,12 +32,12 @@ export default function HomePage() {
   const doneMissions = missions.filter((m) => m.completed).length;
   // 타일: 아이콘 아래 이름 칸(y)에 라벨을 정확히 배치합니다.
   const tiles: { href?: string; label: string; x: number; y: number; labelY: number; onClick?: () => void }[] = [
-    { href: '/practice', label: t.practice, x: 43, y: 48, labelY: 53.5 },
-    { href: '/records', label: t.records, x: 61, y: 48, labelY: 53.5 },
-    { href: '/games', label: t.games, x: 78.5, y: 48, labelY: 53.5 },
-    { href: '/ranking', label: t.ranking, x: 43, y: 69.5, labelY: 75 },
-    { label: t.mission, x: 61, y: 69.5, labelY: 75, onClick: () => setShowMissions((v) => !v) },
-    { href: '/settings', label: t.settings, x: 78.5, y: 69.5, labelY: 75 },
+    { href: '/practice', label: t.practice, x: 43, y: 48, labelY: 54.3 },
+    { href: '/records', label: t.records, x: 61, y: 48, labelY: 54.3 },
+    { href: '/games', label: t.games, x: 78.5, y: 48, labelY: 54.3 },
+    { href: '/ranking', label: t.ranking, x: 43, y: 69.5, labelY: 76.3 },
+    { label: t.mission, x: 61, y: 69.5, labelY: 76.3, onClick: () => setShowMissions((v) => !v) },
+    { href: '/settings', label: t.settings, x: 78.5, y: 69.5, labelY: 76.3 },
   ];
 
   return (
@@ -48,7 +48,8 @@ export default function HomePage() {
           <Sprite src={SPRITE.logo} className="w-[21cqw] max-h-[9.5cqh]" />
           <Sprite src={SPRITE.lotusOrnament} className="w-[10cqw] max-h-[3cqh] -mt-[0.6cqh]" />
         </span>
-        {/* 상단 HUD 슬롯 실제 수치: 코인 칸 / 트로피 칸=레벨 / 별 칸=완료 미션 */}
+        {/* 상단 HUD 슬롯 실제 수치: 하트 칸=하트 수 / 코인 칸 / 트로피 칸=레벨 / 별 칸=완료 미션 */}
+        <span className="hud-slot text-[3cqh]" style={{ left: '22.5%' }}>3</span>
         <span className="hud-slot text-[3cqh]" style={{ left: '42%' }}>{student?.coins ?? 0}</span>
         <span className="hud-slot text-[3cqh]" style={{ left: '67%' }}>{t.level} {student?.level ?? 1}</span>
         <span className="hud-slot text-[3cqh]" style={{ left: '87.5%' }}>{doneMissions}</span>
@@ -73,7 +74,7 @@ export default function HomePage() {
         {/* 코인 칸: 코인 수와 로그아웃을 패널 안 어두운 칸에 배치 */}
         <button onClick={() => logoutAndGo(router)}
           className="slot-btn text-[#fff8e1] text-[2.5cqh] whitespace-nowrap"
-          style={{ left: '23%', top: '79.5%', width: '12%', height: '6.5%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
+          style={{ left: '23%', top: '79.5%', width: '12%', height: '6.5%', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }}>
           {student ? `${student.coins} · ${t.logout}` : t.logout}
         </button>
         {tiles.map((tile) => (
@@ -86,7 +87,7 @@ export default function HomePage() {
                 style={{ left: `${tile.x}%`, top: `${tile.y}%`, width: '16.5%', height: '20%' }} />
             )}
             <span className="absolute center-box font-black text-[#fff8e1] text-[2.8cqh] whitespace-nowrap pointer-events-none"
-              style={{ left: `${tile.x}%`, top: `${tile.labelY}%`, transform: 'translate(-50%,-50%)', textShadow: '2px 2px 0 rgba(0,0,0,.55)' }}>
+              style={{ left: `${tile.x}%`, top: `${tile.labelY}%`, transform: 'translate(-50%,-50%)', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.55)' }}>
               {tile.label}
             </span>
           </span>

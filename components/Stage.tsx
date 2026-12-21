@@ -57,20 +57,20 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
         <div className="stage-ui" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           <div className="absolute inset-0 page-in">{children}</div>
           {showTopBar && (
-            <div className={`absolute left-[1%] right-[1%] z-40 flex items-center justify-between pointer-events-none [&>*]:pointer-events-auto ${bottomBar ? 'bottom-[0.8cqh]' : 'top-[0.8cqh]'}`}>
+            <div className={`absolute left-[1%] right-[1%] z-40 flex items-center justify-between pointer-events-none [&>*]:pointer-events-auto ${bottomBar ? 'bottom-[1.6cqh]' : 'top-[1.4cqh]'}`}>
               <div className="topbar-pill">
-                <Link href="/home" className="game-btn compact text-[2.4cqh]" aria-label={t.home}><Sprite src={SPRITE.home} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
-                <Link href="/settings" className="game-btn compact text-[2.4cqh]" aria-label={t.settings}><Sprite src={SPRITE.gear} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
+                <Link href="/home" className="game-btn compact w-[4.8cqw] text-[2.4cqh]" aria-label={t.home}><Sprite src={SPRITE.home} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
+                <Link href="/settings" className="game-btn compact w-[4.8cqw] text-[2.4cqh]" aria-label={t.settings}><Sprite src={SPRITE.gear} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
               </div>
               <div className="topbar-pill items-center">
                 {LANGS.map((l) => (
                   <button key={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}
-                    className={`game-btn compact text-[2.2cqh] gap-[0.4cqw] ${lang === l.code ? 'primary' : ''}`}>
+                    className={`game-btn compact w-[10.5cqw] text-[2.2cqh] gap-[0.4cqw] ${lang === l.code ? 'primary' : ''}`}>
                     <Sprite src={FLAG[l.code]} className="w-[3.2cqh] h-[2.4cqh]" />{l.label}
                   </button>
                 ))}
                 {!hideLogin && (
-                  <Link href="/auth" className="game-btn compact primary text-[2.3cqh]">{t.loginButton}</Link>
+                  <Link href="/auth" className="game-btn compact primary w-[8.5cqw] text-[2.3cqh]">{t.loginButton}</Link>
                 )}
               </div>
             </div>

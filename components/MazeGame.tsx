@@ -215,7 +215,7 @@ export function MazeGame({ onFinish }: {
       {state !== 'playing' && state !== 'clear' && (
         <div className="absolute left-1/2 top-[90.5%] -translate-x-1/2 -translate-y-1/2 flex items-center gap-[1.4cqw] z-20">
           {(state === 'won' || state === 'lost') && (
-            <div className="panel center-box px-8 py-2 font-black text-[clamp(18px,2.6vw,30px)]">
+            <div className="panel center-box px-8 py-2 font-black text-[2.6cqw]">
               {t.result}: {score}
               {[0, 1, 2].map((i) => (
                 <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.25}s` }}>
@@ -232,7 +232,7 @@ export function MazeGame({ onFinish }: {
               </button>
             ))}
           </span>
-          <button onClick={() => start(0)} className="game-btn primary min-h-[7.6cqh] px-[3cqw] text-[3.2cqh]">
+          <button onClick={() => start(0)} className="game-btn primary w-[20cqw] min-h-[7.6cqh] text-[3.2cqh]">
             {state === 'ready' ? t.start : t.again}
           </button>
         </div>

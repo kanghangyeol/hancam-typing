@@ -87,7 +87,7 @@ export default function RecordsPage() {
           </div>
         ) : (
           <>
-            <div className="panel w-full p-3 flex items-center justify-between gap-3 font-black text-[clamp(14px,1.9vw,22px)]">
+            <div className="panel w-full p-3 flex items-center justify-between gap-3 font-black text-[1.9cqw]">
               <span className="flex items-center gap-2">
                 {student.profile_photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -100,9 +100,9 @@ export default function RecordsPage() {
               <span>{t.level} {student.level}</span>
               <span className="flex items-center gap-1"><Sprite src={SPRITE.coin} fallback="🪙" className="w-6 h-6" />{student.coins}</span>
               <span>{t.totalGames} {games?.totalGames ?? 0}</span>
-              <button onClick={() => setShowPicker((v) => !v)} className="game-btn">{t.changeAvatar}</button>
-              <button onClick={() => fileRef.current?.click()} className="game-btn">{t.uploadPhoto}</button>
-              <button onClick={() => logoutAndGo(router)} className="game-btn">{t.logout}</button>
+              <button onClick={() => setShowPicker((v) => !v)} className="game-btn w-[13cqw]">{t.changeAvatar}</button>
+              <button onClick={() => fileRef.current?.click()} className="game-btn w-[13cqw]">{t.uploadPhoto}</button>
+              <button onClick={() => logoutAndGo(router)} className="game-btn w-[13cqw]">{t.logout}</button>
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); }} />
             </div>
@@ -116,7 +116,7 @@ export default function RecordsPage() {
               <div className="panel p-3 font-bold">
                 <div className="center-box font-black pb-1">⌨️ {t.practice}</div>
                 {typing && typing.count > 0 ? (
-                  <ul className="space-y-1 text-[clamp(12px,1.6vw,18px)]">
+                  <ul className="space-y-1 text-[1.6cqw]">
                     <li>{t.practiceCount}: {typing.count}</li>
                     <li>{t.avgSpeed}: {typing.avgSpeed}</li>
                     <li>{t.bestSpeed}: {typing.bestSpeed}</li>
@@ -126,7 +126,7 @@ export default function RecordsPage() {
               </div>
               <div className="panel p-3 font-bold">
                 <div className="center-box font-black pb-1 gap-2"><Sprite src={SPRITE.trophy} fallback="🏆" className="w-7 h-7" />{t.gameBests}</div>
-                <ul className="space-y-1 text-[clamp(12px,1.6vw,18px)]">
+                <ul className="space-y-1 text-[1.6cqw]">
                   {GAME_KEYS.map((key) => (
                     <li key={key} className="flex justify-between">
                       <span>{GAMES[key].name[lang]}</span>
@@ -139,7 +139,7 @@ export default function RecordsPage() {
             {(data.recentTyping?.length ?? 0) > 0 && (
               <div className="panel w-full p-3 font-bold">
                 <div className="center-box font-black pb-1">{t.recentRecords}</div>
-                <ul className="text-[clamp(12px,1.6vw,18px)] space-y-1">
+                <ul className="text-[1.6cqw] space-y-1">
                   {data.recentTyping!.map((r, i) => (
                     <li key={i} className="flex justify-between">
                       <span>{new Date(r.created_at).toLocaleDateString()}</span>

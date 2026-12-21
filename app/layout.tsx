@@ -20,6 +20,7 @@ const PRELOAD = [
   '/sprites/button-light.webp',
   '/sprites/button-dark.webp',
   '/sprites/panel-big.webp',
+  '/ui/start_screen.webp',
   '/ui/main_menu.webp',
 ];
 
