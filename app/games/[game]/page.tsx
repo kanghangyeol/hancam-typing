@@ -175,7 +175,7 @@ export default function GamePage() {
             {projectile.emoji}
           </span>
         )}
-        <div className={`panel center-box gap-5 px-6 py-2 font-black text-[clamp(15px,2vw,24px)] ${fever ? 'fever' : ''}`}>
+        <div className={`panel center-box hud gap-5 px-6 py-2 font-black text-[clamp(15px,2vw,24px)] ${fever ? 'fever' : ''}`}>
           <span>{t.score} {score}</span>
           <span>{t.combo} ×{combo}{fever ? ` 🔥 ${t.fever}` : ''}</span>
           <span>{t.level} {level}</span>

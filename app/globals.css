@@ -3,7 +3,19 @@
 @tailwind utilities;
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: #123; font-family: "Segoe UI", "Noto Sans KR", "Noto Sans Khmer", sans-serif; }
+html, body { margin: 0; padding: 0; background: #123; font-family: Galmuri11, "Noto Sans KR", "Segoe UI", sans-serif; }
+/* 언어별 픽셀 폰트 스택: 한국어 Galmuri11, 영어 제목·숫자 Press Start 2P, 캄보디아어 Noto Sans Khmer 굵게 */
+html[data-lang="km"] body { font-family: var(--font-khmer), "Noto Sans Khmer", Galmuri11, sans-serif; font-weight: 700; }
+html[data-lang="en"] body { font-family: Galmuri11, "Segoe UI", sans-serif; }
+html[data-lang="en"] h1, html[data-lang="en"] h2, html[data-lang="en"] .hud, .keycap-label {
+  font-family: var(--font-press), Galmuri11, monospace;
+}
+html[data-lang="en"] h1, html[data-lang="en"] h2 { letter-spacing: .01em; line-height: 1.35; }
+/* 캄보디아어는 글자 높이가 커서 줄간격을 넉넉히, 버튼·배지 중앙 정렬 유지 */
+html[data-lang="km"] .center-box, html[data-lang="km"] .game-btn { line-height: 1.5; }
+html[data-lang="km"] .game-btn { padding-top: .42em; padding-bottom: .42em; }
+.keycap-label { line-height: 1.1; }
+.keycap-sub { font-family: Galmuri11, var(--font-khmer), "Noto Sans Khmer", sans-serif; }
 button, input, select { font: inherit; }
 .stage-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d2b45; }
 .stage { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; background: #35a7e8; container-type: size; }

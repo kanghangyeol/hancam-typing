@@ -13,6 +13,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const saved = localStorage.getItem('hancam-lang') as Lang | null;
     if (saved && saved in DICTS) setLangState(saved);
   }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.lang = lang;
+  }, [lang]);
   const setLang = (l: Lang) => {
     setLangState(l);
     localStorage.setItem('hancam-lang', l);

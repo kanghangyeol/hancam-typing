@@ -100,7 +100,7 @@ export default function PracticePage() {
         <input autoFocus value={typed} onChange={(e) => void onChange(e.target.value)}
           placeholder={t.practiceStartHint}
           className="panel center-box w-full py-[0.7cqh] text-[2.7cqh] font-bold outline-none shrink-0" />
-        <div className="center-box gap-[2cqw] text-white font-black title-shadow text-[2.4cqh] leading-none shrink-0">
+        <div className="center-box hud gap-[2cqw] text-white font-black title-shadow text-[2.4cqh] leading-none shrink-0">
           <span>{t.accuracy} {stats.accuracy}%</span>
           <span>{t.typingSpeed} {stats.speed}</span>
           <span>{t.duration} {elapsed}{t.seconds}</span>

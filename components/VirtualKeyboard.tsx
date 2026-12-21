@@ -154,8 +154,8 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
                       : isNext ? 'bg-yellow-300 border-orange-600 scale-110 z-10'
                         : 'bg-white/90 border-gray-500'}`}
                    style={{ width: `calc(${unitW} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 0.35}cqw)`, height: unitH, fontSize: '2cqh' }}>
-                  <span className={k.label.length > 4 ? 'text-[.68em] whitespace-nowrap' : undefined}>{k.label}</span>
-                  {sub && <span className="text-[.8em] leading-[1.15] opacity-70">{sub}</span>}
+                  <span className={`keycap-label ${k.label.length > 4 ? 'text-[.58em] whitespace-nowrap' : 'text-[.82em]'}`}>{k.label}</span>
+                  {sub && <span className="keycap-sub text-[.85em] leading-[1.2] opacity-70">{sub}</span>}
                   {(k.code === 'KeyF' || k.code === 'KeyJ') && (
                     <span className="absolute bottom-[3px] w-[38%] h-[3px] rounded bg-gray-700" aria-hidden />
                   )}
