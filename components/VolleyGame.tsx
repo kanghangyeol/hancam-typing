@@ -121,7 +121,7 @@ export function VolleyGame({ level, playing, onPoint }: { level: number; playing
         </div>
       </div>
       {playing && (
-        <div className="absolute left-1/2 top-[89.4%] -translate-x-1/2 -translate-y-1/2 w-[60%] flex items-center justify-between z-20">
+        <div className="absolute left-1/2 top-[91.4%] -translate-x-1/2 -translate-y-1/2 w-[60%] flex items-center justify-between z-20">
           <span className="flex gap-[0.6cqw]">
             <button {...hold('left')} aria-label={t.moveLeft} className="game-btn compact pad-btn w-[6cqw] h-[8.4cqh] text-[4cqh]">←</button>
             <button {...hold('right')} aria-label={t.moveRight} className="game-btn compact pad-btn w-[6cqw] h-[8.4cqh] text-[4cqh]">→</button>

@@ -12,7 +12,7 @@ type Board = GameKey | 'total' | 'typing';
 const BOARDS: Board[] = ['total', ...GAME_KEYS, 'typing'];
 
 /** 배경 명단 6줄의 세로 중심(%) */
-const ROW_Y = [25.4, 36.4, 47.4, 58.3, 68.7, 79.6];
+const ROW_Y = [26.9, 38.3, 49.7, 60.8, 71.6, 82.3];
 
 export default function RankingPage() {
   const { lang, t } = useLang();
@@ -57,7 +57,7 @@ export default function RankingPage() {
           return (
             <div key={row.student_id} className={`font-black ${me?.student_id === row.student_id ? 'text-[#b45309]' : 'text-[#4a3a26]'}`}>
               {i >= 3 && <span className="absolute center-box text-[3cqh]" style={at(33.5)}>{row.rank}</span>}
-              <span className="absolute center-box" style={at(40.85)}>
+              <span className="absolute center-box" style={at(40.94)}>
                 <FramedFace id={row.avatar_id} size={8.6} />
               </span>
               <span className="absolute flex items-center justify-between gap-[1cqw] text-[2.6cqh]" style={{ ...at(game === 'total' || game === 'typing' ? 59.6 : 57, game === 'total' || game === 'typing' ? '25%' : '20%'), lineHeight: 'var(--lh)' }}>

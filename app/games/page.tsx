@@ -10,13 +10,13 @@ import { SPRITE, Sprite } from '@/components/Sprite';
  * 카드·명패 좌표는 장면 이미지를 직접 측정해 맞췄습니다.
  */
 const SLOTS: { key: GameKey; x: number; y: number; w: number; h: number; labelY: number }[] = [
-  { key: 'monkey_coconut', x: 18, y: 36.6, w: 19.6, h: 35, labelY: 50 },
-  { key: 'photo_quiz', x: 39.4, y: 36.6, w: 19.6, h: 35, labelY: 50 },
-  { key: 'archery', x: 60.7, y: 36.6, w: 19.6, h: 35, labelY: 50 },
-  { key: 'soccer', x: 82.2, y: 36.6, w: 19.6, h: 35, labelY: 50 },
-  { key: 'volleyball', x: 23, y: 75, w: 25, h: 35, labelY: 88.9 },
-  { key: 'maze', x: 50, y: 75, w: 25, h: 35, labelY: 88.9 },
-  { key: 'red_light_green_light', x: 77, y: 75, w: 25, h: 35, labelY: 88.9 },
+  { key: 'monkey_coconut', x: 18, y: 36.6, w: 19.6, h: 35, labelY: 50.5 },
+  { key: 'photo_quiz', x: 39.3, y: 36.6, w: 19.6, h: 35, labelY: 50.5 },
+  { key: 'archery', x: 60.8, y: 36.6, w: 19.6, h: 35, labelY: 50.5 },
+  { key: 'soccer', x: 82.1, y: 36.6, w: 19.6, h: 35, labelY: 50.5 },
+  { key: 'volleyball', x: 23, y: 75, w: 25, h: 35, labelY: 88.5 },
+  { key: 'maze', x: 50, y: 75, w: 25, h: 35, labelY: 88.5 },
+  { key: 'red_light_green_light', x: 77, y: 75, w: 25, h: 35, labelY: 88.5 },
 ];
 
 /** 사진 게임 카드의 빈 보기 칸에 작은 그림을 넣습니다. */

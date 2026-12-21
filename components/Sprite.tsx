@@ -45,7 +45,7 @@ export function FramedFace({ id, photo, size, level }: { id?: string | null; pho
       {photo
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={photo} alt="" className="w-full h-full object-cover" />
-        : <span className="absolute left-1/2 top-1/2" style={{ width: `${size * 1.36}cqh`, height: `${size * 1.36}cqh`, transform: 'translate(-50%,-50%)' }}><AvatarImage id={id} className="w-full h-full" /></span>}
+        : <span className="absolute left-1/2 top-1/2" style={{ width: `${size * 1.45}cqh`, height: `${size * 1.45}cqh`, transform: 'translate(-50%,-50%)' }}><AvatarImage id={id} className="w-full h-full" /></span>}
     </span>
   );
 }

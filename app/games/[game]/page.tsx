@@ -490,7 +490,7 @@ export default function GamePage() {
                 <span className="typing-word"><TypedText text={word[lang]} {...typer} /></span>
               </div>
               {/* 누를 키 순서: 배경 하단 돌 슬롯 안 */}
-              <div className="absolute left-1/2 top-[89.4%] -translate-x-1/2 -translate-y-1/2 z-20 chips-lg" aria-label={t.typeWord}>
+              <div className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 chips-lg" style={{ top: key === 'monkey_coconut' ? '90.8%' : '89.4%' }} aria-label={t.typeWord}>
                 <StrokeChips text={word[lang]} {...typer} />
               </div>
             </>
@@ -504,11 +504,11 @@ export default function GamePage() {
           <span className="notice-pill absolute left-1/2 top-[73.6%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.5cqh] whitespace-nowrap z-30">{(key === 'volleyball' ? t.goalVolley : t.goalHint).replace('{n}', String(goal))}</span>
         )}
         {playing && (key === 'archery' || key === 'photo_quiz') && !feedback && (
-          <span className="absolute center-box text-cream font-black text-[3cqh] whitespace-nowrap" style={{ left: '50%', top: '88.6%', transform: 'translate(-50%,-50%)' }}>{t.chooseWord}</span>
+          <span className="absolute center-box text-cream font-black text-[3cqh] whitespace-nowrap" style={{ left: '50%', top: key === 'archery' ? '90.1%' : '88.6%', transform: 'translate(-50%,-50%)' }}>{t.chooseWord}</span>
         )}
         {playing && feedback && (
           <div className="notice-pill absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black text-[2.7cqh] z-30 whitespace-nowrap"
-            style={{ top: key === 'archery' || key === 'photo_quiz' ? '88.6%' : key === 'red_light_green_light' ? (dollWatching ? '23.2%' : '40%') : '24%' }}>
+            style={{ top: key === 'archery' ? '90.1%' : key === 'photo_quiz' ? '88.6%' : key === 'red_light_green_light' ? (dollWatching ? '23.2%' : '40%') : '24%' }}>
             {lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} className="feedback-pop w-[3.6cqh] h-[3.6cqh]" />}
             {feedback}
           </div>
