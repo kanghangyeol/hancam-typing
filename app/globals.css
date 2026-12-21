@@ -166,3 +166,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* 화살: 활에서 가운데 표지판 과녁으로 직선 비행 */
 @keyframes arrowFly { 0% { transform: translate(-50%,-50%) rotate(-14deg); opacity: 1; } 100% { transform: translate(39cqw,-13cqh) rotate(-8deg); opacity: 1; } }
 .arrow-fly { animation: arrowFly .55s ease-in both; }
+
+/* 화살 단어 박스: 표지판 위에서 흔들리며 움직임 (레벨 오를수록 빨라짐) */
+@keyframes boxSway { 0%,100% { transform: translate(-50%,-50%) translateX(-1.1cqw) rotate(-1.2deg); } 50% { transform: translate(-50%,-50%) translateX(1.1cqw) rotate(1.2deg); } }
+.box-sway { animation: boxSway 2.6s ease-in-out infinite; }
+@keyframes boxBob { 0%,100% { transform: translate(-50%,-50%) translateY(-.8cqh); } 50% { transform: translate(-50%,-50%) translateY(.8cqh); } }
+.box-bob { animation: boxBob 2.2s ease-in-out infinite; }
+@keyframes boxShake { 0%,100% { transform: translate(-50%,-50%); } 25% { transform: translate(calc(-50% - .5cqw),-50%); } 75% { transform: translate(calc(-50% + .5cqw),-50%); } }
+.box-shake { animation: boxShake .4s ease both; }
+/* 무궁화꽃 인형 돌아서기 */
+@keyframes dollTurn { 0% { transform: rotateY(90deg) scale(.92); } 55% { transform: rotateY(-14deg) scale(1.02); } 100% { transform: rotateY(0) scale(1); } }
+.doll-turn { animation: dollTurn .5s ease both; transform-origin: center; }
+/* 아이 달리기 바운스 / 정지 */
+@keyframes kidRunBob { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-1.6cqh) rotate(1.5deg); } }
+.kid-run-bob { animation: kidRunBob .42s ease-in-out infinite; }
+/* 장면 생동감: 나비·새가 화면을 가로지름 */
+@keyframes ambientFly { 0% { transform: translate(-6cqw,0) rotate(-4deg); } 50% { transform: translate(46cqw,-4cqh) rotate(4deg); } 100% { transform: translate(98cqw,1cqh) rotate(-4deg); } }
+.ambient-fly { animation: ambientFly 16s linear infinite; }
+@keyframes arrowTo { from { transform: translate(-50%,-50%) rotate(var(--rot)); } to { transform: translate(calc(var(--dx) - 50%), calc(var(--dy) - 50%)) rotate(var(--rot)); } }
+.arrow-to { animation: arrowTo .45s ease-in both; }

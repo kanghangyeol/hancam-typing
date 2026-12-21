@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { UI_ASSETS } from '@/lib/games';
-import { AvatarImage } from '@/components/Sprite';
+import { AvatarImage, SPRITE, Sprite } from '@/components/Sprite';
 import { PinPad } from '@/components/PinPad';
 import { errorText } from '@/lib/i18n';
 
@@ -92,8 +92,11 @@ export default function LoginPage() {
             <button key={c.id} onClick={() => setClassId(c.id)}
               className={`game-btn ${classId === c.id ? 'primary' : ''}`}>{c.name}</button>
           ))}
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchName} aria-label={t.searchName}
-            className="panel center-box px-4 py-2 font-bold outline-none" />
+          <span className="panel center-box gap-2 px-4 py-2">
+            <Sprite src={SPRITE.search} className="w-[3.4cqh] h-[3.4cqh]" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchName} aria-label={t.searchName}
+              className="bg-transparent font-bold outline-none w-[12cqw]" />
+          </span>
         </div>
         {students === null ? (
           <p className="panel center-box px-6 py-3 font-bold">{t.loading}</p>

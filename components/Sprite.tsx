@@ -122,4 +122,8 @@ export const SPRITE = {
   monkeyThinking: '/sprites/monkey/thinking.webp',
   sound: '/sprites/hud-sound.webp',
   mute: '/sprites/hud-mute.webp',
+  search: '/sprites/small_ui_icons/01.webp',
+  formSearch: '/sprites/form_ui/02.webp',
+  formBack: '/sprites/form_ui/12.webp',
+  formCheck: '/sprites/form_ui/05.webp',
 } as const;

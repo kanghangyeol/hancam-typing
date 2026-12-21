@@ -65,7 +65,7 @@ export default function RankingPage() {
       <div className="relative h-full">
         <h2 className="absolute left-1/2 top-[7%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-white title-shadow text-[4.4cqh] whitespace-nowrap gap-2">
           <Sprite src={SPRITE.trophy} fallback="🏆" className="w-[5cqh] h-[5cqh]" />{t.ranking}
-          <span className="text-[2cqh]">{live === 'live' ? `🟢 ${t.liveRanking}` : live === 'polling' ? `🔄 ${t.pollingRanking}` : t.loading}</span>
+          <span className="text-[2cqh] flex items-center gap-1"><Sprite src={live === 'live' ? SPRITE.check : SPRITE.loading} className={`w-[2.6cqh] h-[2.6cqh] ${live === 'live' ? '' : 'veil-spinner'}`} />{live === 'live' ? t.liveRanking : live === 'polling' ? t.pollingRanking : t.loading}</span>
         </h2>
         <div className="absolute left-1/2 top-[13.8%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.6cqw] w-[92%] z-20">
           {GAME_KEYS.map((key) => (

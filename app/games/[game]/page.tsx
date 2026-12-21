@@ -63,6 +63,7 @@ export default function GamePage() {
   const [resolving, setResolving] = useState(false);
   const [coins, setCoins] = useState<number | null>(null);
   const [gain, setGain] = useState<{ n: number; pts: number } | null>(null);
+  const [arrowShot, setArrowShot] = useState<{ x: number; y: number; n: number; ok: boolean } | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedRef = useRef(false);
   const stateRef = useRef({ score, correct, maxCombo, level });
@@ -304,7 +305,7 @@ export default function GamePage() {
   return (
     <Stage bg={game.bg} variant="game">
       <div className={`relative h-full ${fever ? 'fever-stage' : ''}`}>
-        {shot > 0 && resolving && lastOk && (key === 'monkey_coconut' || key === 'archery') && projectile && (
+        {shot > 0 && resolving && lastOk && key === 'monkey_coconut' && projectile && (
           <span key={shot} aria-hidden className={`absolute z-20 pointer-events-none ${key === 'monkey_coconut' ? 'coconut-arc' : 'arrow-fly'}`}
             style={key === 'monkey_coconut' ? { left: '20%', top: '62%' } : { left: '21%', top: '62%' }}>
             <Sprite src={projectile.src} className="w-[6.5cqh] h-[6.5cqh]" />
@@ -340,6 +341,11 @@ export default function GamePage() {
           {game.name[lang]} · {t.level} {level}
         </span>
 
+        {(key === 'monkey_coconut' || key === 'soccer' || key === 'photo_quiz' || key === 'archery') && (
+          <span className="ambient-fly absolute left-0 top-[24%] z-10 pointer-events-none" aria-hidden>
+            <Sprite src={SPRITE.butterfly} className="w-[5cqh] h-[5cqh]" />
+          </span>
+        )}
         {/* 장면 캐릭터와 겹치지 않게 반응 스프라이트만 얹습니다 */}
         {key === 'monkey_coconut' && (
           <span className={`absolute monkey-wrap ${resolving && lastOk ? 'monkey-happy' : resolving && lastOk === false ? 'monkey-surprised' : ''}`}
@@ -404,26 +410,70 @@ export default function GamePage() {
             )}
           </>
         )}
-        {key === 'red_light_green_light' && playing && (
+        {key === 'red_light_green_light' && (
           <>
             <span className="notice-pill center-box absolute left-1/2 top-[17%] -translate-x-1/2 font-black text-[2.8cqh] gap-2 z-20">
               <Sprite src={dollWatching ? SPRITE.flagRed : SPRITE.flagGreen} fallback={dollWatching ? '🔴' : '🟢'} className="w-[4cqh] h-[4cqh]" />
               {dollWatching ? t.redLight : t.greenLight}
             </span>
-            {dollWatching && (
+            {playing && dollWatching && (
               <div className="panel center-box flex-col gap-[0.5cqh] px-[2.4cqw] py-[1cqh] absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 z-30">
                 <span className="font-black text-[2.5cqh]">{frozenOk ? `🧊 ${t.frozen}` : t.freezeKeyHint}</span>
                 <span className={`game-btn center-box min-w-[9cqw] min-h-[10cqh] text-[6cqh] leading-none ${holding ? 'primary' : ''}`}>{freezeKey}</span>
                 <span className="font-black text-[2.6cqh]">{frozenOk ? '✓' : `${freezeLeft.toFixed(1)}s`}</span>
               </div>
             )}
-            <span className="absolute transition-all duration-700" style={{ left: `${14 + Math.min(correct * 5, 52)}%`, top: '58%' }}>
-              <Sprite src={dollWatching || holding ? SPRITE.kidStand : SPRITE.kidRun} fallback="🧒" className="h-[14cqh] w-auto" />
+            {/* 술래 인형: 배경 인형 자리에 겹쳐 앞/뒷모습이 rotateY로 돌아섭니다 */}
+            <span key={dollWatching ? 'front' : 'back'} className="doll-turn absolute z-20 pointer-events-none" style={{ left: '84.5%', top: '26%' }}>
+              <Sprite src={dollWatching ? SPRITE.dollFront : SPRITE.dollBack} className="h-[42cqh] w-auto" />
             </span>
+            {/* 배경 아이들 자리에 스프라이트 아이를 겹쳐 달리기/정지 모션 */}
+            {[8, 25, 42, 60].map((x, i) => (
+              <span key={x} className={`absolute pointer-events-none ${playing && !dollWatching ? 'kid-run-bob' : ''}`}
+                style={{ left: `${x + Math.min(correct * 1.2, 10)}%`, top: '51%', animationDelay: `${i * 0.09}s`, transition: 'left .7s ease' }}>
+                <Sprite src={playing && !dollWatching ? SPRITE.kidRun : SPRITE.kidStand} className="h-[19cqh] w-auto" />
+              </span>
+            ))}
           </>
         )}
 
-        {playing ? (
+        {playing && key === 'archery' ? (
+          <>
+            {/* 제시 단어: 상단 배너 슬롯 */}
+            <div className="absolute left-1/2 top-[23%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-[#5a4632] text-[4.6cqh] whitespace-nowrap z-20">
+              {word[lang]}
+            </div>
+            {/* 움직이는 단어 박스: 배경 표지판 자리에서 흔들리고, 레벨이 오르면 빨라집니다 */}
+            {choices.map((c, i) => {
+              const spots = [{ x: 36, y: 40 }, { x: 61, y: 49 }, { x: 83, y: 37 }, { x: 79, y: 63 }];
+              const spot = spots[i];
+              const isTarget = arrowShot && arrowShot.n === shot + 1 && Math.abs(arrowShot.x - spot.x) < 1;
+              return (
+                <button key={c.key} disabled={resolving} aria-label={c[lang]}
+                  onClick={() => { setArrowShot({ x: spot.x, y: spot.y, n: shot + 1, ok: c.key === word.key }); hit(c.key === word.key); }}
+                  className={`slot-btn ${i % 2 ? 'box-bob' : 'box-sway'} ${resolving && isTarget && !arrowShot.ok ? 'box-shake' : ''} text-[#5a4632] text-[3.4cqh] whitespace-nowrap`}
+                  style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: '19%', height: '13%', animationDuration: `${Math.max(1.1, 2.6 - level * 0.35)}s`, animationDelay: `${i * 0.3}s` }}>
+                  {c[lang]}
+                  {resolving && isTarget && (
+                    <Sprite src={arrowShot.ok ? SPRITE.check : SPRITE.cross} className="feedback-pop absolute -right-[1cqw] -top-[2cqh] w-[5cqh] h-[5cqh]" />
+                  )}
+                </button>
+              );
+            })}
+            {/* 화살: 활에서 클릭한 박스까지 날아갑니다 */}
+            {arrowShot && resolving && (
+              <span key={arrowShot.n} aria-hidden className="arrow-to absolute z-30 pointer-events-none"
+                style={{
+                  left: '21%', top: '62%',
+                  ['--dx' as string]: `${arrowShot.x - 21}cqw`,
+                  ['--dy' as string]: `${arrowShot.y - 62}cqh`,
+                  ['--rot' as string]: `${Math.atan2((arrowShot.y - 62) * 9, (arrowShot.x - 21) * 16) * 180 / Math.PI}deg`,
+                } as React.CSSProperties}>
+                <Sprite src={SPRITE.arrow} className="w-[7cqh] h-[7cqh]" />
+              </span>
+            )}
+          </>
+        ) : playing ? (
           game.mode === 'choice' ? (
             <>
               {/* 사진 퀴즈: 배경 액자 슬롯에 사진, 오른쪽 돌 슬롯 4개에 보기 */}
@@ -451,7 +501,7 @@ export default function GamePage() {
                 {word[lang]}
               </div>
               {/* 입력: 배경 하단 돌 슬롯 안 */}
-              <input autoFocus disabled={resolving} value={input} onChange={(e) => setInput(e.target.value)}
+              <input autoFocus disabled={resolving} value={input} onChange={(e) => { setInput(e.target.value); if (e.target.value.trim() === word[lang]) hit(true); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
                 placeholder={t.typeWord} aria-label={t.typeWord}
                 className="absolute left-1/2 top-[90.5%] -translate-x-1/2 -translate-y-1/2 w-[50%] h-[8%] bg-transparent border-none outline-none center-box text-center text-[#fff8e1] font-black text-[3.6cqh] placeholder:text-white/60"

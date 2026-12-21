@@ -77,6 +77,7 @@ export default function PracticePage() {
     <Stage bg={UI_ASSETS.typingPractice} variant="practice">
       <div className="relative h-full">
         {/* 배경 상단 HUD 슬롯 실제 수치: 코인 자리=타수, 트로피 자리=정확도, 시계 자리=시간 */}
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '22.5%' }}>{targetChars.length ? Math.round((typedChars.length / targetChars.length) * 100) : 0}%</span>
         <span className="hud-slot text-[2.9cqh]" style={{ left: '42%' }}>{stats.speed}</span>
         <span className="hud-slot text-[2.9cqh]" style={{ left: '67%' }}>{stats.accuracy}%</span>
         <span className="hud-slot text-[2.9cqh]" style={{ left: '86.5%' }}>{elapsed}{t.seconds}</span>
