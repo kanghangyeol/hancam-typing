@@ -1,14 +1,12 @@
 "use client";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { MissionList, useMissions } from '@/components/MissionList';
-import { logoutAndGo } from '@/components/AuthWatcher';
 import { UI_ASSETS } from '@/lib/games';
 import { HudCell } from '@/components/HudFx';
-import { AvatarImage } from '@/components/Sprite';
+import { FramedFace } from '@/components/Sprite';
 
 type Student = { name: string; avatar_id: string; level: number; coins: number; profile_photo_url?: string | null };
 
@@ -18,15 +16,18 @@ type Student = { name: string; avatar_id: string; level: number; coins: number; 
  */
 export default function HomePage() {
   const { t } = useLang();
-  const router = useRouter();
   const missions = useMissions();
   const [student, setStudent] = useState<Student | null>(null);
+  const [total, setTotal] = useState(0);
   const [showMissions, setShowMissions] = useState(false);
 
   useEffect(() => {
-    fetch('/api/auth/me')
+    fetch('/api/me')
       .then((r) => r.json())
-      .then((d: { student?: Student | null }) => setStudent(d.student ?? null))
+      .then((d: { student?: Student | null; gameSummary?: { bestByGame: Record<string, number> } }) => {
+        setStudent(d.student ?? null);
+        setTotal(Object.values(d.gameSummary?.bestByGame ?? {}).reduce((a, b) => a + b, 0));
+      })
       .catch(() => {});
   }, []);
 
@@ -44,43 +45,19 @@ export default function HomePage() {
   return (
     <Stage bg={UI_ASSETS.mainMenu} variant="game">
       <div className="relative h-full">
-        {/* 상단 HUD: 첫 칸은 인사말, 코인 / 레벨 / 완료한 미션 */}
-        <HudCell slot={1} cover>{t.hello}</HudCell>
+        {/* 상단 HUD: 로그인하면 내 이름 / 코인 / 총점 / 끝낸 미션. 게스트는 첫 칸이 로그인 버튼 */}
+        <HudCell slot={1} cover>{student ? student.name : <Link href="/login" className="underline underline-offset-[0.6cqh]">{t.loginButton}</Link>}</HudCell>
         <HudCell slot={2}>{student?.coins ?? 0}</HudCell>
-        <HudCell slot={3}>{t.level} {student?.level ?? 1}</HudCell>
+        <HudCell slot={3}>{total}</HudCell>
         <HudCell slot={4}>{doneMissions}</HudCell>
-        {/* 프로필 카드: 원형 아바타 자리 */}
-        <span className="absolute center-box" style={{ left: '21.4%', top: '45%', transform: 'translate(-50%,-50%)' }}>
-          {student?.profile_photo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={student.profile_photo_url} alt="" className="w-[15.4cqh] h-[15.4cqh] rounded-full object-cover" />
-          ) : (
-            <AvatarImage id={student?.avatar_id} className="w-[15.4cqh] h-[15.4cqh]" />
-          )}
+        {/* 프로필 카드: 고른 캐릭터(또는 사진)를 금색 액자 안에 꽉 채웁니다 */}
+        <span className="absolute" style={{ left: '21.35%', top: '44.9%', transform: 'translate(-50%,-50%)' }}>
+          <FramedFace id={student?.avatar_id} photo={student?.profile_photo_url} size={16.2} />
         </span>
-        {/* 이름 칸(왕관 줄) / 레벨 칸(별 줄): 아이콘 오른쪽 영역 안에만 글자를 넣습니다 */}
-        <span className="absolute center-box font-black text-[#5a4632] text-[2.6cqh] whitespace-nowrap overflow-hidden"
-          style={{ left: '23.2%', top: '63.7%', transform: 'translate(-50%,-50%)', width: '11.5%' }}>
-          {student ? student.name : t.guestName}
-        </span>
-        <span className="absolute center-box font-black text-[#5a4632] text-[2.4cqh] whitespace-nowrap overflow-hidden"
-          style={{ left: '23.2%', top: '70.7%', transform: 'translate(-50%,-50%)', width: '11.5%' }}>
-          {student ? `${t.level} ${student.level}` : t.level + ' 1'}
-        </span>
-        {/* 코인 칸: 로그인 학생은 코인 수·로그아웃, 게스트는 로그인 안내를 패널 안 어두운 칸에 배치 */}
-        {student ? (
-          <button onClick={() => logoutAndGo(router)}
-            className="slot-btn text-[#fff8e1] text-[2.5cqh] whitespace-nowrap"
-            style={{ left: '23.4%', top: '78.6%', width: '11.4%', height: '6%', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }}>
-            {t.logout}
-          </button>
-        ) : (
-          <Link href="/login"
-            className="slot-btn text-[#fff8e1] text-[2.5cqh] whitespace-nowrap"
-            style={{ left: '23.4%', top: '78.6%', width: '11.4%', height: '6%', textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }}>
-            {t.loginButton}
-          </Link>
-        )}
+        {([[63.8, student?.name ?? t.guestName, 'text-[#5a4632]'], [70.7, `${t.level} ${student?.level ?? 1}`, 'text-[#5a4632]'], [78.5, student?.coins ?? 0, 'text-cream']] as const).map(([y, text, color]) => (
+          <span key={y} className={`absolute center-box font-black text-[2.5cqh] ${color}`}
+            style={{ left: '23.2%', top: `${y}%`, transform: 'translate(-50%,-50%)', width: '11.4%' }}><span className="fit">{text}</span></span>
+        ))}
         {tiles.map((tile) => (
           <span key={tile.label}>
             {tile.href ? (

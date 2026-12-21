@@ -22,12 +22,12 @@ export const UI_ASSETS = {
   victory: '/ui/victory.webp',
 } as const;
 
-export const GAMES: Record<GameKey, { bg: string; name: Record<Lang, string>; mode: 'choice' | 'type' | 'maze' }> = {
+export const GAMES: Record<GameKey, { bg: string; name: Record<Lang, string>; mode: 'choice' | 'type' | 'action' | 'maze' }> = {
   photo_quiz: { bg: '/ui/photo_quiz.webp', mode: 'choice', name: { ko: '사진 단어 맞히기', km: 'ទាយពាក្យពីរូបភាព', en: 'Photo Word Quiz' } },
   archery: { bg: '/ui/archery.webp', mode: 'type', name: { ko: '활쏘기', km: 'បាញ់ព្រួញ', en: 'Archery' } },
   monkey_coconut: { bg: '/ui/monkey_coconut.webp', mode: 'type', name: { ko: '코코넛 원숭이', km: 'ស្វាដូង', en: 'Coconut Monkey' } },
   soccer: { bg: '/ui/soccer.webp', mode: 'type', name: { ko: '축구 승부차기', km: 'ទាត់បាល់ប៉េណាល់ទី', en: 'Soccer Penalty' } },
-  volleyball: { bg: '/ui/volleyball.webp', mode: 'type', name: { ko: '배구', km: 'បាល់ទះ', en: 'Volleyball' } },
+  volleyball: { bg: '/ui/volleyball.webp', mode: 'action', name: { ko: '배구', km: 'បាល់ទះ', en: 'Volleyball' } },
   maze: { bg: '/ui/maze.webp', mode: 'maze', name: { ko: '마우스 미로', km: 'ល្បែងកណ្តុរ', en: 'Mouse Maze' } },
   red_light_green_light: { bg: '/ui/red_light_green_light.webp', mode: 'type', name: { ko: '무궁화꽃이 피었습니다', km: 'ផ្កាបានរីកហើយ', en: 'Red Light Green Light' } },
 };

@@ -10,6 +10,8 @@ import { CountUp, Hearts, HudCell } from '@/components/HudFx';
 import Link from 'next/link';
 import { POLICY, starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from '@/components/Sprite';
+import { VolleyGame } from '@/components/VolleyGame';
+import { StrokeChips, TypedText, useKeyTyper } from '@/components/KeyTyper';
 import { playSound } from '@/lib/sound';
 
 const DURATION = POLICY.gameDurationSec;
@@ -23,7 +25,6 @@ const PROJECTILE: Partial<Record<GameKey, { src: string; emoji: string; straight
   monkey_coconut: { src: SPRITE.coconut, emoji: '🥥' },
   archery: { src: SPRITE.arrow, emoji: '➹', straight: true },
   soccer: { src: SPRITE.soccer, emoji: '⚽' },
-  volleyball: { src: SPRITE.volleyball, emoji: '🏐' },
 };
 /** 게임별 아이들/액션 포즈: 정답 순간 액션 포즈로 교체됩니다. */
 const KID_POSE: Partial<Record<GameKey, { idle: string; action: string; fallback: string }>> = {
@@ -36,7 +37,7 @@ const KID_POSE: Partial<Record<GameKey, { idle: string; action: string; fallback
 
 /** 정답 반짝이가 터지는 자리(%): 실제로 공이나 코코넛이 닿는 곳 */
 const SPARK_AT: Partial<Record<GameKey, [number, number]>> = {
-  monkey_coconut: [74, 40], soccer: [59, 50], volleyball: [76, 74], photo_quiz: [35.8, 48],
+  monkey_coconut: [74, 40], soccer: [59, 50], photo_quiz: [35.8, 48],
 };
 
 export default function GamePage() {
@@ -45,7 +46,7 @@ export default function GamePage() {
   const game = GAMES[key];
   const { lang, t } = useLang();
   const [word, setWord] = useState<Word>(() => pick());
-  const [input, setInput] = useState('');
+  const [conceded, setConceded] = useState(0);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
@@ -140,7 +141,6 @@ export default function GamePage() {
       const k = KEYS[Math.floor(Math.random() * KEYS.length)];
       freezeRef.current = { key: k, ok: false, lives: freezeRef.current.lives };
       setFreezeKey(k); setFreezeLeft(3); setHolding(false); setFrozenOk(false);
-      setInput('');
       const started = Date.now();
       const tick = () => {
         if (!alive || freezeRef.current.ok) return;
@@ -163,7 +163,7 @@ export default function GamePage() {
     cycle(false);
     const down = (e: KeyboardEvent) => {
       if (!alive || freezeRef.current.ok) return;
-      if (e.key.toUpperCase() === freezeRef.current.key) {
+      if (e.code === `Key${freezeRef.current.key}`) {
         freezeRef.current.ok = true;
         setHolding(true); setFrozenOk(true); setLastOk(true); playSound('correct');
         setFeedback(`${t.frozen}`);
@@ -172,7 +172,7 @@ export default function GamePage() {
       }
     };
     const up = (e: KeyboardEvent) => {
-      if (e.key.toUpperCase() === freezeRef.current.key) setHolding(false);
+      if (e.code === `Key${freezeRef.current.key}`) setHolding(false);
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -191,7 +191,7 @@ export default function GamePage() {
     if (resolveTimer.current) clearTimeout(resolveTimer.current);
     setResolving(false);
     setScore(0); setCombo(0); setMaxCombo(0); setCorrect(0); setLevel(1);
-    setTime(DURATION); setInput(''); setWord(pick()); setFeedback(''); setSaveNote('');
+    setTime(DURATION); setConceded(0); typer.reset(); setWord(pick()); setFeedback(''); setSaveNote('');
     setLastOk(null); savedRef.current = false; setLives(3); freezeRef.current.lives = 3; setPlaying(true);
   };
 
@@ -200,7 +200,6 @@ export default function GamePage() {
     if (key === 'red_light_green_light' && dollWatching) {
       setCombo(0); setLastOk(false);
       setFeedback(`${t.dollWatching}`);
-      setInput('');
       return;
     }
     setLastOk(ok);
@@ -215,6 +214,7 @@ export default function GamePage() {
       if (nextLevel > level) setFeedback(`${t.levelUp} ${nextLevel}`);
       else if (key === 'monkey_coconut') setFeedback(t.monkeyHappy);
       else if (key === 'soccer') setFeedback(t.goal);
+      else if (key === 'volleyball') setFeedback(t.volleyPoint);
       else setFeedback(t.correct);
       setLevel(nextLevel);
       const pts = (100 + nextCombo * 10) * nextLevel;
@@ -231,12 +231,20 @@ export default function GamePage() {
       }, 850);
     } else {
       setCombo(0);
-      setFeedback(key === 'soccer' ? `${t.saved}` : `${t.wrong}`);
+      setFeedback(key === 'soccer' ? t.saved : key === 'volleyball' ? t.volleyMiss : t.wrong);
+      if (key === 'volleyball') setConceded((n) => n + 1);
+      typer.reset();
       setResolving(true);
       resolveTimer.current = setTimeout(() => { setLastOk(null); setResolving(false); setFeedback(''); }, 850);
     }
-    setInput('');
   };
+
+  // 타자 게임: 누른 자리로 판정하고, 한 단어에서 세 번 틀리면 그 단어를 다시 칩니다.
+  const typer = useKeyTyper(word[lang], {
+    enabled: playing && !resolving && game.mode === 'type' && key !== 'archery' && !(key === 'red_light_green_light' && dollWatching),
+    onDone: () => hit(true),
+    onWrong: (n) => { if (n >= 3) hit(false); else playSound('wrong'); },
+  });
 
   if (key === 'maze') {
     return (
@@ -306,8 +314,8 @@ export default function GamePage() {
           </>
         ) : (
           <>
-            <HudCell slot={1} cover label={t.combo}>
-              <span className="flex items-center gap-[0.3cqw]">×{combo}{fever && <Sprite src={SPRITE.flame} className="flame-flicker w-[4cqh] h-[4cqh]" />}</span>
+            <HudCell slot={1} cover label={key === 'volleyball' ? t.score : t.combo}>
+              <span className="flex items-center gap-[0.3cqw]">{key === 'volleyball' ? `${correct} : ${conceded}` : `×${combo}`}{fever && <Sprite src={SPRITE.flame} className="flame-flicker w-[4cqh] h-[4cqh]" />}</span>
             </HudCell>
             <HudCell slot={2}><span key={gain?.n ?? 0} className={gain ? 'coin-pop inline-block' : 'inline-block'}>{coins ?? 0}</span></HudCell>
             <HudCell slot={3}><CountUp value={score} /></HudCell>
@@ -376,17 +384,7 @@ export default function GamePage() {
             )}
           </>
         )}
-        {key === 'volleyball' && (
-          <>
-            {playing && (
-              <span key={`vball-${shot}-${resolving ? 'drop' : 'rally'}`} aria-hidden
-                className={`absolute z-20 pointer-events-none ${resolving ? (lastOk ? 'volley-drop-right' : 'volley-drop-left') : 'volley-rally'}`}
-                style={{ left: '32%', top: '58%' }}>
-                <Sprite src={SPRITE.volleyball} className="w-[7cqh] h-[7cqh]" />
-              </span>
-            )}
-          </>
-        )}
+        {key === 'volleyball' && <VolleyGame level={level} playing={playing} onPoint={hit} />}
         {key === 'red_light_green_light' && (
           <>
             <span className="notice-pill center-box absolute left-1/2 top-[16%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.8cqh] z-20 whitespace-nowrap">
@@ -452,7 +450,7 @@ export default function GamePage() {
             )}
           </>
         ) : playing ? (
-          game.mode === 'choice' ? (
+          game.mode === 'action' ? null : game.mode === 'choice' ? (
             <>
               {/* 사진 퀴즈: 배경 액자 슬롯에 사진, 오른쪽 돌 슬롯 4개에 보기 */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -476,13 +474,12 @@ export default function GamePage() {
               {/* 단어 표시 */}
               <div key={`${word.key}-${shot}`}
                 className={`absolute left-1/2 ${key === 'red_light_green_light' ? 'top-[28.5%]' : 'top-[72.6%]'} -translate-x-1/2 -translate-y-1/2 title-pill center-box font-black text-[5cqh] px-[3cqw] leading-tight whitespace-nowrap ${key === 'red_light_green_light' && dollWatching ? 'invisible' : ''}`}>
-                {word[lang]}
+                <span className="typing-word"><TypedText text={word[lang]} {...typer} /></span>
               </div>
-              {/* 입력: 배경 하단 돌 슬롯 안 */}
-              <input autoFocus disabled={resolving} value={input} onChange={(e) => { setInput(e.target.value); if (e.target.value.trim() === word[lang]) hit(true); }}
-                onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
-                placeholder={t.typeWord} aria-label={t.typeWord}
-                className="type-input absolute left-1/2 top-[89.4%] -translate-x-1/2 -translate-y-1/2 w-[46%] h-[9cqh] text-[4cqh] z-20" />
+              {/* 누를 키 순서: 배경 하단 돌 슬롯 안 */}
+              <div className="absolute left-1/2 top-[89.4%] -translate-x-1/2 -translate-y-1/2 z-20 chips-lg" aria-label={t.typeWord}>
+                <StrokeChips text={word[lang]} {...typer} />
+              </div>
             </>
           )
         ) : (

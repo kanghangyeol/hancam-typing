@@ -11,7 +11,7 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, title, variant 
   onChange: (v: string) => void;
   onSubmit?: () => void;
   submitLabel: string;
-  title?: string;
+  title?: React.ReactNode;
   variant?: 'overlay' | 'panel';
 }) {
   const press = (key: string) => {
@@ -23,6 +23,8 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, title, variant 
   // 실제 키보드 숫자 입력도 받습니다.
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      // 이름을 쓰는 중에는 PIN이 같이 바뀌지 않게 합니다
+      if (e.target instanceof HTMLInputElement) return;
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === 'Backspace') press('back');
       else if (e.key === 'Enter') press('submit');

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useLang } from './LanguageProvider';
 import { LANGS } from '@/lib/i18n';
 import { SPRITE, Sprite } from './Sprite';
@@ -10,11 +11,21 @@ const FLAG: Record<string, string> = { km: SPRITE.flagKm, ko: SPRITE.flagKo, en:
 const PRELOAD_SCENES = ['/ui/main_menu.webp', '/ui/game_selection.webp', '/ui/typing_practice.webp', '/ui/victory.webp'];
 
 /** 16:9 스테이지: 배경 장면과 폰트가 준비된 뒤에만 화면을 드러냅니다. */
-export function Stage({ bg, children, showTopBar = true, variant = 'scene' }: {
+/** 들어온 화면마다 왼쪽 위에서 한 단계 앞으로 돌아갑니다. 첫 화면과 홈에는 없습니다. */
+function backTarget(path: string): string | null {
+  if (path === '/' || path === '/home') return null;
+  if (path.startsWith('/games/')) return '/games';
+  return path === '/login' || path === '/signup' ? '/' : '/home';
+}
+
+export function Stage({ bg, children, showTopBar = true, variant = 'scene', onBack }: {
   bg: string; children: React.ReactNode; showTopBar?: boolean;
   variant?: 'scene' | 'practice' | 'game' | 'pin';
+  /** 화면을 옮기지 않고 안에서 되돌아갈 때 */
+  onBack?: () => void;
 }) {
   const { lang, setLang, t } = useLang();
+  const back = backTarget(usePathname());
   const [ready, setReady] = useState(false);
   const [veilGone, setVeilGone] = useState(false);
   const bgRef = useRef<HTMLImageElement>(null);
@@ -53,6 +64,11 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene' }: {
         <img ref={bgRef} className="stage-bg" src={bg} alt="" decoding="async" fetchPriority="high" />
         <div className="stage-ui" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           <div className="absolute inset-0 page-in">{children}</div>
+          {onBack ? (
+            <button onClick={onBack} className="back-btn" aria-label={t.back} title={t.back}><Sprite src={SPRITE.back} className="w-full h-full" /></button>
+          ) : back && (
+            <Link href={back} className="back-btn" aria-label={t.back} title={t.back}><Sprite src={SPRITE.back} className="w-full h-full" /></Link>
+          )}
           {showTopBar && (
             <>
               <nav className="corner-nav left">

@@ -49,17 +49,17 @@ export function graphemes(text: string): string[] {
   return [...text];
 }
 
-export function typingStats(target: string, typed: string, elapsedSec: number) {
-  const t = graphemes(target);
-  const y = graphemes(typed);
-  const correct = y.filter((c, i) => c === t[i]).length;
-  const accuracy = y.length ? Math.round((correct / y.length) * 1000) / 10 : 100;
-  const minutes = Math.max(elapsedSec, 1) / 60;
-  const speed = Math.round((correct / minutes) * 10) / 10; // 타수: 분당 맞힌 글자 수
-  return { correct, total: t.length, typedCount: y.length, accuracy, speed };
+/** 정확도는 누른 키 기준, 타수는 1분에 완성한 글자 수 */
+export function typingStats(text: string, pos: number, errors: number, elapsedSec: number) {
+  let at = 0; let typedCount = 0;
+  const all = graphemes(text);
+  for (const g of all) { at += keystrokes(g).length; if (at <= pos) typedCount += 1; }
+  const accuracy = pos + errors ? Math.round((pos / (pos + errors)) * 1000) / 10 : 100;
+  const speed = Math.round((typedCount / (Math.max(elapsedSec, 1) / 60)) * 10) / 10;
+  return { total: all.length, typedCount, accuracy, speed };
 }
 
-/* ---------- 다음에 누를 키 계산 ---------- */
+/* ---------- 누를 키 순서 ---------- */
 const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
 const JUNG = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅗㅏ', 'ㅗㅐ', 'ㅗㅣ', 'ㅛ', 'ㅜ', 'ㅜㅓ', 'ㅜㅔ', 'ㅜㅣ', 'ㅠ', 'ㅡ', 'ㅡㅣ', 'ㅣ'];
 const JONG = ['', 'ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -72,12 +72,4 @@ export function keystrokes(text: string): string[] {
     if (n >= 0 && n < 11172) return [CHO[Math.floor(n / 588)], ...JUNG[Math.floor((n % 588) / 28)], ...JONG[n % 28]];
     return JAMO[ch] ? [...JAMO[ch]] : [ch];
   });
-}
-
-/** 다음에 누를 키의 글자. 틀린 글자가 있으면 글자 수 기준으로 이어서 안내합니다. */
-export function nextKeystroke(target: string, typed: string): string | undefined {
-  const t = keystrokes(target);
-  const y = keystrokes(typed);
-  if (y.every((k, i) => k === t[i])) return t[y.length];
-  return keystrokes(graphemes(target)[graphemes(typed).length] ?? '')[0];
 }

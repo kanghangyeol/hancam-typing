@@ -49,27 +49,35 @@ export default function SignupPage() {
     setMessage(errorText(t, data.code, res?.status ?? 0));
   };
 
+  const step = (n: number, text: string) => (
+    <span className="flex items-center gap-[0.5cqw] font-black text-[#5a4632] text-[2.3cqh] whitespace-nowrap"><span className="step-no">{n}</span>{text}</span>
+  );
+
   return (
     <Stage bg={UI_ASSETS.characterSelection}>
       <div className="relative h-full">
-        {/* 배경 명패 칸 = 이름 입력 */}
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name} maxLength={20}
+        {/* ① 이름: 배경 명패 칸 */}
+        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={`1. ${t.stepName}`} aria-label={t.name} maxLength={20}
           className="search-input absolute left-1/2 top-[17.7%] -translate-x-1/2 -translate-y-1/2 w-[31%] h-[6.6%] bg-transparent outline-none text-center font-black text-[#5a4632] text-[3cqh]" />
         <span aria-hidden className="absolute bg-[#a58c99]" style={{ left: '18%', top: '21.8%', width: '13%', height: '4%' }} />
-        {/* 배경에 그려진 아바타 칸을 덮는 작업 판: 왼쪽 반·아바타 / 오른쪽 PIN */}
-        <div className="absolute left-1/2 top-[50.6%] -translate-x-1/2 -translate-y-1/2 w-[66%] h-[54.4%] bg-[#a58c99] rounded-[1.4cqh] flex items-stretch justify-center gap-[1.4cqw] px-[1cqw] py-[0.6cqh]">
-          <div className="flex-1 min-w-0 flex flex-col items-center gap-[1cqh]">
+        {/* 왼쪽 ② 반 ③ 캐릭터 / 오른쪽 ④ 비밀번호 */}
+        <div className="absolute left-1/2 top-[50.6%] -translate-x-1/2 -translate-y-1/2 w-[66%] h-[54.4%] bg-[#a58c99] rounded-[1.4cqh] flex items-stretch justify-center gap-[1cqw] px-[0.8cqw] py-[0.6cqh]">
+          <div className="panel flex-1 min-w-0 flex flex-col gap-[1cqh] px-[1cqw] py-[0.8cqh]">
             {classes.length > 0 && (
-              <div className="flex justify-center gap-[0.5cqw]">
-                {classes.map((c) => (
-                  <button key={c.id} onClick={() => setClassId(c.id)} aria-pressed={classId === c.id}
-                    className={`game-btn compact min-w-[7cqw] h-[5.4cqh] ${classId === c.id ? 'primary' : ''} text-[2.3cqh]`}>{c.name}</button>
-                ))}
+              <div className="flex items-center gap-[0.6cqw]">
+                {step(2, t.stepClass)}
+                <span className="flex flex-1 justify-end gap-[0.5cqw]">
+                  {classes.map((c) => (
+                    <button key={c.id} onClick={() => setClassId(c.id)} aria-pressed={classId === c.id}
+                      className={`game-btn compact min-w-[6.6cqw] h-[5.2cqh] ${classId === c.id ? 'primary' : ''} text-[2.2cqh]`}>{c.name}</button>
+                  ))}
+                </span>
               </div>
             )}
+            {step(classes.length > 0 ? 3 : 2, t.stepAvatar)}
             <AvatarPicker value={avatar} onPick={setAvatar} />
           </div>
-          <PinPad title={t.pin} value={pin} onChange={setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
+          <PinPad title={step(classes.length > 0 ? 4 : 3, t.stepPin)} value={pin} onChange={setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
         </div>
         {message && <p className="notice-pill absolute left-1/2 top-[76.6%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.4cqh] whitespace-nowrap z-30">{message}</p>}
         {/* 배경 노란 버튼 칸 = 가입하기 */}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSupabase } from '@/lib/supabase/server';
 import { getSessionStudentId } from '@/lib/session';
 import { GAME_KEYS } from '@/lib/games';
+import { STAGES } from '@/lib/maze';
 import { apiError } from '@/lib/api';
 import { gameRewardCoins } from '@/lib/policy';
 import { advanceMissions } from '@/lib/missions';
@@ -26,7 +27,8 @@ export async function POST(request: NextRequest) {
     const maxCombo = Math.max(0, Math.min(correctCount, Math.floor(body.maxCombo ?? 0)));
     const levelReached = Math.max(1, Math.min(1 + Math.floor(correctCount / 5), Math.floor(body.levelReached ?? 1)));
     const maxScore = body.gameKey === 'maze'
-      ? 500 + 60 * 10 + 3 * 100
+      // 단계마다 300 + 단계*150 + 남은 시간*10 + 목숨*50, 마지막에 걸음 점수
+      ? 600 + Math.min(correctCount, STAGES.length) * (300 + 750 + 1200 + 150)
       : correctCount * (100 + correctCount * 10) * levelReached;
     const score = Math.max(0, Math.min(maxScore, Math.floor(body.score ?? 0)));
     // 같은 제출이 중복으로 들어오면 보상·미션을 다시 지급하지 않습니다.

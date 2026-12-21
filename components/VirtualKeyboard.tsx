@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useLang } from './LanguageProvider';
 import { SPRITE } from './Sprite';
+import type { Lang } from '@/lib/i18n';
 
 type KeyDef = { code: string; label: string; sub?: Partial<Record<'ko' | 'km', string>>; width?: number; finger?: Finger };
 type Finger = 'lp' | 'lr' | 'lm' | 'li' | 'ri' | 'rm' | 'rr' | 'rp' | 'thumb';
@@ -118,7 +119,15 @@ export function codeForChar(ch: string | undefined): string | null {
   return shifted ? `Key${shifted.toUpperCase()}` : null;
 }
 
-function needsShift(ch: string | undefined): boolean {
+/** 누른 키가 이 글자의 자리인지. 입력기 상태와 상관없이 자리와 Shift로 판정합니다. */
+export function keyMatches(ch: string, e: KeyboardEvent): boolean {
+  if (e.key === ch) return true;
+  if (e.code !== codeForChar(ch)) return false;
+  if (needsShift(ch)) return e.shiftKey;
+  return !e.shiftKey || /[ㄱ-ㅣ ]/.test(ch);
+}
+
+export function needsShift(ch: string | undefined): boolean {
   return Boolean(ch && (KO_SHIFT[ch] || KM_SHIFT[ch] || kmSymbol(ch)?.[1][1] === ch || /[A-Z]/.test(ch)));
 }
 
@@ -169,8 +178,11 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
   return <>{hand('left')}{hand('right')}</>;
 }
 
-export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: string; showHands?: boolean }) {
-  const { lang } = useLang();
+export function VirtualKeyboard({ nextChar, showHands = true, showLetters = true, layout, result }: {
+  nextChar?: string; showHands?: boolean; showLetters?: boolean; layout?: Lang; result?: { code: string; ok: boolean } | null;
+}) {
+  const ui = useLang();
+  const lang = layout ?? ui.lang;
   const [pressed, setPressed] = useState<string | null>(null);
   const nextCode = codeForChar(nextChar);
   const nextKey = ALL_KEYS.find((k) => k.code === nextCode);
@@ -200,10 +212,10 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
             const shownSub = sub && lang === 'km' && /[\u17B6-\u17D3]/.test(sub) ? `\u25CC${sub}` : sub;
             return (
               <span key={k.code}
-                className={`kb-key ${k.label.length > 1 ? 'wide' : ''} ${k.code === nextCode || (nextShift && k.code === (nextKey?.finger?.startsWith('l') ? 'ShiftRight' : 'ShiftLeft')) ? 'next' : ''} ${k.code === pressed ? 'pressed' : ''}`}
+                className={`kb-key ${k.label.length > 1 ? 'wide' : ''} ${k.code === nextCode || (nextShift && k.code === (nextKey?.finger?.startsWith('l') ? 'ShiftRight' : 'ShiftLeft')) ? 'next' : ''} ${k.code === result?.code ? (result.ok ? 'key-ok' : 'key-bad') : k.code === pressed ? 'pressed' : ''}`}
                 style={{ flexGrow: k.width ?? 1 }}>
-                <span>{k.label}</span>
-                {shownSub && <span className="sub">{shownSub}</span>}
+                {(showLetters || k.label.length > 1) && <span>{k.label}</span>}
+                {showLetters && shownSub && <span className="sub">{shownSub}</span>}
                 {(k.code === 'KeyF' || k.code === 'KeyJ') && (
                   <span className="absolute bottom-[1.1cqh] w-[30%] h-[0.45cqh] rounded bg-[#24344d]" />
                 )}

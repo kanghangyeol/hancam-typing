@@ -3,57 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from './LanguageProvider';
 import { starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from './Sprite';
+import { STAGES, catStarts, stepCat, type Cat, type Pos } from '@/lib/maze';
 import { CountUp, Hearts, HudCell } from './HudFx';
-
-/** 미로 맵 6단계: 1=벽. 단계가 오를수록 맵이 커지고 고양이가 빨라지며, 5단계부터 고양이가 2마리입니다. */
-type StageDef = { map: string[]; catMs: number; cats: number; timeSec: number };
-const STAGES: StageDef[] = [
-  { catMs: 820, cats: 1, timeSec: 60, map: [
-    '1111111111111','1010000000101','1010101110101','1010101000101','1010101011101',
-    '1010001000001','1011101111101','1000001000001','1111111111111'] },
-  { catMs: 730, cats: 1, timeSec: 60, map: [
-    '111111111111111','100000001000101','111111101010101','100000100010001','111010111111101',
-    '100010001000101','101111101011101','101000100010001','101010111110111','100010000000001','111111111111111'] },
-  { catMs: 650, cats: 1, timeSec: 55, map: [
-    '111111111111111','100000100010001','111110101010101','100000101000001','101111101111101',
-    '101000001000101','101011111110101','101000100000101','101110101011101','100000101000001','111111111111111'] },
-  { catMs: 580, cats: 1, timeSec: 55, map: [
-    '11111111111111111','10100000000000001','10111110101110101','10000010101000101','11111011101011101',
-    '10001000100010001','10111110111110101','10000010000000101','10101111111111101','10100000000000001','11111111111111111'] },
-  { catMs: 560, cats: 2, timeSec: 60, map: [
-    '11111111111111111','10000000100010001','11111110101011101','10000010001000101','10111011111110101',
-    '10100000100010101','10101011101010101','10101000101010101','10101110101010101','10101000101000101',
-    '10101011101111101','10001000000000001','11111111111111111'] },
-  { catMs: 490, cats: 2, timeSec: 60, map: [
-    '1111111111111111111','1000100000100000001','1110101011101110101','1000101010001000101','1011101110111011101',
-    '1010001000001010001','1010111011111010011','1010000010001000001','1011111010101011101','1010001010101010001',
-    '1010101110101110101','1000100000100000101','1111111111111111111'] },
-];
-type Pos = { x: number; y: number };
-
-function nextStepToward(map: string[], from: Pos, to: Pos): Pos {
-  const W = map[0].length; const H = map.length;
-  const isWall = (x: number, y: number) => x < 0 || y < 0 || x >= W || y >= H || map[y][x] === '1';
-  const key = (x: number, y: number) => `${x},${y}`;
-  const prev = new Map<string, string>();
-  const queue = [from];
-  prev.set(key(from.x, from.y), '');
-  while (queue.length) {
-    const cur = queue.shift()!;
-    if (cur.x === to.x && cur.y === to.y) break;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const nx = cur.x + dx; const ny = cur.y + dy;
-      if (isWall(nx, ny) || prev.has(key(nx, ny))) continue;
-      prev.set(key(nx, ny), key(cur.x, cur.y));
-      queue.push({ x: nx, y: ny });
-    }
-  }
-  let cur = key(to.x, to.y);
-  if (!prev.has(cur)) return from;
-  while (prev.get(cur) && prev.get(cur) !== key(from.x, from.y)) cur = prev.get(cur)!;
-  const [x, y] = cur.split(',').map(Number);
-  return { x, y };
-}
 
 export function MazeGame({ onFinish }: {
   onFinish: (score: number, correct: number, maxCombo: number) => void;
@@ -65,16 +16,11 @@ export function MazeGame({ onFinish }: {
   const W = map[0].length; const H = map.length;
   const START: Pos = { x: 1, y: 1 };
   const GOAL: Pos = { x: W - 2, y: H - 2 };
-  const catStarts = useCallback((d: StageDef): Pos[] => {
-    const w = d.map[0].length; const h = d.map.length;
-    const spots: Pos[] = [{ x: w - 2, y: 1 }, { x: 1, y: h - 2 }];
-    return spots.slice(0, d.cats);
-  }, []);
   const isWall = useCallback((x: number, y: number) =>
     x < 0 || y < 0 || x >= W || y >= H || map[y][x] === '1', [map, W, H]);
 
   const [mouse, setMouse] = useState<Pos>(START);
-  const [cats, setCats] = useState<Pos[]>(() => catStarts(STAGES[0]));
+  const [cats, setCats] = useState<Cat[]>(() => catStarts(STAGES[0]));
   const [lives, setLives] = useState(3);
   const [time, setTime] = useState(STAGES[0].timeSec);
   const [state, setState] = useState<'ready' | 'playing' | 'clear' | 'won' | 'lost'>('ready');
@@ -99,7 +45,7 @@ export function MazeGame({ onFinish }: {
     setCats(catStarts(d));
     setTime(d.timeSec);
     setMessage('');
-  }, [catStarts]);
+  }, []);
 
   const finishAll = useCallback((won: boolean, total: number) => {
     if (finishedRef.current) return;
@@ -148,14 +94,14 @@ export function MazeGame({ onFinish }: {
     return () => clearTimeout(id);
   }, [state, time, score, finishAll]);
 
-  // 고양이 추격: 단계별 속도로 BFS 한 칸씩
+  // 고양이: 가까우면 쫓고, 지치면 쉽니다(규칙은 lib/maze.ts)
   useEffect(() => {
     if (state !== 'playing') return;
     const id = setInterval(() => {
-      setCats((cs) => cs.map((c) => nextStepToward(map, c, mouseRef.current)));
+      setCats((cs) => cs.map((c) => stepCat(def, c, mouseRef.current)));
     }, def.catMs);
     return () => clearInterval(id);
-  }, [state, map, def.catMs]);
+  }, [state, def]);
 
   // 잡힘/탈출 판정: 클리어하면 다음 맵으로
   useEffect(() => {
@@ -185,6 +131,11 @@ export function MazeGame({ onFinish }: {
   // 놀이판 높이 57cqh를 채우도록, 칸을 4:3으로 잡습니다
   const gridW = Math.min(72, (57 * 9 * W * 4) / (16 * H * 3));
 
+  const cell = (p: Pos) => ({ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%`, width: `${100 / W}%`, height: `${100 / H}%` });
+  const over = state === 'won' || state === 'clear';
+  const faceLeft = useRef(false); const lastX = useRef(mouse.x);
+  if (mouse.x !== lastX.current) { faceLeft.current = mouse.x < lastX.current; lastX.current = mouse.x; }
+
   return (
     <div className="relative h-full">
       <HudCell slot={1} cover><Hearts lives={Math.max(lives, 0)} /></HudCell>
@@ -195,23 +146,27 @@ export function MazeGame({ onFinish }: {
         {t.level} {stage + 1}/{STAGES.length} · {t.mazeHelp}
       </p>
       <div className="maze-field">
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: `${gridW}cqw` }}>
+      <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: `${gridW}cqw` }}>
         {cells.map(({ x, y, wall }) => {
-          const isMouse = mouse.x === x && mouse.y === y;
-          const isCat = cats.some((c) => c.x === x && c.y === y);
           const isGoal = GOAL.x === x && GOAL.y === y;
           return (
             <button key={`${x}-${y}`} type="button" tabIndex={-1} aria-label={`${x},${y}`}
               onMouseEnter={() => { if (Math.abs(x - mouse.x) + Math.abs(y - mouse.y) === 1) moveMouse(x, y); }}
               onClick={() => { if (Math.abs(x - mouse.x) + Math.abs(y - mouse.y) === 1) moveMouse(x, y); }}
               className={`aspect-[4/3] center-box ${wall ? 'maze-wall' : 'maze-path'}`}>
-              {isMouse ? <Sprite src={state === 'won' || state === 'clear' ? SPRITE.mouseCheer : SPRITE.mouseRun} className="w-[96%] h-[96%]" />
-                : isCat ? <Sprite src={state === 'won' || state === 'clear' ? SPRITE.catSurprised : SPRITE.catChase} className="w-[92%] h-[92%]" />
-                : isGoal ? <Sprite src={SPRITE.cheese} className="w-[88%] h-[88%]" />
-                : null}
+              {isGoal && <Sprite src={SPRITE.cheese} className="w-[88%] h-[88%] cheese-idle" />}
             </button>
           );
         })}
+        {cats.map((c, i) => (
+          <span key={i} className="maze-actor" style={{ ...cell(c), transition: `left ${def.catMs * 0.9}ms linear, top ${def.catMs * 0.9}ms linear` }}>
+            <Sprite src={over ? SPRITE.catSurprised : SPRITE.catChase} className={`w-[92%] h-[92%] ${c.rest > 0 && !over ? 'cat-rest' : 'maze-step'}`} style={{ scale: c.from && c.from.x > c.x ? '-1 1' : '1 1' }} />
+            {c.rest > 0 && !over && <span className="cat-zzz">z z</span>}
+          </span>
+        ))}
+        <span className="maze-actor" style={{ ...cell(mouse), transition: 'left .12s linear, top .12s linear' }}>
+          <Sprite src={over ? SPRITE.mouseCheer : SPRITE.mouseRun} className="w-[96%] h-[96%] maze-step" style={{ scale: faceLeft.current ? '-1 1' : '1 1' }} />
+        </span>
       </div>
       </div>
       {/* 아래 돌 칸: 놀이 중에는 안내, 시작 전·끝난 뒤에는 단계 고르기와 시작 버튼 */}
@@ -239,7 +194,7 @@ export function MazeGame({ onFinish }: {
                 </span>
               </span>
             )}
-            <button onClick={() => start(0)} className="game-btn primary w-[17cqw] h-[8.4cqh] text-[3.2cqh]">
+            <button onClick={() => start(state === 'lost' ? stage : 0)} className="game-btn primary w-[17cqw] h-[8.4cqh] text-[3.2cqh]">
               {state === 'ready' ? t.start : t.again}
             </button>
           </>

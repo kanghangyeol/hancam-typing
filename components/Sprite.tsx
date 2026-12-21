@@ -25,6 +25,19 @@ export function Sprite({ src, className, style }: {
   );
 }
 
+/** 둥근 액자 안에 꽉 차는 얼굴. 아바타 그림의 은색 테두리는 잘라 액자가 겹치지 않게 합니다. */
+export function FramedFace({ id, photo, size }: { id?: string | null; photo?: string | null; size: number }) {
+  const px = `${size}cqh`;
+  return (
+    <span className="block rounded-full overflow-hidden relative" style={{ width: px, height: px, background: '#fbeed3' }}>
+      {photo
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={photo} alt="" className="w-full h-full object-cover" />
+        : <span className="absolute left-1/2 top-1/2" style={{ width: `${size * 1.36}cqh`, height: `${size * 1.36}cqh`, transform: 'translate(-50%,-50%)' }}><AvatarImage id={id} className="w-full h-full" /></span>}
+    </span>
+  );
+}
+
 /** 아바타: 이미지 스프라이트로 표시하고, 없으면 기본 아바타 이미지를 씁니다. */
 export function AvatarImage({ id, className }: { id: string | null | undefined; className?: string }) {
   const avatar = id ? findAvatar(id) : undefined;
@@ -41,6 +54,8 @@ export const SPRITE = {
   star: '/sprites/hud-star.webp',
   timer: '/sprites/hud-timer.webp',
   home: '/sprites/hud-home.webp',
+  back: '/sprites/hud-back.webp',
+  pencil: '/sprites/small_ui_icons/06.webp',
   gear: '/sprites/hud-gear.webp',
   lock: '/sprites/hud-lock.webp',
   crown: '/sprites/hud-crown.webp',

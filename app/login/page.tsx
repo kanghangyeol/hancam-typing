@@ -65,11 +65,10 @@ function LoginInner() {
 
   if (selected) {
     return (
-      <Stage bg={UI_ASSETS.pinEntry} variant="pin" showTopBar={false}>
+      <Stage bg={UI_ASSETS.pinEntry} variant="pin" showTopBar={false}
+        onBack={() => { setSelected(null); setPin(''); setMessage(''); }}>
         <div className="relative h-full">
-          <div className="absolute left-[2%] top-[3%] z-30 flex items-center gap-[0.8cqw]">
-            <button onClick={() => { setSelected(null); setPin(''); setMessage(''); }}
-              className="game-btn compact h-[6cqh] text-[2.4cqh]">{t.back}</button>
+          <div className="absolute left-[7.4%] top-[2.6%] z-30 flex items-center gap-[0.8cqw]">
             <span className="notice-pill center-box gap-2 font-black text-[2.6cqh]">
               <AvatarImage id={selected.avatar_id} className="w-[4.6cqh] h-[4.6cqh]" />{selected.name}
             </span>

@@ -6,14 +6,16 @@ import { GAME_KEYS, GAMES, UI_ASSETS, type GameKey } from '@/lib/games';
 import { SPRITE, Sprite, AvatarImage } from '@/components/Sprite';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 
-type Row = { student_name: string; avatar_id: string; score: number; max_combo: number };
+type Row = { student_name: string; avatar_id: string; score: number; max_combo?: number; games?: number };
+type Board = GameKey | 'total';
+const BOARDS: Board[] = ['total', ...GAME_KEYS];
 
 /** 배경 명단 6줄의 세로 중심(%) */
 const ROW_Y = [28.3, 39.9, 50.7, 61, 70.3, 79.2];
 
 export default function RankingPage() {
   const { lang, t } = useLang();
-  const [game, setGame] = useState<GameKey>('monkey_coconut');
+  const [game, setGame] = useState<Board>('total');
   const [rows, setRows] = useState<Row[]>([]);
   const [live, setLive] = useState<'live' | 'polling' | 'off'>('off');
   const [loadError, setLoadError] = useState(false);
@@ -21,7 +23,7 @@ export default function RankingPage() {
   const gameRef = useRef(game);
   gameRef.current = game;
 
-  const load = useCallback(async (target: GameKey) => {
+  const load = useCallback(async (target: Board) => {
     try {
       const r = await fetch(`/api/rankings?game=${target}`);
       if (!r.ok) throw new Error('api');
@@ -64,6 +66,8 @@ export default function RankingPage() {
     };
   }, [load]);
 
+  const name = (key: Board) => (key === 'total' ? t.rankTotal : GAMES[key].name[lang]);
+
   return (
     <Stage bg={UI_ASSETS.leaderboard}>
       <div className="relative h-full">
@@ -71,14 +75,20 @@ export default function RankingPage() {
           <Sprite src={SPRITE.trophy} className="w-[4.4cqh] h-[4.4cqh]" />{t.ranking}
           <span className="text-[2cqh] font-bold opacity-80">{live === 'live' ? t.liveRanking : live === 'polling' ? t.pollingRanking : t.loading}</span>
         </h2>
-        {/* 게임 7개 탭: 배경에 그려진 탭 3칸 자리를 덮어 두 줄로 놓습니다 */}
-        <div className="absolute left-1/2 top-[15.2%] -translate-x-1/2 -translate-y-1/2 w-[50.5%] h-[10.4%] flex flex-wrap content-center justify-center gap-x-[0.4cqw] gap-y-[0.5cqh] rounded-[1cqh] bg-[#6f6573] z-10">
-          {GAME_KEYS.map((key) => (
-            <button key={key} aria-pressed={game === key} onClick={() => setGame(key)}
-              className={`game-btn compact ${key === 'red_light_green_light' ? 'w-[15.6cqw]' : 'w-[12.1cqw]'} h-[4.6cqh] ${game === key ? 'primary' : ''} text-[1.95cqh]`}>
-              <span className="fit">{GAMES[key].name[lang]}</span>
+        {/* 순위 고르기: 타자 연습과 같은 왼쪽 세로 목록, 맨 위가 전체 순위 */}
+        <nav className="side-list" aria-label={t.ranking} style={{ left: '1.6%', top: '14%', width: '18.4%', height: '68%' }}>
+          {BOARDS.map((key) => (
+            <button key={key} aria-pressed={game === key} onClick={() => { if (key !== game) { setRows([]); setLoaded(false); setGame(key); } }}
+              className={`game-btn compact ${game === key ? 'primary' : ''} text-[2.1cqh]`}>
+              {key === 'total' && <Sprite src={SPRITE.crown} className="w-[3.2cqh] h-[3.2cqh] mr-[0.4cqw]" />}
+              <span className="fit">{name(key)}</span>
             </button>
           ))}
+        </nav>
+        {/* 지금 보는 순위 이름: 배경에 그려진 탭 3칸 자리 */}
+        <div className="absolute left-1/2 top-[15.2%] -translate-x-1/2 -translate-y-1/2 w-[50.5%] h-[10.4%] flex flex-col items-center justify-center rounded-[1cqh] bg-[#6f6573] text-cream z-10">
+          <span className="font-black text-[3cqh]" style={{ lineHeight: 'var(--lh)' }}>{name(game)}</span>
+          {game === 'total' && <span className="font-bold text-[1.9cqh] opacity-90" style={{ lineHeight: 'var(--lh)' }}>{t.rankTotalHint}</span>}
         </div>
         {rows.length === 0 && (
           <p className="notice-pill absolute left-1/2 top-[50.7%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.8cqh] whitespace-nowrap z-20">
@@ -95,7 +105,7 @@ export default function RankingPage() {
               </span>
               <span className="absolute flex items-center justify-between gap-[1cqw] text-[2.6cqh]" style={{ ...at(54.6, '21%'), lineHeight: 'var(--lh)' }}>
                 <span className="fit">{row.student_name}</span>
-                <span className="text-[2.1cqh] text-[#8a6a45] shrink-0">{t.combo} {row.max_combo}</span>
+                <span className="text-[2.1cqh] text-[#8a6a45] shrink-0">{game === 'total' ? `${row.games ?? 0} ${t.gamesUnit}` : `${t.combo} ${row.max_combo ?? 0}`}</span>
               </span>
               <span className="absolute center-box text-[3cqh] tabular-nums" style={at(70.4, '7%')}>{row.score}</span>
             </div>
