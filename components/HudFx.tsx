@@ -61,14 +61,13 @@ const HUD_SLOTS = {
   4: { left: 76.3, width: 15.3, open: 86.8 },
 } as const;
 
-/** HUD 칸 하나. cover면 배경 아이콘을 덮고 '이름 값'을 칸 한가운데에, 아니면 아이콘 옆에 값만 보여줍니다. */
+/** HUD 칸 하나. cover면 아이콘 없는 칸으로 보고 '이름 값'을 칸 한가운데에, 아니면 아이콘 옆에 값만 보여줍니다. */
 export function HudCell({ slot, cover = false, label, children, className = '' }: {
   slot: 1 | 2 | 3 | 4; cover?: boolean; label?: string; children: React.ReactNode; className?: string;
 }) {
   const s = HUD_SLOTS[slot];
   return (
     <>
-      {cover && <span aria-hidden className="hud-cover" style={{ left: `${s.left}%`, width: `${s.width}%` }} />}
       <span className={`hud-slot text-[3cqh] ${className}`} style={{ left: `${cover ? s.left + s.width / 2 : s.open}%` }}>
         {label && <span className="hud-label">{label}</span>}
         <span>{children}</span>

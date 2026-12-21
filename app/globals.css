@@ -221,7 +221,6 @@ html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill { padding-bo
 
 /* 상단 HUD: 배경 칸의 실제 중심(6.6%)에 맞추고, 쓰지 않는 그림은 칸 색으로 덮습니다 */
 .hud-slot { top: 6.6%; }
-.hud-cover { position: absolute; top: 2.8%; height: 8%; z-index: 24; background: #45587a; }
 .hud-label { font-size: .72em; opacity: .82; }
 
 /* 장면에 그려진 돌 막대·명패 위에 글자만 얹는 버튼 */
@@ -262,13 +261,12 @@ html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill { padding-bo
 .px-range { position: absolute; transform: translateY(-50%); height: 5.4cqh; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
 .px-range::-webkit-slider-runnable-track { height: 3cqh; border: .45cqh solid #22324b; border-radius: 1.5cqh; background: linear-gradient(90deg,#2f8ff0 var(--v),#8c8c98 var(--v)); }
 .px-range::-moz-range-track { height: 2.2cqh; border: .45cqh solid #22324b; border-radius: 1.5cqh; background: linear-gradient(90deg,#2f8ff0 var(--v),#8c8c98 var(--v)); }
-.px-range::-webkit-slider-thumb { -webkit-appearance: none; width: 4.6cqh; height: 4.6cqh; margin-top: -1.25cqh; border-radius: 50%; background: #ffc531; border: .45cqh solid #5b3a1a; box-shadow: inset .5cqh .5cqh 0 #ffe28a; }
-.px-range::-moz-range-thumb { width: 3.7cqh; height: 3.7cqh; border-radius: 50%; background: #ffc531; border: .45cqh solid #5b3a1a; }
+.px-range::-webkit-slider-thumb { -webkit-appearance: none; width: 4.6cqh; height: 4.8cqh; margin-top: -1.25cqh; border: 0; background: url('/sprites/settings/knob.webp') center/100% 100% no-repeat; }
+.px-range::-moz-range-thumb { width: 4.6cqh; height: 4.8cqh; border: 0; border-radius: 0; background: url('/sprites/settings/knob.webp') center/100% 100% no-repeat; }
 .px-range:focus-visible { outline: .4cqh solid #f59e0b; outline-offset: .2cqh; border-radius: 1cqh; }
-.px-switch { position: absolute; transform: translate(-50%,-50%); width: 8cqw; height: 6.8cqh; border-radius: 3.4cqh; border: .5cqh solid #22324b; background: #8c8c98; cursor: pointer; transition: background .15s; }
-.px-switch::after { content: ''; position: absolute; top: .3cqh; left: .2cqw; width: 5.2cqh; height: 5.2cqh; border-radius: 50%; background: #fffaf0; border: .35cqh solid #22324b; transition: left .15s; }
-.px-switch[aria-checked="true"] { background: #5cc21f; }
-.px-switch[aria-checked="true"]::after { left: calc(100% - 5.4cqh); }
+.px-switch { position: absolute; transform: translate(-50%,-50%); width: 8cqw; height: 6.9cqh; cursor: pointer; background: url("/sprites/settings/off.webp") center/100% 100% no-repeat; }
+.px-switch[aria-checked="true"] { background-image: url("/sprites/settings/on.webp"); }
+.px-switch:active { transform: translate(-50%,-50%) scale(.95); }
 /* 이름표 카드 */
 .name-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2cqh; height: 10cqh; border-radius: 1.2cqh; background: rgba(255,255,255,.8); border: .4cqh solid #e0bd84; color: #5a4632; font-weight: 800; font-size: 2.1cqh; line-height: var(--lh); cursor: pointer; }
 .name-card:hover { background: #ffe9a8; border-color: #e08a1e; }

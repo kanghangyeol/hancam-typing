@@ -74,7 +74,7 @@ export default function RankingPage() {
         <div className="absolute left-1/2 top-[15.2%] -translate-x-1/2 -translate-y-1/2 w-[50.5%] h-[10.4%] flex flex-wrap content-center justify-center gap-x-[0.4cqw] gap-y-[0.5cqh] rounded-[1cqh] bg-[#6f6573] z-10">
           {GAME_KEYS.map((key) => (
             <button key={key} aria-pressed={game === key} onClick={() => setGame(key)}
-              className={`game-btn compact w-[12.1cqw] h-[4.6cqh] ${game === key ? 'primary' : ''} text-[1.95cqh]`}>
+              className={`game-btn compact ${key === 'red_light_green_light' ? 'w-[15.6cqw]' : 'w-[12.1cqw]'} h-[4.6cqh] ${game === key ? 'primary' : ''} text-[1.95cqh]`}>
               <span className="fit">{GAMES[key].name[lang]}</span>
             </button>
           ))}

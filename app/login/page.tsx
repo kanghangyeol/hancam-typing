@@ -117,9 +117,15 @@ function LoginInner() {
               className="search-input bg-transparent font-bold outline-none w-[17cqw] text-[2.4cqh]" />
           </span>
           {students === null ? (
-            <p className="center-box flex-1 font-black text-[#5a4632] text-[2.6cqh]">{t.loading}</p>
+            <div className="center-box flex-1 flex-col gap-[1cqh]">
+              <Sprite src={SPRITE.loading} className="veil-spinner w-[6cqh] h-[6cqh]" />
+              <p className="font-black text-[#5a4632] text-[2.6cqh]">{t.loading}</p>
+            </div>
           ) : visible.length === 0 ? (
-            <p className="center-box flex-1 font-black text-[#5a4632] text-[2.4cqh]">{t.errNoStudents}</p>
+            <div className="center-box flex-1 flex-col gap-[0.8cqh]">
+              <Sprite src={SPRITE.kidStand} className="h-[9.5cqh]" />
+              <p className="font-black text-[#5a4632] text-[2.6cqh]">{t.errNoStudents}</p>
+            </div>
           ) : (
             <div className="grid grid-cols-5 gap-[0.5cqw] w-full flex-1 overflow-auto content-start">
               {visible.map((s) => (

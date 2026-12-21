@@ -24,7 +24,7 @@ export const UI_ASSETS = {
 
 export const GAMES: Record<GameKey, { bg: string; name: Record<Lang, string>; mode: 'choice' | 'type' | 'maze' }> = {
   photo_quiz: { bg: '/ui/photo_quiz.webp', mode: 'choice', name: { ko: '사진 단어 맞히기', km: 'ទាយពាក្យពីរូបភាព', en: 'Photo Word Quiz' } },
-  archery: { bg: '/ui/archery.webp', mode: 'type', name: { ko: '화살 던지기', km: 'បាញ់ព្រួញ', en: 'Archery' } },
+  archery: { bg: '/ui/archery.webp', mode: 'type', name: { ko: '활쏘기', km: 'បាញ់ព្រួញ', en: 'Archery' } },
   monkey_coconut: { bg: '/ui/monkey_coconut.webp', mode: 'type', name: { ko: '코코넛 원숭이', km: 'ស្វាដូង', en: 'Coconut Monkey' } },
   soccer: { bg: '/ui/soccer.webp', mode: 'type', name: { ko: '축구 승부차기', km: 'ទាត់បាល់ប៉េណាល់ទី', en: 'Soccer Penalty' } },
   volleyball: { bg: '/ui/volleyball.webp', mode: 'type', name: { ko: '배구', km: 'បាល់ទះ', en: 'Volleyball' } },
@@ -32,14 +32,12 @@ export const GAMES: Record<GameKey, { bg: string; name: Record<Lang, string>; mo
   red_light_green_light: { bg: '/ui/red_light_green_light.webp', mode: 'type', name: { ko: '무궁화꽃이 피었습니다', km: 'ផ្កាបានរីកហើយ', en: 'Red Light Green Light' } },
 };
 
-/** 초등 기초 생활 단어 32개 (사진 게임 보기와 타이핑 게임 공용) */
+/** 초등 2학년 수준 쉬운 단어 34개 (사진 게임 보기와 타이핑 게임 공용) */
 const EMOJI: Record<string, string> = {
-  refrigerator: '🧊', bicycle: '🚲', chair: '🪑', book: '📚', pencil: '✏️',
-  apple: '🍎', banana: '🍌', dog: '🐶', cat: '🐱', car: '🚗', bus: '🚌',
-  house: '🏠', door: '🚪', window: '🪟', shoes: '👟', hat: '🧢', umbrella: '☂️',
-  clock: '🕐', telephone: '📞', computer: '💻', table: '🪑', bed: '🛏️', cup: '☕',
-  spoon: '🥄', ball: '⚽', bag: '🎒', key: '🔑', egg: '🥚', bread: '🍞',
-  milk: '🥛', flower: '🌸', rabbit: '🐰',
+  apple: '🍎', banana: '🍌', mango: '🥭', egg: '🥚', milk: '🥛', bread: '🍞', rice: '🍚',
+  dog: '🐶', cat: '🐱', cow: '🐮', pig: '🐷', fish: '🐟', bird: '🐦', duck: '🦆', rabbit: '🐰', elephant: '🐘', monkey: '🐵',
+  book: '📚', pencil: '✏️', bag: '🎒', chair: '🪑', cup: '☕', spoon: '🥄', ball: '⚽', hat: '🧢', shoes: '👟', key: '🔑', bed: '🛏️',
+  car: '🚗', bus: '🚌', bicycle: '🚲', house: '🏠', flower: '🌸', tree: '🌳',
 };
 export const WORDS = PHOTO_WORDS.map((w) => ({ ...w, emoji: EMOJI[w.key] ?? '⭐' }));
 export type Word = (typeof WORDS)[number];

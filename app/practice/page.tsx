@@ -96,14 +96,14 @@ export default function PracticePage() {
         <div className="absolute left-1/2 top-[15.4%] -translate-x-1/2 -translate-y-1/2 flex justify-center gap-[0.5cqw] z-20">
           {tabs.map((tab) => (
             <button key={tab.label} aria-pressed={tab.on} onClick={() => reset(tab.mode, tab.anthem)}
-              className={`game-btn compact mode-tab w-[13.6cqw] h-[5.4cqh] ${tab.on ? 'primary' : ''} text-[2.3cqh]`}>
+              className={`game-btn compact mode-tab w-[13.6cqw] h-[5.4cqh] ${tab.on ? 'primary' : ''} text-[2.1cqh]`}>
               <span className="fit">{tab.label}</span>
             </button>
           ))}
         </div>
         {/* 연습 문장: 배경 두루마리 패널 슬롯 안 */}
         <div className="absolute left-1/2 top-[34.6%] -translate-x-1/2 -translate-y-1/2 w-[60%] text-center font-bold text-[#4a3a26]"
-          style={{ fontSize: `calc(${targetChars.length > 90 ? 2.3 : targetChars.length > 45 ? 2.7 : 3.6}cqh * var(--fs, 1))`, lineHeight: 1.5 }}>
+          style={{ fontSize: `calc(${targetChars.length > 90 ? 2.15 : targetChars.length > 45 ? 2.7 : 3.6}cqh * var(--fs, 1))`, lineHeight: targetChars.length > 90 ? 1.36 : 1.5 }}>
           <span>
             {targetChars.map((c, i) => (
               <span key={i} className={

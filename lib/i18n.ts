@@ -6,7 +6,7 @@ export const LANGS: { code: Lang; label: string }[] = [
 ];
 
 const ko = {
-  title: '한캄타자연습', firstTime: '처음 왔어요', returning: '다시 왔어요', guest: '게스트로 시작',
+  title: '한캄타자연습',
   home: '홈', settings: '설정', practice: '타자 연습', games: '게임', ranking: '랭킹', records: '내 기록',
   name: '이름', className: '반', avatar: '아바타', pin: '숫자 4자리 PIN', signup: '가입하기', signupButton: '회원가입', login: '들어가기', loginButton: '로그인',
   score: '점수', time: '시간', combo: '콤보', correct: '정답', wrong: '틀렸어요', start: '시작', again: '다시 하기',
@@ -24,7 +24,7 @@ const ko = {
   errName: '이름을 입력해 주세요', errPinFormat: 'PIN은 숫자 4자리여야 합니다',
   errPinWrong: 'PIN이 맞지 않습니다', errTooMany: '너무 많이 틀렸어요. 잠시 뒤에 다시 해보세요', errSelectStudent: '먼저 내 이름을 골라주세요',
   errServer: '서버가 아직 준비되지 않았어요. 선생님께 알려주세요',
-  errNoStudents: '아직 가입한 학생이 없어요. 처음 왔어요로 가입해 주세요',
+  errNoStudents: '아직 가입한 학생이 없어요. 회원가입해 주세요',
   selectClass: '반을 골라주세요', allClasses: '모든 반',
   avatarPeople: '사람', avatarAnimal: '동물', avatarCambodia: '캄보디아', avatarAdventure: '모험',
   locked: '잠김', unlock: '해금하기', unlocked: '해금 완료', notEnoughCoins: '코인이 부족해요',
@@ -45,14 +45,14 @@ const ko = {
   redLight: '멈춰!', greenLight: '움직여도 돼요', freezeKeyHint: '이 키를 3초 안에 눌러 멈추세요!', frozen: '멈췄어요!', movedCaught: '움직였어요! 하트 감소', dollWatching: '인형이 보고 있어요. 입력하면 탈락!',
   levelUp: '레벨 업!', monkeyHappy: '원숭이가 좋아해요', goal: '골인!', saved: '골키퍼가 막았어요',
   autoLogoutNotice: '오랫동안 사용하지 않아 로그아웃됐어요',
-  welcome: '어서 오세요', hello: '안녕하세요', chooseGame: '게임을 골라주세요',
+  hello: '안녕하세요', chooseGame: '게임을 골라주세요',
   fontSmall: '작게', fontNormal: '보통', fontBig: '크게', on: '켜짐', off: '꺼짐',
   photoCredit: '사진 출처', rank: '순위', student: '학생',
   progress: '진행', practiceStartHint: '글자를 그대로 따라 입력하세요', enterButton: '입장하기',
 };
 export type Dict = typeof ko;
 const km: Dict = {
-  title: 'ហាត់វាយអក្សរ', firstTime: 'មកលើកដំបូង', returning: 'មកម្តងទៀត', guest: 'ចាប់ផ្តើមជាភ្ញៀវ',
+  title: 'ហាត់វាយអក្សរ',
   home: 'ទំព័រដើម', settings: 'ការកំណត់', practice: 'ហាត់វាយ', games: 'ហ្គេម', ranking: 'ចំណាត់ថ្នាក់', records: 'កំណត់ត្រារបស់ខ្ញុំ',
   name: 'ឈ្មោះ', className: 'ថ្នាក់', avatar: 'រូបតំណាង', pin: 'លេខសម្ងាត់ ៤ ខ្ទង់', signup: 'ចុះឈ្មោះ', signupButton: 'ចុះឈ្មោះ', login: 'ចូល', loginButton: 'ចូល',
   score: 'ពិន្ទុ', time: 'ពេលវេលា', combo: 'បន្តបន្ទាប់', correct: 'ត្រូវហើយ', wrong: 'ខុសហើយ', start: 'ចាប់ផ្តើម', again: 'លេងម្តងទៀត',
@@ -70,7 +70,7 @@ const km: Dict = {
   errName: 'សូមបញ្ចូលឈ្មោះ', errPinFormat: 'លេខសម្ងាត់ត្រូវតែជាលេខ ៤ ខ្ទង់',
   errPinWrong: 'លេខសម្ងាត់មិនត្រូវទេ', errTooMany: 'ខុសច្រើនដងពេក។ សូមរង់ចាំបន្តិច ហើយសាកល្បងម្តងទៀត', errSelectStudent: 'សូមជ្រើសឈ្មោះរបស់អ្នកជាមុនសិន',
   errServer: 'ម៉ាស៊ីនមេមិនទាន់រួចរាល់ទេ។ សូមប្រាប់គ្រូ',
-  errNoStudents: 'មិនទាន់មានសិស្សចុះឈ្មោះទេ។ សូមចុះឈ្មោះនៅ "មកលើកដំបូង"',
+  errNoStudents: 'មិនទាន់មានសិស្សចុះឈ្មោះទេ។ សូមចុះឈ្មោះជាសមាជិក',
   selectClass: 'សូមជ្រើសថ្នាក់', allClasses: 'គ្រប់ថ្នាក់',
   avatarPeople: 'មនុស្ស', avatarAnimal: 'សត្វ', avatarCambodia: 'កម្ពុជា', avatarAdventure: 'ផ្សងព្រេង',
   locked: 'ជាប់សោ', unlock: 'ដោះសោ', unlocked: 'ដោះសោហើយ', notEnoughCoins: 'កាក់មិនគ្រប់ទេ',
@@ -91,13 +91,13 @@ const km: Dict = {
   redLight: 'ឈប់!', greenLight: 'រំកិលបាន', freezeKeyHint: 'ចុចគ្រាប់ចុចនេះក្នុង ៣ វិនាទី!', frozen: 'ឈប់ហើយ!', movedCaught: 'រើហើយ! បាត់បេះដូង', dollWatching: 'តុក្កតាកំពុងមើល។ វាយគឺចាញ់!',
   levelUp: 'ឡើងកម្រិត!', monkeyHappy: 'ស្វាសប្បាយចិត្ត', goal: 'ចូលគ្រាប់!', saved: 'អ្នកចាំទីរារាំងបាន',
   autoLogoutNotice: 'អ្នកត្រូវបានចាកចេញដោយសារមិនប្រើយូរ',
-  welcome: 'សូមស្វាគមន៍', hello: 'សួស្តី', chooseGame: 'សូមជ្រើសហ្គេម',
+  hello: 'សួស្តី', chooseGame: 'សូមជ្រើសហ្គេម',
   fontSmall: 'តូច', fontNormal: 'ធម្មតា', fontBig: 'ធំ', on: 'បើក', off: 'បិទ',
   photoCredit: 'ប្រភពរូបថត', rank: 'ចំណាត់ថ្នាក់', student: 'សិស្ស',
   progress: 'វឌ្ឍនភាព', practiceStartHint: 'វាយតាមអក្សរដែលបង្ហាញ', enterButton: 'ចូលលេង',
 };
 const en: Dict = {
-  title: 'HanCam Typing', firstTime: 'First time here', returning: 'I have been here', guest: 'Start as guest',
+  title: 'HanCam Typing',
   home: 'Home', settings: 'Settings', practice: 'Typing practice', games: 'Games', ranking: 'Ranking', records: 'My records',
   name: 'Name', className: 'Class', avatar: 'Avatar', pin: '4-digit PIN', signup: 'Sign up', signupButton: 'Sign up', login: 'Enter', loginButton: 'Log in',
   score: 'Score', time: 'Time', combo: 'Combo', correct: 'Correct!', wrong: 'Try again', start: 'Start', again: 'Play again',
@@ -115,7 +115,7 @@ const en: Dict = {
   errName: 'Please enter your name', errPinFormat: 'PIN must be 4 digits',
   errPinWrong: 'PIN does not match', errTooMany: 'Too many wrong tries. Please wait a little and try again', errSelectStudent: 'Please choose your name first',
   errServer: 'The server is not ready yet. Please tell your teacher',
-  errNoStudents: 'No students have signed up yet. Please sign up from "First time here"',
+  errNoStudents: 'No students have signed up yet. Please sign up',
   selectClass: 'Please choose a class', allClasses: 'All classes',
   avatarPeople: 'People', avatarAnimal: 'Animals', avatarCambodia: 'Cambodia', avatarAdventure: 'Adventure',
   locked: 'Locked', unlock: 'Unlock', unlocked: 'Unlocked', notEnoughCoins: 'Not enough coins',
@@ -136,7 +136,7 @@ const en: Dict = {
   redLight: 'Stop!', greenLight: 'You can move', freezeKeyHint: 'Press this key within 3 seconds!', frozen: 'Frozen!', movedCaught: 'You moved! Heart lost', dollWatching: 'The doll is watching. Typing means you lose!',
   levelUp: 'Level up!', monkeyHappy: 'The monkey is happy', goal: 'Goal!', saved: 'The keeper saved it',
   autoLogoutNotice: 'You were logged out after being inactive',
-  welcome: 'Welcome', hello: 'Hello', chooseGame: 'Choose a game',
+  hello: 'Hello', chooseGame: 'Choose a game',
   fontSmall: 'Small', fontNormal: 'Normal', fontBig: 'Big', on: 'On', off: 'Off',
   photoCredit: 'Photo credit', rank: 'Rank', student: 'Student',
   progress: 'Progress', practiceStartHint: 'Type exactly what you see', enterButton: 'Enter',

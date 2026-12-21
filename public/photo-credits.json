@@ -1,226 +1,274 @@
 [
  {
-  "word": "refrigerator",
-  "title": "File:Refrigerator.jpg",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Refrigerator.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Refrigerator.jpg?width=800"
- },
- {
-  "word": "bicycle",
-  "title": "File:Bicycle.jpg",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bicycle.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Bicycle.jpg?width=800"
- },
- {
-  "word": "chair",
-  "title": "File:Stacked chairs 01.jpg",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Stacked_chairs_01.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Stacked%20chairs%2001.jpg?width=800"
- },
- {
-  "word": "book",
-  "title": "File:Open book.jpg",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Open_book.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Open%20book.jpg?width=800"
- },
- {
-  "word": "pencil",
-  "title": "File:Pencil.jpg",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Pencil.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Pencil.jpg?width=800"
- },
- {
   "word": "apple",
-  "title": "File:Red apple.jpg",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Red_apple.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Red%20apple.jpg?width=800"
+  "title": "File:Pink lady and cross section.jpg",
+  "author": "fir0002  flagstaffotos [at] gmail.com\n\t\tCanon 20D + Sigma 150mm f/2.8",
+  "license": "GFDL 1.2",
+  "source": "https://commons.wikimedia.org/wiki/File:Pink_lady_and_cross_section.jpg",
+  "changes": "cropped/resized"
  },
  {
   "word": "banana",
-  "title": "File:Banana.jpg",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Banana.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Banana.jpg?width=800"
- },
- {
-  "word": "dog",
-  "title": "File:Labrador Retriever.jpg",
+  "title": "File:Cavendish Banana DS.jpg",
+  "author": "Augustus Binu : flickr",
   "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Labrador_Retriever.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Labrador%20Retriever.jpg?width=800"
+  "source": "https://commons.wikimedia.org/wiki/File:Cavendish_Banana_DS.jpg",
+  "changes": "cropped/resized"
  },
  {
-  "word": "cat",
-  "title": "File:Cat playing with a lizard.jpg",
+  "word": "mango",
+  "title": "File:Mangos - single and halved.jpg",
+  "author": "Ivar Leidus",
   "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Cat_playing_with_a_lizard.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Cat%20playing%20with%20a%20lizard.jpg?width=800"
- },
- {
-  "word": "car",
-  "title": "File:Automobile.jpg",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Automobile.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Automobile.jpg?width=800"
- },
- {
-  "word": "bus",
-  "title": "File:Bus.jpg",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bus.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Bus.jpg?width=800"
- },
- {
-  "word": "house",
-  "title": "File:House.jpg",
-  "license": "CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:House.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/House.jpg?width=800"
- },
- {
-  "word": "door",
-  "title": "File:Door.jpg",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Door.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Door.jpg?width=800"
- },
- {
-  "word": "window",
-  "title": "File:Window.jpg",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Window.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Window.jpg?width=800"
- },
- {
-  "word": "shoes",
-  "title": "File:Sneakers.jpg",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Sneakers.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Sneakers.jpg?width=800"
- },
- {
-  "word": "hat",
-  "title": "File:Hat.jpg",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Hat.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Hat.jpg?width=800"
- },
- {
-  "word": "umbrella",
-  "title": "File:Red umbrella.jpg",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Red_umbrella.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Red%20umbrella.jpg?width=800"
- },
- {
-  "word": "clock",
-  "title": "File:Wall clock.jpg",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Wall_clock.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Wall%20clock.jpg?width=800"
- },
- {
-  "word": "telephone",
-  "title": "File:Telephone.jpg",
-  "license": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:Telephone.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Telephone.jpg?width=800"
- },
- {
-  "word": "computer",
-  "title": "File:Computer.jpg",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Computer.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Computer.jpg?width=800"
- },
- {
-  "word": "table",
-  "title": "File:Wooden table.jpg",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Wooden_table.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Wooden%20table.jpg?width=800"
- },
- {
-  "word": "bed",
-  "title": "File:Bed.jpg",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bed.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Bed.jpg?width=800"
- },
- {
-  "word": "cup",
-  "title": "File:Coffee cup.jpg",
-  "license": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:Coffee_cup.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Coffee%20cup.jpg?width=800"
- },
- {
-  "word": "spoon",
-  "title": "File:Spoon.jpg",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Spoon.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Spoon.jpg?width=800"
- },
- {
-  "word": "ball",
-  "title": "File:Soccer ball.jpg",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Soccer_ball.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Soccer%20ball.jpg?width=800"
- },
- {
-  "word": "bag",
-  "title": "File:Backpack.jpg",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Backpack.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Backpack.jpg?width=800"
- },
- {
-  "word": "key",
-  "title": "File:Key.jpg",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Key.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Key.jpg?width=800"
+  "source": "https://commons.wikimedia.org/wiki/File:Mangos_-_single_and_halved.jpg",
+  "changes": "cropped/resized"
  },
  {
   "word": "egg",
-  "title": "File:Egg.jpg",
-  "license": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:Egg.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Egg.jpg?width=800"
- },
- {
-  "word": "bread",
-  "title": "File:Bread.jpg",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bread.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Bread.jpg?width=800"
+  "title": "File:Eierdoosmet10eierengevuld2010.jpg",
+  "author": "Ischa1",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg",
+  "changes": "cropped/resized"
  },
  {
   "word": "milk",
-  "title": "File:Glass of milk.jpg",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Glass_of_milk.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Glass%20of%20milk.jpg?width=800"
+  "title": "File:Glass of Milk (33657535532).jpg",
+  "author": "NIAID",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg",
+  "changes": "cropped/resized"
  },
  {
-  "word": "flower",
-  "title": "File:Red flower.jpg",
+  "word": "bread",
+  "title": "File:Weißbrot-1.jpg",
+  "author": "Rainer Zenz",
   "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Red_flower.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Red%20flower.jpg?width=800"
+  "source": "https://commons.wikimedia.org/wiki/File:Wei%C3%9Fbrot-1.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "rice",
+  "title": "File:Meshi 001.jpg",
+  "author": "Ocdp",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Meshi_001.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "dog",
+  "title": "File:Golde33443.jpg",
+  "author": "Golden Trvs Gol twister",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Golde33443.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "cat",
+  "title": "File:Siam lilacpoint.jpg",
+  "author": "Karin Langner-Bahmann, upload von Martin Bahmann",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Siam_lilacpoint.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "cow",
+  "title": "File:Cow (Fleckvieh breed) Oeschinensee Slaunger 2009-07-07.jpg",
+  "author": "Kim Hansen",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "pig",
+  "title": "File:Pig farm Vampula 1.jpg",
+  "author": "kallerna",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pig_farm_Vampula_1.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "fish",
+  "title": "File:Gold fish1.jpg",
+  "author": "לינה אבוגוש",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Gold_fish1.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "bird",
+  "title": "File:House sparrow male in Prospect Park (53532).jpg",
+  "author": "Rhododendrites",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:House_sparrow_male_in_Prospect_Park_(53532).jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "duck",
+  "title": "File:Anas platyrhynchos male female quadrat.jpg",
+  "author": "This picture was realized by Richard Bartz by using a Canon EF 70-300mm f/4-5.6 ",
+  "license": "CC BY-SA 2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_male_female_quadrat.jpg",
+  "changes": "cropped/resized"
  },
  {
   "word": "rabbit",
-  "title": "File:Rabbit.jpg",
+  "title": "File:Heimtier 004 2023 08 26.jpg",
+  "author": "Friedrich Haag",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Heimtier_004_2023_08_26.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "elephant",
+  "title": "File:Elephas maximus (Bandipur).jpg",
+  "author": "Yathin S Krishnappa",
   "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Rabbit.jpg",
-  "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabbit.jpg?width=800"
+  "source": "https://commons.wikimedia.org/wiki/File:Elephas_maximus_(Bandipur).jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "monkey",
+  "title": "File:Ubud Monkey Family.jpg",
+  "author": "Deerpeter",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ubud_Monkey_Family.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "book",
+  "title": "File:Theodor Fontane Der Stechlin.jpg",
+  "author": "© Foto H.-P.Haack (H.-P.Haack)",
+  "license": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Theodor_Fontane_Der_Stechlin.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "pencil",
+  "title": "File:Pencils hb.jpg",
+  "author": "Original uploader was Dmgerman at en.wikipedia",
+  "license": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pencils_hb.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "bag",
+  "title": "File:Rucksack1.jpg",
+  "author": "de:Benutzer:sjr",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Rucksack1.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "chair",
+  "title": "File:Set of fourteen side chairs MET DP110780.jpg",
+  "author": "Thomas Chippendale",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Set_of_fourteen_side_chairs_MET_DP110780.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "cup",
+  "title": "File:Mug of Tea.JPG",
+  "author": "Factorylad",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Mug_of_Tea.JPG",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "spoon",
+  "title": "File:Soup Spoon.jpg",
+  "author": "Donovan Govan.",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Soup_Spoon.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "ball",
+  "title": "File:Adidas Trionda ball.jpg",
+  "author": "OhanaUnitedTalk page",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Adidas_Trionda_ball.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "hat",
+  "title": "File:Felthat.jpg",
+  "author": "Ealdgyth",
+  "license": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Felthat.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "shoes",
+  "title": "File:Air Jordan 1 Banned.jpg",
+  "author": "HI 622",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Air_Jordan_1_Banned.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "key",
+  "title": "File:Car Keys.jpg",
+  "author": "Mpelletier1",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Car_Keys.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "bed",
+  "title": "File:Berlin Villa Borsig Tegel asv2019-08 img09.jpg",
+  "author": "A.Savin",
+  "license": "FAL",
+  "source": "https://commons.wikimedia.org/wiki/File:Berlin_Villa_Borsig_Tegel_asv2019-08_img09.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "car",
+  "title": "File:White Toyota Corolla sedan in San Jose California dllu.jpg",
+  "author": "Daniel Lu (User:dllu)",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:White_Toyota_Corolla_sedan_in_San_Jose_California_dllu.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "bus",
+  "title": "File:IC CE school bus (shortened chassis).jpg",
+  "author": "Atomic Taco",
+  "license": "CC BY-SA 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:IC_CE_school_bus_(shortened_chassis).jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "bicycle",
+  "title": "File:Left side of Flying Pigeon.jpg",
+  "author": "齐健 from Peking, People's Republic of China",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Left_side_of_Flying_Pigeon.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "house",
+  "title": "File:Country cottage, Inch Island - geograph.org.uk - 3951065 (cropped).jpg",
+  "author": "Kenneth Allen",
+  "license": "CC BY-SA 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Country_cottage,_Inch_Island_-_geograph.org.uk_-_3951065_(cropped).jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "flower",
+  "title": "File:Sunflower sky backdrop.jpg",
+  "author": "Fir0002",
+  "license": "GFDL 1.2",
+  "source": "https://commons.wikimedia.org/wiki/File:Sunflower_sky_backdrop.jpg",
+  "changes": "cropped/resized"
+ },
+ {
+  "word": "tree",
+  "title": "File:Usamljeni jasen - panoramio (cropped).jpg",
+  "author": "menergo",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Usamljeni_jasen_-_panoramio_(cropped).jpg",
+  "changes": "cropped/resized"
  }
 ]
