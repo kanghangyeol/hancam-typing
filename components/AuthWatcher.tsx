@@ -1,23 +1,13 @@
 "use client";
 import { useEffect, useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { rememberMe } from '@/lib/me';
+import { useRouter } from 'next/navigation';
+import { readMe, rememberMe } from '@/lib/me';
 import { POLICY } from '@/lib/policy';
 
 /** 미사용 10분 자동 로그아웃. 로그인 상태일 때만 동작합니다. */
 export function AuthWatcher() {
   const router = useRouter();
-  const pathname = usePathname();
-  const loggedIn = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (pathname.startsWith('/admin')) return;
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((d: { student?: unknown }) => { loggedIn.current = Boolean(d.student); })
-      .catch(() => {});
-  }, [pathname]);
 
   useEffect(() => {
     let lastReset = 0;
@@ -28,10 +18,14 @@ export function AuthWatcher() {
       lastReset = now;
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(async () => {
-        if (!loggedIn.current) return;
-        loggedIn.current = false;
-        await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-        localStorage.removeItem('hancam-guest'); rememberMe(null);
+        timer.current = null;
+        // 화면을 옮길 때마다 묻지 않고, 쉬는 시간이 다 됐을 때만 로그인했는지 확인합니다
+        if (window.location.pathname.startsWith('/admin')) return;
+        if (!readMe()?.student) {
+          const d = (await fetch('/api/auth/me').then((r) => r.json()).catch(() => ({}))) as { student?: unknown };
+          if (!d.student) return;
+        }
+        await logout();
         router.push('/?timeout=1');
       }, POLICY.autoLogoutMinutes * 60 * 1000);
     };
@@ -47,8 +41,13 @@ export function AuthWatcher() {
   return null;
 }
 
-export async function logoutAndGo(router: { push: (href: string) => void }) {
+async function logout() {
   await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-  localStorage.removeItem('hancam-guest'); rememberMe(null);
+  localStorage.removeItem('hancam-guest');
+  rememberMe(null);
+}
+
+export async function logoutAndGo(router: { push: (href: string) => void }) {
+  await logout();
   router.push('/');
 }

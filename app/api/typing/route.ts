@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSupabase } from '@/lib/supabase/server';
 import { getSessionStudentId } from '@/lib/session';
 import { TYPING_MODES, graphemes, keystrokes, textFor, type TypingMode } from '@/lib/typing';
+import { addCoins } from '@/lib/coins';
 import { advanceMissions } from '@/lib/missions';
 import { apiError } from '@/lib/api';
 
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest) {
       .single();
     if (error) throw error;
     const mission = await advanceMissions(supabase, studentId, { typing_1: 1 });
+    if (mission.bonusCoins) await addCoins(supabase, studentId, mission.bonusCoins);
     return NextResponse.json(
       { saved: data, rewardCoins: mission.bonusCoins, completedMissions: mission.completedNow },
       { status: 201 },

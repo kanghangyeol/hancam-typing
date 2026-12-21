@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react';
 
 type Spot = readonly [number, number];
 /** 한 마리가 오가는 꽃들(화면 %). 버튼과 글자를 가리지 않게 가장자리 꽃끼리만 묶습니다. */
-export type Flock = { spots: readonly Spot[]; size?: number; hue?: number };
+type Flock = { spots: readonly Spot[]; size?: number; hue?: number };
 
-export const FLOCKS = {
+const FLOCKS = {
   title: [
     { spots: [[88.4, 81], [81.6, 86.5], [97, 85], [68, 82]] },
     { spots: [[81.6, 86.5], [75, 58], [88.4, 81], [92, 66]], hue: 150, size: 3.8 },

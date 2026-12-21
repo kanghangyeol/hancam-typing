@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphemes, keystrokes } from '@/lib/typing';
 import { keyMatches } from './VirtualKeyboard';
 
-export type KeyResult = { code: string; ok: boolean; n: number };
+type KeyResult = { code: string; ok: boolean; n: number };
 
 /**
  * 누른 키의 '자리'로 맞고 틀림을 가립니다. 컴퓨터가 영어 입력 상태이거나

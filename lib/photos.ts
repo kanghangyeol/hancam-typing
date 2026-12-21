@@ -1,7 +1,5 @@
-import type { Lang } from './i18n';
-
 /** 사진 단어 게임 데이터: 초등 2학년 수준의 쉬운 단어. Wikimedia Commons 실제 사진을 public/photos 에 내려받아 쓰며 출처·라이선스는 public/photo-credits.json 에도 정리돼 있습니다. */
-export type PhotoWord = {
+type PhotoWord = {
   key: string; category: 'animal' | 'food' | 'object' | 'vehicle' | 'nature';
   ko: string; km: string; en: string; photo: string;
   creditTitle: string; license: string; creditPage: string;

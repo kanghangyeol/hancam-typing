@@ -79,7 +79,7 @@ export default function AdminPage() {
     return (
       <main className="min-h-screen flex items-center justify-center p-6 bg-cover bg-center" style={{ backgroundImage: `linear-gradient(rgba(13,43,69,.72), rgba(13,43,69,.72)), url(${UI_ASSETS.base})` }}>
         <div className="panel max-w-md w-full p-6 space-y-3">
-          <div className="center-box"><Sprite src={SPRITE.logo} fallback="한캄타자연습" className="h-14 w-auto" /></div>
+          <div className="center-box"><Sprite src={SPRITE.logo} className="h-14 w-auto" /></div>
           <h1 className="text-2xl font-black text-center">운영자 로그인</h1>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') void login(); }}
@@ -96,7 +96,7 @@ export default function AdminPage() {
     <main className="min-h-screen p-4 bg-cover bg-center bg-fixed" style={{ backgroundImage: `linear-gradient(rgba(13,43,69,.72), rgba(13,43,69,.72)), url(${UI_ASSETS.base})` }}>
       <div className="max-w-6xl mx-auto space-y-4">
         <header className="panel p-4 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="flex items-center gap-3"><Sprite src={SPRITE.logo} fallback="한캄타자연습" className="h-10 w-auto" /><span className="text-2xl font-black">운영자</span></h1>
+          <h1 className="flex items-center gap-3"><Sprite src={SPRITE.logo} className="h-10 w-auto" /><span className="text-2xl font-black">운영자</span></h1>
           <span className="font-bold">
             학생 {data.students.filter((s) => s.is_active).length}명 · 반 {data.classes.length}개 · 최근 점수 {data.scores.length}건
           </span>
@@ -135,7 +135,7 @@ export default function AdminPage() {
                       </select>
                       <span className="sr-only">{className(s.class_id)}</span>
                     </td>
-                    <td><span className="flex items-center gap-1">Lv.{s.level} · <Sprite src={SPRITE.coin} fallback="🪙" className="w-5 h-5" />{s.coins}</span></td>
+                    <td><span className="flex items-center gap-1">Lv.{s.level} · <Sprite src={SPRITE.coin} className="w-5 h-5" />{s.coins}</span></td>
                     <td>{s.is_active ? '활성' : '비활성'}</td>
                     <td className="py-2">
                       <div className="flex flex-wrap gap-1">

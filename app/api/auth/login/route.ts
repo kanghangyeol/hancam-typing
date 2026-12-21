@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '학생과 PIN을 확인해 주세요.', code: 'pin_format' }, { status: 400 });
     }
     const limitKey = `pin:${body.studentId}:${clientIp(request)}`;
-    if (isRateLimited(limitKey, 8, 5 * 60 * 1000)) {
+    if (isRateLimited(limitKey, 8)) {
       return NextResponse.json({ error: '시도가 너무 많습니다.', code: 'too_many_attempts' }, { status: 429 });
     }
     const supabase = getServerSupabase();

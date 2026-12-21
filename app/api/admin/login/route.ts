@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     );
   }
   const limitKey = `admin:${clientIp(request)}`;
-  if (isRateLimited(limitKey, 8, 10 * 60 * 1000)) {
+  if (isRateLimited(limitKey, 8)) {
     return NextResponse.json({ error: '시도가 너무 많습니다.', code: 'too_many_attempts' }, { status: 429 });
   }
   const body = (await request.json().catch(() => ({}))) as { password?: string };

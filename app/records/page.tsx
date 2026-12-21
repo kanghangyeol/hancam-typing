@@ -5,13 +5,15 @@ import { useRouter } from 'next/navigation';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { AvatarPicker } from '@/components/AvatarPicker';
-import { MissionList, type MissionState } from '@/components/MissionList';
+import { MissionList } from '@/components/MissionList';
+import type { MissionState } from '@/lib/missions';
 import { logoutAndGo } from '@/components/AuthWatcher';
 import { GAME_KEYS, GAMES, UI_ASSETS } from '@/lib/games';
 import { findAvatar } from '@/lib/avatars';
-import { SPRITE, Sprite, FramedFace } from '@/components/Sprite';
+import { Sprite, FramedFace } from '@/components/Sprite';
 import { LevelBadge } from '@/components/Effects';
 import { recordText } from '@/lib/goals';
+import { rememberMe } from '@/lib/me';
 import { errorText } from '@/lib/i18n';
 
 type MeData = {
@@ -36,7 +38,7 @@ export default function RecordsPage() {
   const load = useCallback(() => {
     fetch('/api/me')
       .then((r) => (r.ok ? r.json() : { guest: true }))
-      .then((d: MeData) => setData(d))
+      .then((d: MeData) => { setData(d); if (d.student) rememberMe({ student: d.student }); })
       .catch(() => setData({ guest: true }));
   }, []);
   useEffect(load, [load]);

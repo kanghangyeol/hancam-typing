@@ -86,7 +86,7 @@ export function MazeGame({ initialStage = 0, onFinish }: {
       setMouse((m) => {
         const nx = m.x + dir[0]; const ny = m.y + dir[1];
         if (stateRef.current !== 'playing' || wallRef.current(nx, ny)) return m;
-            return { x: nx, y: ny };
+        return { x: nx, y: ny };
       });
     };
     window.addEventListener('keydown', onKey);

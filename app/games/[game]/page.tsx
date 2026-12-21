@@ -7,16 +7,13 @@ import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { MazeGame } from '@/components/MazeGame';
 import { GAMES, WORDS, type GameKey, type Word } from '@/lib/games';
-import { UI_ASSETS } from '@/lib/games';
 import { CountUp, Hearts, HudCell } from '@/components/HudFx';
-import Link from 'next/link';
 import { POLICY, starsForScore } from '@/lib/policy';
 import { GOALS, WRONG_PENALTY, finalScore, secText } from '@/lib/goals';
 import { ResultScreen, gameValue } from '@/components/Ranking';
 import { SPRITE, Sprite } from '@/components/Sprite';
 import { VolleyGame } from '@/components/VolleyGame';
 import { StrokeChips, TypedText, useKeyTyper } from '@/components/KeyTyper';
-import { Confetti } from '@/components/Effects';
 import { ACT, Frames, runFrames } from '@/components/Frames';
 import { playSound } from '@/lib/sound';
 
@@ -48,20 +45,6 @@ const pick = (game: string, prev?: Word): Word => {
 const BIRDS = ['bird', 'duck', 'chicken'];
 const clash = (a: Word, b: Word) => a.key === b.key || (BIRDS.includes(a.key) && BIRDS.includes(b.key) && (a.key === 'bird' || b.key === 'bird'));
 
-const PROJECTILE: Partial<Record<GameKey, { src: string; emoji: string; straight?: boolean }>> = {
-  monkey_coconut: { src: SPRITE.coconut, emoji: '🥥' },
-  archery: { src: SPRITE.arrow, emoji: '➹', straight: true },
-  soccer: { src: SPRITE.soccer, emoji: '⚽' },
-};
-/** 게임별 아이들/액션 포즈: 정답 순간 액션 포즈로 교체됩니다. */
-const KID_POSE: Partial<Record<GameKey, { idle: string; action: string; fallback: string }>> = {
-  monkey_coconut: { idle: SPRITE.kidStand, action: SPRITE.kidThrow, fallback: '🧒' },
-  soccer: { idle: SPRITE.kidStand, action: SPRITE.kidKick, fallback: '🧒' },
-  archery: { idle: SPRITE.kidArchery, action: SPRITE.kidArchery, fallback: '🏹' },
-  red_light_green_light: { idle: SPRITE.kidStand, action: SPRITE.kidRun, fallback: '🧒' },
-  photo_quiz: { idle: SPRITE.kidStand, action: SPRITE.kidJump, fallback: '🧒' },
-};
-
 /** 정답 반짝이가 터지는 자리(%): 실제로 공이나 코코넛이 닿는 곳 */
 const SPARK_AT: Partial<Record<GameKey, [number, number]>> = {
   monkey_coconut: [90, 40], soccer: [59, 50], photo_quiz: [35.8, 48],
@@ -88,6 +71,8 @@ export default function GamePage() {
   const wonRef = useRef(false);
   const [feedback, setFeedback] = useState('');
   const [saveNote, setSaveNote] = useState('');
+  /** 저장된 횟수. 늘면 코인을 다시 읽습니다. */
+  const [saves, setSaves] = useState(0);
   const [shot, setShot] = useState(0);
   const [lastOk, setLastOk] = useState<boolean | null>(null);
   const [dollWatching, setDollWatching] = useState(false);
@@ -121,6 +106,7 @@ export default function GamePage() {
       body: JSON.stringify({ gameKey: key, language: lang, correctCount: done, elapsedSec: sec, maxCombo: comboMax, levelReached: reached }),
     }).catch(() => null);
     if (res?.ok) {
+      setSaves((n) => n + 1);
       const data = (await res.json().catch(() => ({}))) as { rewardCoins?: number };
       setSaveNote(`${t.scoreSaved}${data.rewardCoins ? ` · +${data.rewardCoins} ${t.coins}` : ''}`);
     } else if (res?.status === 401) {
@@ -142,7 +128,7 @@ export default function GamePage() {
   }, [saveScore, limit]);
 
   // 실제 보유 코인을 HUD에 표시합니다.
-  const coins = useMe({ refresh: saveNote }).student?.coins ?? 0;
+  const coins = useMe({ refresh: saves }).student?.coins ?? 0;
 
   useEffect(() => {
     if (!playing || key === 'maze') return;
@@ -182,7 +168,7 @@ export default function GamePage() {
           freezeRef.current.lives -= 1;
           setLives(freezeRef.current.lives);
           setCombo(0); setLastOk(false); playSound('wrong');
-          setFeedback(`${t.movedCaught}`);
+          setFeedback(t.movedCaught);
           if (freezeRef.current.lives <= 0) { finish(undefined, true); return; }
           later(() => cycle(false), 900);
           return;
@@ -198,7 +184,7 @@ export default function GamePage() {
       if (e.code === `Key${freezeRef.current.key}`) {
         freezeRef.current.ok = true;
         setHolding(true); setFrozenOk(true); setLastOk(true); playSound('correct');
-        setFeedback(`${t.frozen}`);
+        setFeedback(t.frozen);
       }
     };
     const up = (e: KeyboardEvent) => {
@@ -230,7 +216,7 @@ export default function GamePage() {
     if (!playing || resolving) return;
     if (key === 'red_light_green_light' && dollWatching) {
       setCombo(0); setLastOk(false);
-      setFeedback(`${t.dollWatching}`);
+      setFeedback(t.dollWatching);
       return;
     }
     setLastOk(ok);
@@ -310,21 +296,18 @@ export default function GamePage() {
   }
 
   const fever = combo >= POLICY.feverCombo;
-  const projectile = PROJECTILE[key];
   // 원숭이: 맞힌 만큼 나무 발판을 한 칸씩 내려와, 목표를 다 채우면 땅에 닿습니다.
   const MONKEY_FEET = [30.4, 41.4, 52.4, 63.4, 75];
   const MONKEY_X = [91.4, 90.8, 89.8, 88.6, 83];
   const monkeyStage = Math.min(4, Math.floor((correct * 4) / goal));
   const monkeySrc = resolving ? (lastOk ? SPRITE.monkeyCelebrate : SPRITE.monkeySurprised) : SPRITE.monkeyHappy;
-  const kidPose = KID_POSE[key];
-  const kidSrc = kidPose ? (resolving && (lastOk || key === 'soccer') ? kidPose.action : kidPose.idle) : null;
   return (
     <Stage bg={game.bg} variant="game">
       <div className={`relative h-full ${fever ? 'fever-stage' : ''}`}>
-        {shot > 0 && resolving && lastOk && key === 'monkey_coconut' && projectile && (
+        {shot > 0 && resolving && lastOk && key === 'monkey_coconut' && (
           <span key={shot} aria-hidden className="absolute z-20 pointer-events-none coconut-arc"
             style={{ left: '17%', top: '54%', ['--dx' as string]: `${MONKEY_X[monkeyStage] - 17}cqw`, ['--dy' as string]: `${MONKEY_FEET[monkeyStage] - 8 - 54}cqh` } as React.CSSProperties}>
-            <Sprite src={projectile.src} className="w-[6.5cqh] h-[6.5cqh]" />
+            <Sprite src={SPRITE.coconut} className="w-[6.5cqh] h-[6.5cqh]" />
           </span>
         )}
         {/* 상단 HUD. 무궁화꽃 장면만 칸 배치가 달라 좌표를 따로 씁니다 */}
@@ -394,7 +377,7 @@ export default function GamePage() {
             </span>
             {/* 키커: 평소 서기, 슛 순간 킥 포즈 */}
             <span className="absolute" style={{ left: '17%', top: '56%' }}>
-              <Sprite key={kidSrc ?? ''} src={kidSrc ?? SPRITE.kidStand}
+              <Sprite key={String(resolving)} src={resolving ? SPRITE.kidKick : SPRITE.kidStand}
                 className={`h-[20cqh] w-auto ${resolving ? 'kid-action' : ''}`} />
             </span>
             {/* 공: 발 앞 대기 → 골대 구석(골인) 또는 골키퍼에게 막힘 */}
@@ -416,7 +399,7 @@ export default function GamePage() {
         {key === 'red_light_green_light' && (
           <>
             <span className="notice-pill center-box absolute left-1/2 top-[16%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.8cqh] z-20 whitespace-nowrap">
-              <Sprite src={dollWatching ? SPRITE.flagRed : SPRITE.flagGreen} fallback={dollWatching ? '🔴' : '🟢'} className="w-[4cqh] h-[4cqh]" />
+              <Sprite src={dollWatching ? SPRITE.flagRed : SPRITE.flagGreen} className="w-[4cqh] h-[4cqh]" />
               {dollWatching ? t.redLight : t.greenLight}
             </span>
             {playing && dollWatching && (
@@ -526,7 +509,7 @@ export default function GamePage() {
         {playing && feedback && (
           <div className="notice-pill absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black text-[2.7cqh] z-30 whitespace-nowrap"
             style={{ top: key === 'archery' || key === 'photo_quiz' ? '88.6%' : key === 'red_light_green_light' ? (dollWatching ? '23.2%' : '40%') : '24%' }}>
-            {lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} fallback={lastOk ? '✅' : '❌'} className="feedback-pop w-[3.6cqh] h-[3.6cqh]" />}
+            {lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} className="feedback-pop w-[3.6cqh] h-[3.6cqh]" />}
             {feedback}
           </div>
         )}

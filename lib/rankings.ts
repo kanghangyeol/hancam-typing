@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { GameKey } from './games';
 import { RANK_SINCE } from './goals';
 
-export type RankRow = { student_id: string; student_name: string; avatar_id: string; score: number; games?: number; sec?: number; accuracy?: number };
+type RankRow = { student_id: string; student_name: string; avatar_id: string; score: number; games?: number; sec?: number; accuracy?: number };
 type Raw = { student_id: string; score?: number; game_key?: string; wpm?: number; accuracy?: number; duration_sec: number; students: { name: string; avatar_id: string } | null };
 
 const PAGE = 1000;
@@ -59,10 +59,10 @@ async function typing(db: SupabaseClient, mode: string | null, lang: string): Pr
 
 // 여러 아이가 함께 결과 화면을 보고 있어도 DB를 덜 읽도록 아주 잠깐만 기억합니다
 const memo = new Map<string, { at: number; rows: Promise<RankRow[]> }>();
-export function getRanking(db: SupabaseClient, board: GameKey | 'total' | 'typing', mode: string | null, lang: string): Promise<RankRow[]> {
+export function getRanking(db: SupabaseClient, board: GameKey | 'total' | 'typing', mode: string | null, lang: string, fresh = false): Promise<RankRow[]> {
   const key = `${board}|${mode}|${lang}`;
   const hit = memo.get(key);
-  if (hit && Date.now() - hit.at < 1200) return hit.rows;
+  if (!fresh && hit && Date.now() - hit.at < 2500) return hit.rows;
   const rows = board === 'typing' ? typing(db, mode, lang) : games(db, board);
   memo.set(key, { at: Date.now(), rows });
   rows.catch(() => memo.delete(key));

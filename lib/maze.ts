@@ -2,7 +2,7 @@
 export type Pos = { x: number; y: number };
 export type Cat = Pos & { chase: number; rest: number; from: Pos | null };
 /** sight: 이 칸 수 안에 들어오면 쫓아옴, chase: 쫓는 최대 걸음, rest: 지쳐서 쉬는 걸음 */
-export type StageDef = { map: string[]; catMs: number; cats: number; timeSec: number; sight: number; chase: number; rest: number };
+type StageDef = { map: string[]; catMs: number; cats: number; timeSec: number; sight: number; chase: number; rest: number };
 
 /** 미로 10단계: 1=벽. 뒤로 갈수록 넓어지고 고양이가 빨라지며 늘어납니다. 막다른 길을 터서 어디서든 돌아서 피할 수 있습니다. */
 export const STAGES: StageDef[] = [

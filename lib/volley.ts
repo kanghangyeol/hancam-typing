@@ -3,7 +3,7 @@ export const COURT = { ground: 67, left: 8, right: 152, net: 80, netTop: 45, bal
 const GRAVITY = 70; const JUMP = 62; const FALL = 150; const PLAYER_SPEED = 47;
 
 export type Side = 'me' | 'foe';
-export type Player = { x: number; y: number; vy: number; dir: -1 | 0 | 1; hitAt: number; spike: boolean };
+type Player = { x: number; y: number; vy: number; dir: -1 | 0 | 1; hitAt: number; spike: boolean };
 export type Volley = {
   t: number; me: Player; foe: Player;
   ball: { x: number; y: number; vx: number; vy: number; landX: number; last: Side; spike: boolean };

@@ -98,7 +98,7 @@ function LoginInner() {
       <div className="relative h-full">
         {/* 첫 화면과 같은 로고·슬롯 구성: 베이지 칸 3개=반 선택, 돌 막대 자리=명단 패널, 아래 알약=회원가입 */}
         <h1 className="absolute left-[68%] top-[16%] -translate-x-1/2 -translate-y-1/2 center-box">
-          <Sprite src={SPRITE.logo} fallback={t.title} className="w-[42cqw] max-h-[25cqh] object-contain" />
+          <Sprite src={SPRITE.logo} className="w-[42cqw] max-h-[25cqh] object-contain" />
         </h1>
         <span className="title-pill center-box absolute left-[68%] top-[34.6%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.8cqh] whitespace-nowrap z-20">
           {t.loginButton}

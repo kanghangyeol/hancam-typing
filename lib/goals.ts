@@ -30,7 +30,7 @@ export function finalScore(game: GameKey, correct: number, sec: number): number 
 }
 
 /** 저장된 점수에서 기록을 되읽습니다. */
-export function readScore(game: GameKey, score: number): { cleared: boolean; sec: number; correct: number; goal: number } {
+function readScore(game: GameKey, score: number): { cleared: boolean; sec: number; correct: number; goal: number } {
   const { goal, limit } = GOALS[game];
   if (score >= CLEAR) return { cleared: true, sec: Math.round(((CLEAR + SPAN - score) / SPAN) * limit * 10) / 10, correct: goal, goal };
   return { cleared: false, sec: limit, correct: Math.ceil((score / SPAN) * goal - 1e-6), goal };

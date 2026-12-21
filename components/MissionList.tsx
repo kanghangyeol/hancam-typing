@@ -1,29 +1,16 @@
 "use client";
-import { useEffect, useState } from 'react';
 import { useLang } from './LanguageProvider';
 import { Sprite } from './Sprite';
+import type { MissionState } from '@/lib/missions';
 import type { MissionKey } from '@/lib/policy';
-
-export type MissionState = { key: MissionKey; goal: number; progress: number; completed: boolean };
 
 const ICON: Record<MissionKey, string> = { play_3_games: 'pad', combo_10: 'flame', correct_30: 'scroll', typing_1: 'keys' };
 
-export function missionLabel(t: ReturnType<typeof useLang>['t'], key: MissionKey): string {
+function missionLabel(t: ReturnType<typeof useLang>['t'], key: MissionKey): string {
   return {
     play_3_games: t.missionPlay3, combo_10: t.missionCombo10,
     correct_30: t.missionCorrect30, typing_1: t.missionTyping1,
   }[key];
-}
-
-export function useMissions() {
-  const [missions, setMissions] = useState<MissionState[]>([]);
-  useEffect(() => {
-    fetch('/api/missions')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { missions?: MissionState[] } | null) => { if (d?.missions) setMissions(d.missions); })
-      .catch(() => {});
-  }, []);
-  return missions;
 }
 
 export function MissionList({ missions }: { missions: MissionState[] }) {

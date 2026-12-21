@@ -127,7 +127,7 @@ export function keyMatches(ch: string, e: KeyboardEvent): boolean {
   return !e.shiftKey || /[ㄱ-ㅣ ]/.test(ch);
 }
 
-export function needsShift(ch: string | undefined): boolean {
+function needsShift(ch: string | undefined): boolean {
   return Boolean(ch && (KO_SHIFT[ch] || KM_SHIFT[ch] || kmSymbol(ch)?.[1][1] === ch || /[A-Z]/.test(ch)));
 }
 

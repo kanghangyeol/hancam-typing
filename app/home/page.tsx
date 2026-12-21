@@ -5,13 +5,12 @@ import Link from 'next/link';
 import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
-import { MissionList, useMissions } from '@/components/MissionList';
+import { MissionList } from '@/components/MissionList';
 import { UI_ASSETS } from '@/lib/games';
 import { HudCell } from '@/components/HudFx';
 import { Ambient, LevelBadge } from '@/components/Effects';
 import { mascot } from '@/components/Frames';
 import { FramedFace, Sprite } from '@/components/Sprite';
-
 
 /**
  * 홈: 배경 장면(main_menu)의 프로필 카드·메뉴 타일·상단 HUD 슬롯에 그대로 얹습니다.
@@ -19,8 +18,7 @@ import { FramedFace, Sprite } from '@/components/Sprite';
  */
 export default function HomePage() {
   const { t } = useLang();
-  const missions = useMissions();
-  const { student, total, checked } = useMe({ full: true });
+  const { student, total, missions = [], checked } = useMe({ full: true });
   const [showMissions, setShowMissions] = useState(false);
 
   const doneMissions = missions.filter((m) => m.completed).length;

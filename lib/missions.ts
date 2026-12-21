@@ -1,9 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MISSIONS, POLICY, type MissionKey } from './policy';
 
-/** 오늘 날짜(캄보디아/한국 시간대 기준 서버 UTC 날짜로 단순화) */
-export function todayKey(): string {
-  // 캄보디아(UTC+7) 날짜 기준. UTC로 자르면 현지 오전 7시에 미션이 초기화됩니다.
+/** 캄보디아(UTC+7)의 오늘 날짜 */
+function todayKey(): string {
+  // UTC로 자르면 현지 오전 7시에 미션이 초기화됩니다.
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Phnom_Penh' }).format(new Date());
 }
 
@@ -26,53 +26,36 @@ export async function getMissions(supabase: SupabaseClient, studentId: string): 
   });
 }
 
-/**
- * 미션 진행도를 올리고, 이번에 완료됐으면 보상 코인을 지급합니다.
- * 반환값: 이번 호출로 완료된 미션 키 목록과 지급 코인 합계.
- */
+/** 게스트에게 보여줄 빈 미션 */
+export const EMPTY_MISSIONS: MissionState[] = MISSIONS.map((m) => ({ ...m, progress: 0, completed: false }));
+
+/** 미션 진행도를 한 번에 올립니다. 이번에 끝낸 미션과 줄 코인을 돌려주며, 코인은 부른 쪽에서 지급합니다. */
 export async function advanceMissions(
   supabase: SupabaseClient,
   studentId: string,
   updates: Partial<Record<MissionKey, number>>, // 더할 값 (combo는 현재 최대값과 비교)
   mode: Partial<Record<MissionKey, 'add' | 'max'>> = {},
 ): Promise<{ completedNow: MissionKey[]; bonusCoins: number }> {
+  const today = todayKey();
+  const { data, error } = await supabase.from('daily_missions').select('mission_key, progress, completed_at')
+    .eq('student_id', studentId).eq('mission_date', today);
+  if (error) return { completedNow: [], bonusCoins: 0 };
+  const byKey = new Map((data ?? []).map((r) => [r.mission_key as string, r]));
   const completedNow: MissionKey[] = [];
-  let bonusCoins = 0;
-  for (const mission of MISSIONS) {
-    const delta = updates[mission.key];
-    if (!delta) continue;
-    const { data: existing } = await supabase
-      .from('daily_missions')
-      .select('progress, completed_at')
-      .eq('student_id', studentId)
-      .eq('mission_date', todayKey())
-      .eq('mission_key', mission.key)
-      .maybeSingle();
-    if (existing?.completed_at) continue;
-    const prev = existing?.progress ?? 0;
-    const next = mode[mission.key] === 'max' ? Math.max(prev, delta) : prev + delta;
-    const done = next >= mission.goal;
-    const row = {
-      student_id: studentId, mission_date: todayKey(), mission_key: mission.key,
-      progress: Math.min(next, mission.goal), goal: mission.goal,
-      completed_at: done ? new Date().toISOString() : null,
-    };
-    const { error } = await supabase.from('daily_missions').upsert(row);
-    if (error) continue;
-    if (done) {
-      completedNow.push(mission.key);
-      bonusCoins += POLICY.missionCompleteCoins;
-    }
+  const rows = MISSIONS.flatMap(({ key, goal }) => {
+    const delta = updates[key]; const old = byKey.get(key);
+    if (!delta || old?.completed_at) return [];
+    const prev = old?.progress ?? 0;
+    const next = mode[key] === 'max' ? Math.max(prev, delta) : prev + delta;
+    if (next >= goal) completedNow.push(key);
+    return [{
+      student_id: studentId, mission_date: today, mission_key: key, goal,
+      progress: Math.min(next, goal), completed_at: next >= goal ? new Date().toISOString() : null,
+    }];
+  });
+  if (rows.length) {
+    const saved = await supabase.from('daily_missions').upsert(rows);
+    if (saved.error) return { completedNow: [], bonusCoins: 0 };
   }
-  if (bonusCoins > 0) {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const { data: student } = await supabase.from('students').select('coins').eq('id', studentId).single();
-      if (!student) break;
-      const { data: updated } = await supabase.from('students')
-        .update({ coins: student.coins + bonusCoins })
-        .eq('id', studentId).eq('coins', student.coins).select('id');
-      if (updated && updated.length > 0) break;
-    }
-  }
-  return { completedNow, bonusCoins };
+  return { completedNow, bonusCoins: completedNow.length * POLICY.missionCompleteCoins };
 }

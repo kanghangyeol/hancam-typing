@@ -5,7 +5,7 @@
  */
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
-export function isRateLimited(key: string, max: number, windowMs: number): boolean {
+export function isRateLimited(key: string, max: number): boolean {
   const now = Date.now();
   const row = attempts.get(key);
   if (!row || row.resetAt <= now) return false;

@@ -1,11 +1,9 @@
 /** 아바타 40종. price 0은 무료, 그 외는 코인으로 해금합니다(가격은 가안, lib/policy.ts 참고). */
-export type AvatarCategory = 'people' | 'animal' | 'cambodia' | 'adventure';
-export type Avatar = { id: string; emoji: string; category: AvatarCategory; price: number; img?: string };
+type AvatarCategory = 'people' | 'animal' | 'cambodia' | 'adventure';
+type Avatar = { id: string; emoji: string; category: AvatarCategory; price: number; img?: string };
 
 const make = (category: AvatarCategory, rows: [string, string, number][]): Avatar[] =>
   rows.map(([id, emoji, price]) => ({ id, emoji, category, price }));
-
-export const AVATAR_CATEGORIES: AvatarCategory[] = ['people', 'animal', 'cambodia', 'adventure'];
 
 export const AVATARS: Avatar[] = [
   ...make('people', [
@@ -58,11 +56,6 @@ for (const a of AVATARS) {
 
 export const FREE_AVATAR_IDS = AVATARS.filter((a) => a.price === 0).map((a) => a.id);
 
-/** avatar_id가 새 id면 이모지로, 옛 데이터(이모지 자체 저장)면 그대로 보여줍니다. */
-export function avatarEmoji(avatarId: string | null | undefined): string {
-  if (!avatarId) return '🐵';
-  return AVATARS.find((a) => a.id === avatarId)?.emoji ?? avatarId;
-}
 export function findAvatar(id: string): Avatar | undefined {
   return AVATARS.find((a) => a.id === id);
 }

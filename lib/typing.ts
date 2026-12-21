@@ -46,13 +46,19 @@ export function textFor(mode: TypingMode, lang: Lang): string {
   return TYPING_TEXTS[mode][lang];
 }
 
+const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+/** 나누기는 느린 편이고 같은 글을 키마다 다시 나누므로 기억해 둡니다 */
+const split = new Map<string, readonly string[]>();
+
 /** 캄보디아어 결합 문자를 고려해 글자 단위로 나눕니다. */
-export function graphemes(text: string): string[] {
-  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
-    const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-    return [...seg.segment(text)].map((s) => s.segment);
+export function graphemes(text: string): readonly string[] {
+  let parts = split.get(text);
+  if (!parts) {
+    parts = segmenter ? [...segmenter.segment(text)].map((s) => s.segment) : [...text];
+    if (split.size > 300) split.clear();
+    split.set(text, parts);
   }
-  return [...text];
+  return parts;
 }
 
 /** 정확도는 누른 키 기준, 타수는 1분에 완성한 글자 수 */

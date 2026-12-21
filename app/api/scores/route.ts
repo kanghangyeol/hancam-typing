@@ -5,6 +5,7 @@ import { GAME_KEYS, type GameKey } from '@/lib/games';
 import { GOALS, RANK_SINCE, finalScore } from '@/lib/goals';
 import { apiError } from '@/lib/api';
 import { gameRewardCoins } from '@/lib/policy';
+import { addCoins } from '@/lib/coins';
 import { advanceMissions } from '@/lib/missions';
 
 /** 게임 점수 저장. 로그인 세션이 있어야 하며, 게스트 기록은 저장하지 않습니다. */
@@ -58,21 +59,12 @@ export async function POST(request: NextRequest) {
     const { count } = await supabase.from('game_scores').select('id', { count: 'exact', head: true })
       .eq('student_id', studentId).gte('score', 1000).gte('created_at', RANK_SINCE);
     const studentLevel = 1 + Math.floor((count ?? 0) / 2);
-    // 코인·레벨 갱신: 동시 제출 시 덮어쓰지 않도록 조건부 업데이트를 재시도합니다.
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const { data: student } = await supabase.from('students').select('coins, level').eq('id', studentId).single();
-      if (!student) break;
-      const { data: updated } = await supabase.from('students').update({
-        coins: student.coins + reward,
-        level: Math.max(student.level, studentLevel),
-      }).eq('id', studentId).eq('coins', student.coins).select('id');
-      if (updated && updated.length > 0) break;
-    }
     const mission = await advanceMissions(supabase, studentId, {
       play_3_games: 1,
       correct_30: correctCount,
       combo_10: maxCombo,
     }, { combo_10: 'max' });
+    await addCoins(supabase, studentId, reward + mission.bonusCoins, studentLevel);
     return NextResponse.json({
       saved: data, rewardCoins: reward + mission.bonusCoins, completedMissions: mission.completedNow,
     }, { status: 201 });

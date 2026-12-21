@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
-import 'galmuri/dist/galmuri.css';
 import './globals.css';
 import { Noto_Sans_Khmer } from 'next/font/google';
-
-const notoKhmer = Noto_Sans_Khmer({ weight: ['400', '700', '900'], subsets: ['khmer'], variable: '--font-khmer', display: 'swap' });
+import localFont from 'next/font/local';
 import { LanguageProvider } from '@/components/LanguageProvider';
 import { AuthWatcher } from '@/components/AuthWatcher';
 
+const notoKhmer = Noto_Sans_Khmer({ weight: ['400', '700', '900'], subsets: ['khmer'], variable: '--font-khmer', display: 'swap' });
+// 묶음 스타일시트에는 안 쓰는 글꼴 여섯 벌이 들어 있어, 쓰는 두 굵기만 가져옵니다
+const galmuri = localFont({
+  src: [
+    { path: '../node_modules/galmuri/dist/Galmuri11.woff2', weight: '400' },
+    { path: '../node_modules/galmuri/dist/Galmuri11-Bold.woff2', weight: '700' },
+  ],
+  variable: '--font-galmuri', display: 'swap', adjustFontFallback: false,
+});
 export const metadata: Metadata = {
   title: '허니캄보타이핑',
   // 주소가 바뀌어도 Vercel이 알려 주는 실제 주소를 씁니다
@@ -15,27 +22,12 @@ export const metadata: Metadata = {
   openGraph: { title: '허니캄보타이핑', description: '\u3164', images: ['/share/og.jpg'] },
 };
 
-/** 첫 화면에 바로 필요한 자산은 미리 받아 로딩 중간 화면을 줄입니다. */
-const PRELOAD = [
-  '/sprites/logo-honeycambo.webp',
-  '/sprites/mascot/load1.webp',
-  '/sprites/btn/blue1.webp',
-  '/sprites/btn/gold2.webp',
-  '/sprites/panel-big.webp',
-  '/ui/start_screen.webp',
-  '/ui/main_menu.webp',
-  '/sprites/small_ui_icons/11.webp',
-  '/sprites/small_ui_icons/12.webp',
-  '/sprites/small_ui_icons/13.webp',
-];
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={notoKhmer.variable} style={{ background: '#0d2b45' }}>
+    <html lang="ko" className={`${galmuri.variable} ${notoKhmer.variable}`} style={{ background: '#0d2b45' }}>
       <head>
-        {PRELOAD.map((href) => (
-          <link key={href} rel="preload" as="image" href={href} />
-        ))}
+        {/* 로딩 화면의 첫 그림만 미리 받습니다. 나머지는 쓰는 화면에서 받습니다 */}
+        <link rel="preload" as="image" href="/sprites/mascot/load1.webp" />
       </head>
       <body style={{ background: '#0d2b45' }}>
         <LanguageProvider><AuthWatcher />{children}</LanguageProvider>

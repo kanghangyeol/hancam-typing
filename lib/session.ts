@@ -27,9 +27,9 @@ export async function setSession(studentId: string) {
   store.set(COOKIE, `${payload}.${sign(payload)}`, cookieOptions(60 * 60 * 12));
 }
 
-export async function getSessionStudentId(): Promise<string | null> {
-  const store = await cookies();
-  const raw = store.get(COOKIE)?.value;
+/** 쿠키의 서명과 기한을 확인하고 내용을 돌려줍니다. 하나라도 틀리면 null. */
+async function readCookie<T>(name: string, maxAgeMs: number): Promise<T | null> {
+  const raw = (await cookies()).get(name)?.value;
   if (!raw) return null;
   const [payload, signature] = raw.split('.');
   if (!payload || !signature) return null;
@@ -37,12 +37,15 @@ export async function getSessionStudentId(): Promise<string | null> {
   const actual = Buffer.from(signature);
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
   try {
-    const data = JSON.parse(Buffer.from(payload, 'base64url').toString()) as { studentId?: string; iat?: number };
-    if (!data.iat || Date.now() - data.iat > STUDENT_MAX_AGE_MS) return null;
-    return data.studentId ?? null;
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString()) as T & { iat?: number };
+    return data.iat && Date.now() - data.iat <= maxAgeMs ? data : null;
   } catch {
     return null;
   }
+}
+
+export async function getSessionStudentId(): Promise<string | null> {
+  return (await readCookie<{ studentId?: string }>(COOKIE, STUDENT_MAX_AGE_MS))?.studentId ?? null;
 }
 
 export async function clearSession() {
@@ -65,19 +68,5 @@ export async function clearAdminSession() {
 }
 
 export async function isAdmin(): Promise<boolean> {
-  const store = await cookies();
-  const raw = store.get(ADMIN_COOKIE)?.value;
-  if (!raw) return false;
-  const [payload, signature] = raw.split('.');
-  if (!payload || !signature) return false;
-  const expected = Buffer.from(sign(payload));
-  const actual = Buffer.from(signature);
-  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return false;
-  try {
-    const data = JSON.parse(Buffer.from(payload, 'base64url').toString()) as { role?: string; iat?: number };
-    if (!data.iat || Date.now() - data.iat > ADMIN_MAX_AGE_MS) return false;
-    return data.role === 'admin';
-  } catch {
-    return false;
-  }
+  return (await readCookie<{ role?: string }>(ADMIN_COOKIE, ADMIN_MAX_AGE_MS))?.role === 'admin';
 }

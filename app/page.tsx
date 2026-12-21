@@ -43,7 +43,7 @@ export default function RootPage() {
       <Butterflies at="title" />
       <div className="relative h-full">
         <h1 className="absolute left-1/2 top-[17.5%] -translate-x-1/2 -translate-y-1/2 center-box">
-          <Sprite src={SPRITE.logo} fallback={t.title} className="w-[42cqw] max-h-[25cqh] object-contain" />
+          <Sprite src={SPRITE.logo} className="w-[42cqw] max-h-[25cqh] object-contain" />
         </h1>
         <div className="absolute left-1/2 top-[40.5%] -translate-x-1/2 -translate-y-1/2 flex gap-[0.8cqw] z-10">
           {LANGS.map((l) => (

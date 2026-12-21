@@ -9,20 +9,20 @@ import { useLang } from './LanguageProvider';
 import { SPRITE, FramedFace, Sprite } from './Sprite';
 import { Stage } from './Stage';
 
-export type RankItem = { rank: number; student_id: string; student_name: string; avatar_id: string; score: number; games?: number; sec?: number; accuracy?: number };
+type RankItem = { rank: number; student_id: string; student_name: string; avatar_id: string; score: number; games?: number; sec?: number; accuracy?: number };
 
 /** 순위를 불러오고, 새 기록이 저장되면 스스로 다시 불러옵니다. refresh가 바뀌면 바로 새로 읽습니다. */
-export function useRanking(query: string, refresh: unknown = 0) {
+export function useRanking(query: string, refresh = '') {
   const [rows, setRows] = useState<RankItem[]>([]);
   const [me, setMe] = useState<RankItem | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
   const [live, setLive] = useState(false);
   const now = useRef(query); now.current = query;
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (fresh = false) => {
     const asked = now.current;
     try {
-      const r = await fetch(`/api/rankings?${asked}`, { cache: 'no-store' });
+      const r = await fetch(`/api/rankings?${asked}${fresh ? '&fresh=1' : ''}`, { cache: 'no-store' });
       if (!r.ok) throw new Error('api');
       const d = (await r.json()) as { rankings: RankItem[]; me: RankItem | null };
       if (now.current === asked) { setRows(d.rankings); setMe(d.me); setState('ok'); }
@@ -30,20 +30,33 @@ export function useRanking(query: string, refresh: unknown = 0) {
   }, []);
 
   useEffect(() => { setRows([]); setMe(null); setState('loading'); }, [query]);
-  useEffect(() => { void load(); }, [query, refresh, load]);
+  useEffect(() => { void load(Boolean(refresh)); }, [query, refresh, load]);
+
+  // 실시간 연결이 되어 있으면 가끔만, 아니면(타자 기록 포함) 자주 읽습니다
   useEffect(() => {
-    const db = getBrowserSupabase();
-    // 실시간 연결이 끊겨도 순위가 멈추지 않게 정해진 간격으로도 읽습니다
-    const poll = setInterval(() => { if (!document.hidden) void load(); }, 6000);
+    const poll = setInterval(() => { if (!document.hidden) void load(); }, live ? 25_000 : 6000);
+    return () => clearInterval(poll);
+  }, [live, load, query]);
+
+  useEffect(() => {
+    const game = new URLSearchParams(query).get('game');
+    setLive(false);
+    if (game === 'typing') return; // 타자 기록은 실시간 방송 대상이 아닙니다
+    let stop = () => {}; let gone = false;
     let soon: ReturnType<typeof setTimeout> | null = null;
-    const channel = db?.channel(`ranking-${Math.random().toString(36).slice(2)}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_scores' }, () => {
-        if (soon) clearTimeout(soon);
-        soon = setTimeout(() => void load(), 300 + Math.random() * 900);
-      })
-      .subscribe((s) => setLive(s === 'SUBSCRIBED'));
-    return () => { clearInterval(poll); if (soon) clearTimeout(soon); if (db && channel) void db.removeChannel(channel); };
-  }, [load]);
+    void getBrowserSupabase().then((db) => {
+      if (!db || gone) return;
+      const channel = db.channel(`ranking-${Math.random().toString(36).slice(2)}`)
+        // 보고 있는 게임의 새 기록만 받습니다
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'game_scores', ...(game === 'total' ? {} : { filter: `game_key=eq.${game}` }) }, () => {
+          if (soon) clearTimeout(soon);
+          soon = setTimeout(() => void load(), 300 + Math.random() * 900);
+        })
+        .subscribe((s) => { if (!gone) setLive(s === 'SUBSCRIBED'); });
+      stop = () => void db.removeChannel(channel);
+    }).catch(() => {});
+    return () => { gone = true; if (soon) clearTimeout(soon); stop(); };
+  }, [query, load]);
   return { rows, me, state, live };
 }
 
