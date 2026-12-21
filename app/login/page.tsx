@@ -95,7 +95,7 @@ function LoginInner() {
         <span className="title-pill center-box absolute left-1/2 top-[33%] -translate-x-1/2 -translate-y-1/2 font-black text-[3.4cqh] whitespace-nowrap z-20">
           {t.loginButton}
         </span>
-        {classes.slice(0, 3).map((c, i) => (
+        {(classes.length ? classes.slice(0, 3) : [1, 2, 3].map((n) => ({ id: `loading-${n}`, name: `${n}${t.className}` }))).map((c, i) => (
           <button key={c.id} aria-pressed={classId === c.id}
             onClick={() => setClassId(classId === c.id ? '' : c.id)}
             className={`slot-btn text-[2.7cqh] whitespace-nowrap ${classId === c.id ? 'text-[#8a4b00]' : 'text-[#5a4632]'}`}
@@ -121,9 +121,8 @@ function LoginInner() {
             </div>
           ) : visible.length === 0 ? (
             <div className="center-box flex-1 flex-col gap-[0.8cqh]">
-              <Sprite src={SPRITE.kidStand} className="h-[9.5cqh]" />
-              <p className="font-black text-[#5a4632] text-[2.6cqh]">{t.errNoStudents}</p>
-              <Link href="/signup" className="game-btn primary w-[15cqw] text-[2.5cqh]">{t.signupButton}</Link>
+              <Sprite src={SPRITE.kidStand} className="h-[7.5cqh]" />
+              <p className="center-box font-black text-[#5a4632] text-[2.6cqh] leading-snug">{t.errNoStudents}</p>
             </div>
           ) : (
             <div className="grid grid-cols-4 gap-[0.6cqw] w-full flex-1 overflow-auto content-start">

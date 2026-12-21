@@ -14,6 +14,7 @@ export default function RankingPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [live, setLive] = useState<'live' | 'polling' | 'off'>('off');
   const [loadError, setLoadError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const gameRef = useRef(game);
   gameRef.current = game;
 
@@ -22,9 +23,9 @@ export default function RankingPage() {
       const r = await fetch(`/api/rankings?game=${target}`);
       if (!r.ok) throw new Error('api');
       const data = (await r.json()) as { rankings: Row[] };
-      if (gameRef.current === target) { setRows(data.rankings); setLoadError(false); }
+      if (gameRef.current === target) { setRows(data.rankings); setLoadError(false); setLoaded(true); }
     } catch {
-      if (gameRef.current === target) setLoadError(true);
+      if (gameRef.current === target) { setLoadError(true); setLoaded(true); }
     }
   }, []);
 
@@ -63,34 +64,44 @@ export default function RankingPage() {
   return (
     <Stage bg={UI_ASSETS.leaderboard}>
       <div className="relative h-full">
-        <h2 className="absolute left-1/2 top-[7%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-white title-shadow text-[4.4cqh] whitespace-nowrap gap-2">
-          <Sprite src={SPRITE.trophy} fallback="🏆" className="w-[5cqh] h-[5cqh]" />{t.ranking}
-          <span className="text-[2cqh] flex items-center gap-1"><Sprite src={live === 'live' ? SPRITE.check : SPRITE.loading} className={`w-[2.6cqh] h-[2.6cqh] ${live === 'live' ? '' : 'veil-spinner'}`} />{live === 'live' ? t.liveRanking : live === 'polling' ? t.pollingRanking : t.loading}</span>
+        {/* 배경 보드 상단 칸 3개: 트로피 / 제목 / 실시간 상태 */}
+        <span className="absolute center-box" style={{ left: '35%', top: '11%', transform: 'translate(-50%,-50%)' }}>
+          <Sprite src={SPRITE.trophy} className="w-[4.6cqh] h-[4.6cqh]" />
+        </span>
+        <h2 className="absolute center-box font-black text-[#5a4632] text-[3.4cqh] whitespace-nowrap overflow-hidden"
+          style={{ left: '50%', top: '11%', width: '13%', transform: 'translate(-50%,-50%)' }}>
+          {t.ranking}
         </h2>
-        <div className="absolute left-1/2 top-[13.8%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.6cqw] w-[92%] z-20">
+        <span className="absolute center-box font-black text-[#5a4632] text-[2.1cqh] whitespace-nowrap overflow-hidden gap-[0.4cqw]"
+          style={{ left: '65%', top: '11%', width: '13%', transform: 'translate(-50%,-50%)' }}>
+          <Sprite src={live === 'live' ? SPRITE.check : SPRITE.loading} className={`w-[2.6cqh] h-[2.6cqh] shrink-0 ${live === 'live' ? '' : 'veil-spinner'}`} />
+          {live === 'live' ? t.liveRanking : live === 'polling' ? t.pollingRanking : t.loading}
+        </span>
+        {/* 게임 탭: 보드 너비 안에 한 줄로 */}
+        <div className="absolute left-1/2 top-[4.6%] -translate-x-1/2 -translate-y-1/2 flex justify-center gap-[0.5cqw] w-[88%] z-20">
           {GAME_KEYS.map((key) => (
             <button key={key} onClick={() => setGame(key)}
-              className={`game-btn compact w-[12.4cqw] ${game === key ? 'primary' : ''} text-[2.05cqh]`}>
+              className={`game-btn compact w-[11.8cqw] shrink-0 ${game === key ? 'primary' : ''} text-[2.1cqh] overflow-hidden`}>
               {GAMES[key].name[lang]}
             </button>
           ))}
         </div>
-        {rows.length === 0 ? (
-          <p className="absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-[#5a4632] text-[3cqh] whitespace-nowrap">
-            {loadError ? t.errGeneric : t.noRanking}
-          </p>
-        ) : rows.slice(0, 5).map((row, i) => (
+        {!loaded || rows.length === 0 ? (
+          <div className="panel absolute left-1/2 top-[49%] -translate-x-1/2 -translate-y-1/2 w-[42%] h-[52cqh] center-box flex-col gap-[1.2cqh] z-20 px-[2cqw]">
+            <Sprite src={loaded ? SPRITE.trophy : SPRITE.loading} className={`w-[8cqh] h-[8cqh] ${loaded ? '' : 'veil-spinner'}`} />
+            <p className="center-box font-black text-[#5a4632] text-[3cqh] leading-snug">
+              {!loaded ? t.loading : loadError ? t.errGeneric : t.noRanking}
+            </p>
+          </div>
+        ) : rows.slice(0, 6).map((row, i) => (
           <div key={`${row.student_name}-${i}`} className="absolute flex items-center font-black text-[#4a3a26] text-[2.9cqh]"
-            style={{ left: '50%', top: `${30 + i * 11.5}%`, transform: 'translate(-50%,-50%)', width: '38%' }}>
-            <span className="w-[12%] center-box">
-              {i < 3
-                ? <Sprite src={[SPRITE.medalGold, SPRITE.medalSilver, SPRITE.medalBronze][i]} fallback={['🥇', '🥈', '🥉'][i]} className="w-[4.6cqh] h-[4.6cqh]" />
-                : i + 1}
+            style={{ left: '50%', top: `${21.5 + i * 11.1}%`, transform: 'translate(-50%,-50%)', width: '46%' }}>
+            <span className="center-box shrink-0" style={{ width: '17%' }}>
+              <AvatarImage id={row.avatar_id} className="w-[6.4cqh] h-[6.4cqh]" />
             </span>
-            <AvatarImage id={row.avatar_id} className="w-[5.4cqh] h-[5.4cqh] mx-[0.8cqw]" />
-            <span className="flex-1 truncate">{row.student_name}</span>
-            <span className="w-[18%] text-center">×{row.max_combo}</span>
-            <span className="w-[22%] text-right">{row.score}</span>
+            <span className="flex-1 truncate center-box" style={{ justifyContent: 'flex-start', paddingLeft: '1cqw' }}>{row.student_name}</span>
+            <span className="shrink-0 text-center" style={{ width: '16%' }}>×{row.max_combo}</span>
+            <span className="shrink-0 text-right" style={{ width: '18%', paddingRight: '1.2cqw' }}>{row.score}</span>
           </div>
         ))}
       </div>

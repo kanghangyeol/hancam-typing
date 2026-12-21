@@ -22,6 +22,9 @@ const PRELOAD = [
   '/sprites/panel-big.webp',
   '/ui/start_screen.webp',
   '/ui/main_menu.webp',
+  '/sprites/small_ui_icons/11.webp',
+  '/sprites/small_ui_icons/12.webp',
+  '/sprites/small_ui_icons/13.webp',
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

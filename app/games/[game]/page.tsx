@@ -504,7 +504,7 @@ export default function GamePage() {
               <input autoFocus disabled={resolving} value={input} onChange={(e) => { setInput(e.target.value); if (e.target.value.trim() === word[lang]) hit(true); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
                 placeholder={t.typeWord} aria-label={t.typeWord}
-                className="absolute left-1/2 top-[90.5%] -translate-x-1/2 -translate-y-1/2 w-[50%] h-[8%] bg-transparent border-none outline-none center-box text-center text-[#fff8e1] font-black text-[3.6cqh] placeholder:text-white/60"
+                className="absolute left-1/2 top-[88.2%] -translate-x-1/2 -translate-y-1/2 w-[50%] h-[7%] bg-transparent border-none outline-none center-box text-center text-[#fff8e1] font-black text-[3.6cqh] placeholder:text-white/60"
                 style={{ textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.45)' }} />
             </>
           )

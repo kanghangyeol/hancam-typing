@@ -128,11 +128,11 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
     const shift = isActive && finger ? FINGER_X[finger] : 0;
     const dip = pressedFinger && pose?.side === side ? 7 : 0;
     return (
-      <div className="absolute bottom-[-5%] w-[12.5%] pointer-events-none transition-transform duration-300 z-20"
+      <div className="absolute bottom-[1%] w-[11%] pointer-events-none transition-transform duration-300 z-20"
         style={{
           [side]: '17.5%',
           transform: `translate(${shift}px, ${dip}px)`,
-          opacity: isActive ? 0.72 : 0.42,
+          opacity: isActive ? 0.6 : 0.34,
         } as React.CSSProperties}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img key={src} src={src} alt="" aria-hidden draggable={false}
@@ -165,13 +165,13 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
   const pressedKey = ALL_KEYS.find((k) => k.code === pressed);
   const pressedFinger = pressedKey?.finger ?? null;
   const unitW = '4.8cqw';
-  const unitH = '7.55cqh';
+  const unitH = '6.85cqh';
   return (
-    <div className="flex flex-col items-center gap-[0.55cqh] select-none shrink-0">
+    <div className="flex flex-col items-center gap-[0.4cqh] select-none shrink-0">
       <div className="panel p-[0.6cqh] relative">
         {showHands && <SpriteHands active={activeFinger} pressedFinger={pressedFinger} />}
         {ROWS.map((row, r) => (
-          <div key={r} className="flex gap-[0.35cqw] mb-[0.55cqh] last:mb-0" style={{ marginLeft: `calc(${unitW} * ${row.offset})` }}>
+          <div key={r} className="flex gap-[0.35cqw] mb-[0.4cqh] last:mb-0" style={{ marginLeft: `calc(${unitW} * ${row.offset})` }}>
             {row.keys.map((k) => {
               const isNext = k.code === nextCode;
               const isPressed = k.code === pressed;
@@ -189,7 +189,7 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
                     backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat',
                   }}>
                   <span className={`keycap-label ${k.label.length > 4 ? 'text-[.46em] whitespace-nowrap tracking-tight' : 'text-[.8em]'}`}>{k.label}</span>
-                  {sub && <span className="keycap-sub text-[.85em] leading-[1.2] opacity-70">{sub}</span>}
+                  {sub && <span className="keycap-sub text-[.78em] leading-[1.05] opacity-70">{sub}</span>}
                   {(k.code === 'KeyF' || k.code === 'KeyJ') && (
                     <span className="absolute bottom-[0.4cqh] w-[38%] h-[0.4cqh] rounded bg-gray-700" aria-hidden />
                   )}

@@ -61,7 +61,7 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
                 <Link href="/settings" className="game-btn compact w-[4.8cqw] text-[2.4cqh]" aria-label={t.settings}><Sprite src={SPRITE.gear} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
               </div>
               <Link href="/home" aria-label={t.home} className="common-frame-logo">
-                <Sprite src={SPRITE.logo} className="w-[12cqw] max-h-[5.2cqh] object-contain" />
+                <Sprite src={SPRITE.logo} className="w-[11cqw] max-h-[4.4cqh] object-contain" />
               </Link>
               <div className="topbar-pill items-center">
                 {LANGS.map((l) => (

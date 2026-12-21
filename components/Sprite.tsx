@@ -1,5 +1,5 @@
 "use client";
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { findAvatar } from '@/lib/avatars';
 
 /**
@@ -10,10 +10,18 @@ export function Sprite({ src, className, style }: {
   src: string; fallback?: string; className?: string; style?: CSSProperties;
 }) {
   const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading');
+  const imgRef = useRef<HTMLImageElement>(null);
+  // SSR/캐시로 이미지가 하이드레이션 전에 로드되면 onLoad를 놓쳐 투명하게 남습니다.
+  // 마운트와 src 변경 때마다 complete 상태를 직접 확인합니다.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) setState(img.naturalWidth > 0 ? 'ok' : 'failed');
+    else setState('loading');
+  }, [src]);
   if (state === 'failed') return <span className={className} style={style} aria-hidden />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" aria-hidden draggable={false} decoding="async"
+    <img ref={imgRef} src={src} alt="" aria-hidden draggable={false} decoding="async"
       onLoad={() => setState('ok')} onError={() => setState('failed')}
       className={`sprite-img ${className ?? ''}`}
       style={{ objectFit: 'contain', opacity: state === 'ok' ? 1 : 0, ...style }} />

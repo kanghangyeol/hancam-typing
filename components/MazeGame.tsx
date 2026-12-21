@@ -213,7 +213,7 @@ export function MazeGame({ onFinish }: {
       </div>
       {message && <div className="notice-pill center-box absolute left-1/2 top-[84%] -translate-x-1/2 font-black text-[2.6cqh] z-20 whitespace-nowrap">{message}</div>}
       {state !== 'playing' && state !== 'clear' && (
-        <div className="absolute left-1/2 top-[90.5%] -translate-x-1/2 -translate-y-1/2 flex items-center gap-[1.4cqw] z-20">
+        <div className="absolute left-1/2 top-[87.8%] -translate-x-1/2 -translate-y-1/2 flex items-center gap-[1.4cqw] z-20">
           {(state === 'won' || state === 'lost') && (
             <div className="panel center-box px-8 py-2 font-black text-[2.6cqw]">
               {t.result}: {score}

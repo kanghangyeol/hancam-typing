@@ -14,9 +14,9 @@ const SLOTS: { key: GameKey; x: number; y: number; w: number; h: number; labelY:
   { key: 'photo_quiz', x: 38, y: 35, w: 22, h: 36, labelY: 49.8 },
   { key: 'archery', x: 61.5, y: 35, w: 22, h: 36, labelY: 49.8 },
   { key: 'soccer', x: 85, y: 35, w: 22, h: 36, labelY: 49.8 },
-  { key: 'volleyball', x: 22.5, y: 75, w: 26, h: 36, labelY: 90.2 },
-  { key: 'maze', x: 50, y: 75, w: 26, h: 36, labelY: 90.2 },
-  { key: 'red_light_green_light', x: 77.5, y: 75, w: 26, h: 36, labelY: 90.2 },
+  { key: 'volleyball', x: 22.5, y: 75, w: 26, h: 36, labelY: 89.4 },
+  { key: 'maze', x: 50, y: 75, w: 26, h: 36, labelY: 89.4 },
+  { key: 'red_light_green_light', x: 77.5, y: 75, w: 26, h: 36, labelY: 89.4 },
 ];
 
 /** 카드 속 빈 칸(사진 액자·선택지 칸·표지판)에 사용자 스프라이트를 넣어 빈 패널로 보이지 않게 합니다. */
@@ -37,9 +37,6 @@ export default function GamesPage() {
   return (
     <Stage bg={UI_ASSETS.gameSelection}>
       <div className="relative h-full">
-        <span className="absolute left-1/2 top-[8.5%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
-          <Sprite src={SPRITE.lanterns} className="w-[16cqw] max-h-[6cqh] opacity-90" />
-        </span>
         <h2 className="title-pill absolute left-1/2 top-[8.5%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-[4.2cqh] whitespace-nowrap z-20">
           {t.chooseGame}
         </h2>
@@ -53,8 +50,8 @@ export default function GamesPage() {
             <Link href={`/games/${s.key}`} aria-label={GAMES[s.key].name[lang]}
               className="slot-btn"
               style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%` }} />
-            <span className="absolute center-box font-black text-[#5a4632] text-[2.9cqh] leading-tight whitespace-nowrap pointer-events-none"
-              style={{ left: `${s.x}%`, top: `${s.labelY}%`, transform: 'translate(-50%,-50%)' }}>
+            <span className="absolute center-box font-black text-[#5a4632] text-[2.7cqh] leading-tight whitespace-nowrap pointer-events-none overflow-hidden"
+              style={{ left: `${s.x}%`, top: `${s.labelY}%`, width: `${s.w - 3}%`, transform: 'translate(-50%,-50%)' }}>
               {GAMES[s.key].name[lang]}
             </span>
           </span>

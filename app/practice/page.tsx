@@ -77,10 +77,10 @@ export default function PracticePage() {
     <Stage bg={UI_ASSETS.typingPractice} variant="practice">
       <div className="relative h-full">
         {/* 배경 상단 HUD 슬롯 실제 수치: 코인 자리=타수, 트로피 자리=정확도, 시계 자리=시간 */}
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '22.5%' }}>{targetChars.length ? Math.round((typedChars.length / targetChars.length) * 100) : 0}%</span>
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '42%' }}>{stats.speed}</span>
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '67%' }}>{stats.accuracy}%</span>
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '86.5%' }}>{elapsed}{t.seconds}</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '23.5%', width: '7%' }}>{targetChars.length ? Math.round((typedChars.length / targetChars.length) * 100) : 0}%</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '39.5%', width: '12%' }}>{stats.speed}</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '62%', width: '16%' }}>{stats.accuracy}%</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '85.5%', width: '12%' }}>{elapsed}{t.seconds}</span>
         {/* 배경 진행 막대 위에 실제 진행률을 그립니다 */}
         <div className="progress-track" aria-hidden>
           <div className="progress-fill" style={{ width: `${targetChars.length ? Math.round((typedChars.length / targetChars.length) * 100) : 0}%` }} />
@@ -89,19 +89,19 @@ export default function PracticePage() {
         <div className="absolute left-1/2 top-[16.2%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.7cqw] z-20 w-[86%]">
           {TYPING_MODES.map((m) => (
             <button key={m} onClick={() => reset(m)}
-              className={`game-btn compact w-[14.8cqw] ${mode === m ? 'primary' : ''} text-[2.35cqh] leading-tight`}>
+              className={`game-btn compact w-[14.8cqw] ${mode === m ? 'primary' : ''} text-[2.6cqh] leading-tight`}>
               {modeLabels[m]}
             </button>
           ))}
           {mode === 'anthem' && ANTHEMS.map((a) => (
             <button key={a.key} onClick={() => reset(undefined, a.key)}
-              className={`game-btn compact w-[14.8cqw] ${anthemKey === a.key ? 'primary' : ''} text-[2.35cqh] leading-tight`}>
+              className={`game-btn compact w-[14.8cqw] ${anthemKey === a.key ? 'primary' : ''} text-[2.6cqh] leading-tight`}>
               {a.key === 'cambodia' ? t.cambodiaAnthem : t.koreaAnthem}
             </button>
           ))}
         </div>
         {/* 연습 문장: 배경 두루마리 패널 슬롯 안 */}
-        <div className={`absolute left-1/2 top-[33%] -translate-x-1/2 -translate-y-1/2 w-[62%] center-box font-bold leading-[1.4] text-[#4a3a26] ${mode === 'long' ? 'text-[2.5cqh]' : 'text-[3.3cqh]'}`}>
+        <div className={`absolute left-1/2 top-[31.5%] -translate-x-1/2 -translate-y-1/2 w-[66%] center-box font-bold leading-[1.4] text-[#4a3a26] ${mode === 'long' ? 'text-[2.5cqh]' : 'text-[3.3cqh]'}`}>
           <span>
             {targetChars.map((c, i) => (
               <span key={i} className={
@@ -115,8 +115,9 @@ export default function PracticePage() {
         <input autoFocus value={typed} onChange={(e) => void onChange(e.target.value)}
           onPaste={(e) => e.preventDefault()} aria-label={t.practice}
           placeholder={t.practiceStartHint}
-          className="panel slot-input center-box absolute left-1/2 top-[40.5%] -translate-x-1/2 -translate-y-1/2 w-[50%] h-[7.2cqh] py-0 text-[2.8cqh] font-bold z-20" />
-        <span className="notice-pill center-box absolute left-[73.5%] top-[40.5%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.4cqh] z-20">
+          style={{ borderWidth: '1.1cqh .94cqw', borderImageWidth: '1.1cqh .94cqw' }}
+          className="panel slot-input absolute left-1/2 top-[40.5%] -translate-x-1/2 -translate-y-1/2 w-[50%] h-[8.4cqh] py-0 px-[1cqw] text-center text-[2.8cqh] leading-none font-bold z-20" />
+        <span className="notice-pill center-box absolute left-[79%] top-[40.5%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.4cqh] z-20">
           {typedChars.length}/{targetChars.length}
         </span>
         {done && (
@@ -137,7 +138,7 @@ export default function PracticePage() {
           </span>
         )}
         {/* UI 키보드(스프라이트 키캡+손)를 배경 키보드 자리에 얹습니다 */}
-        <div className="absolute left-1/2 top-[49.8%] -translate-x-1/2 z-10">
+        <div className="absolute left-1/2 top-[49.2%] -translate-x-1/2 z-10">
           <VirtualKeyboard nextChar={nextChar} showHands={showHands} />
         </div>
       </div>
