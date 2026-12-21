@@ -6,6 +6,7 @@ import { useLang } from '@/components/LanguageProvider';
 import { logoutAndGo } from '@/components/AuthWatcher';
 import { LANGS } from '@/lib/i18n';
 import { UI_ASSETS } from '@/lib/games';
+import { SPRITE, Sprite } from '@/components/Sprite';
 
 export default function SettingsPage() {
   const { lang, setLang, t } = useLang();
@@ -48,7 +49,7 @@ export default function SettingsPage() {
         </Row>
         <Row label={t.sound} y={42}>
           <button onClick={() => { const v = !sound; setSound(v); localStorage.setItem('hancam-sound', v ? '1' : '0'); }}
-            className={`game-btn compact ${sound ? 'primary' : ''} text-[2.3cqh]`}>{sound ? t.on : t.off}</button>
+            className={`game-btn compact gap-[0.4cqw] ${sound ? 'primary' : ''} text-[2.3cqh]`}><Sprite src={sound ? SPRITE.sound : SPRITE.mute} className="w-[3.2cqh] h-[3.2cqh]" />{sound ? t.on : t.off}</button>
         </Row>
         <Row label={t.fontSize} y={54}>
           {[{ label: t.fontSmall, value: 0.9 }, { label: t.fontNormal, value: 1 }, { label: t.fontBig, value: 1.15 }].map((o) => (

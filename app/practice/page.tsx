@@ -77,26 +77,33 @@ export default function PracticePage() {
     <Stage bg={UI_ASSETS.typingPractice} variant="practice">
       <div className="relative h-full">
         {/* 배경 상단 HUD 슬롯 실제 수치: 코인 자리=타수, 트로피 자리=정확도, 시계 자리=시간 */}
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '37%' }}>{stats.speed}</span>
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '61%' }}>{stats.accuracy}%</span>
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '84%' }}>{elapsed}{t.seconds}</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '42%' }}>{stats.speed}</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '67%' }}>{stats.accuracy}%</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '86.5%' }}>{elapsed}{t.seconds}</span>
+        {/* 배경 진행 막대 위에 실제 진행률을 그립니다 */}
+        <div className="progress-track" aria-hidden>
+          <div className="progress-fill" style={{ width: `${targetChars.length ? Math.round((typedChars.length / targetChars.length) * 100) : 0}%` }} />
+        </div>
+        <span className="absolute left-[1.2%] bottom-[6.5%] z-20 pointer-events-none">
+          <Sprite src={SPRITE.logo} className="w-[11cqw] max-h-[6cqh]" />
+        </span>
         {/* 모드 버튼: 진행 막대 자리 위 */}
-        <div className="absolute left-1/2 top-[14.5%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.7cqw] z-20 w-[86%]">
+        <div className="absolute left-1/2 top-[16.2%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.7cqw] z-20 w-[86%]">
           {TYPING_MODES.map((m) => (
             <button key={m} onClick={() => reset(m)}
-              className={`game-btn compact min-h-[5.4cqh] ${mode === m ? 'primary' : ''} text-[2.35cqh] leading-tight`}>
+              className={`game-btn compact min-h-[4.4cqh] ${mode === m ? 'primary' : ''} text-[2.35cqh] leading-tight`}>
               {modeLabels[m]}
             </button>
           ))}
           {mode === 'anthem' && ANTHEMS.map((a) => (
             <button key={a.key} onClick={() => reset(undefined, a.key)}
-              className={`game-btn compact min-h-[5.4cqh] ${anthemKey === a.key ? 'primary' : ''} text-[2.35cqh] leading-tight`}>
+              className={`game-btn compact min-h-[4.4cqh] ${anthemKey === a.key ? 'primary' : ''} text-[2.35cqh] leading-tight`}>
               {a.key === 'cambodia' ? t.cambodiaAnthem : t.koreaAnthem}
             </button>
           ))}
         </div>
         {/* 연습 문장: 배경 두루마리 패널 슬롯 안 */}
-        <div className={`absolute left-1/2 top-[32.5%] -translate-x-1/2 -translate-y-1/2 w-[62%] center-box font-bold leading-[1.4] text-[#4a3a26] ${mode === 'long' ? 'text-[2.5cqh]' : 'text-[3.3cqh]'}`}>
+        <div className={`absolute left-1/2 top-[31%] -translate-x-1/2 -translate-y-1/2 w-[62%] center-box font-bold leading-[1.4] text-[#4a3a26] ${mode === 'long' ? 'text-[2.5cqh]' : 'text-[3.3cqh]'}`}>
           <span>
             {targetChars.map((c, i) => (
               <span key={i} className={
@@ -110,12 +117,12 @@ export default function PracticePage() {
         <input autoFocus value={typed} onChange={(e) => void onChange(e.target.value)}
           onPaste={(e) => e.preventDefault()} aria-label={t.practice}
           placeholder={t.practiceStartHint}
-          className="panel center-box absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 w-[52%] min-h-[6.4cqh] py-[0.7cqh] text-[2.8cqh] font-bold outline-none z-20" />
-        <span className="notice-pill center-box absolute right-[3%] top-[37.5%] -translate-y-1/2 font-black text-[2.4cqh] z-20">
+          className="panel slot-input center-box absolute left-1/2 top-[40.5%] -translate-x-1/2 -translate-y-1/2 w-[50%] h-[7.2cqh] py-0 text-[2.8cqh] font-bold z-20" />
+        <span className="notice-pill center-box absolute left-[79.5%] top-[40.5%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.4cqh] z-20">
           {typedChars.length}/{targetChars.length}
         </span>
         {done && (
-          <div className="panel center-box gap-[1cqw] px-[2cqw] py-[0.7cqh] font-black text-[2.8cqh] absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 z-30 whitespace-nowrap">
+          <div className="panel center-box gap-[1cqw] px-[2cqw] py-[0.7cqh] font-black text-[2.8cqh] absolute left-1/2 top-[35%] -translate-x-1/2 -translate-y-1/2 z-30 whitespace-nowrap">
             <span>🎉 {t.typingDone}</span>
             <span>{[0, 1, 2].map((i) => (
               <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.22}s` }}>
@@ -126,8 +133,13 @@ export default function PracticePage() {
             <button onClick={() => reset()} className="game-btn compact primary text-[2.3cqh]">{t.again}</button>
           </div>
         )}
+        {showHands && nextChar && (
+          <span className="notice-pill center-box absolute left-1/2 top-[47.6%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.3cqh] z-30 whitespace-nowrap">
+            {`${t.nextKey}: ${nextChar === ' ' ? 'SPACE' : nextChar.toUpperCase()} · ${t.pressFinger}`}
+          </span>
+        )}
         {/* UI 키보드(스프라이트 키캡+손)를 배경 키보드 자리에 얹습니다 */}
-        <div className="absolute left-1/2 bottom-[4.5%] -translate-x-1/2 z-10">
+        <div className="absolute left-1/2 top-[50.3%] -translate-x-1/2 z-10">
           <VirtualKeyboard nextChar={nextChar} showHands={showHands} />
         </div>
       </div>

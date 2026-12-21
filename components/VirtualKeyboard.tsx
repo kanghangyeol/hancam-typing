@@ -128,11 +128,11 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
     const shift = isActive && finger ? FINGER_X[finger] : 0;
     const dip = pressedFinger && pose?.side === side ? 7 : 0;
     return (
-      <div className="absolute bottom-[-5%] w-[14.5%] pointer-events-none transition-transform duration-300 z-20"
+      <div className="absolute bottom-[-5%] w-[12.5%] pointer-events-none transition-transform duration-300 z-20"
         style={{
           [side]: '17.5%',
           transform: `translate(${shift}px, ${dip}px)`,
-          opacity: isActive ? 0.88 : 0.5,
+          opacity: isActive ? 0.72 : 0.42,
         } as React.CSSProperties}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img key={src} src={src} alt="" aria-hidden draggable={false}
@@ -164,11 +164,11 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
 
   const pressedKey = ALL_KEYS.find((k) => k.code === pressed);
   const pressedFinger = pressedKey?.finger ?? null;
-  const unitW = '4.05cqw';
-  const unitH = '5.35cqh';
+  const unitW = '4.8cqw';
+  const unitH = '8.35cqh';
   return (
     <div className="flex flex-col items-center gap-[0.7cqh] select-none shrink-0">
-      <div className="panel p-[0.8cqh] relative">
+      <div className="panel p-[0.6cqh] relative">
         {showHands && <SpriteHands active={activeFinger} pressedFinger={pressedFinger} />}
         {ROWS.map((row, r) => (
           <div key={r} className="flex gap-[0.35cqw] mb-[0.55cqh] last:mb-0" style={{ marginLeft: `calc(${unitW} * ${row.offset})` }}>
@@ -183,12 +183,12 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
                       : isNext ? 'border-orange-600 scale-110 z-10 shadow-[inset_0_0_0_999px_rgba(253,224,71,.55)]'
                         : 'border-gray-500'}`}
                    style={{
-                    width: `calc(${unitW} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 0.35}cqw)`, height: unitH, fontSize: '2cqh',
+                    width: `calc(${unitW} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 0.35}cqw)`, height: unitH, fontSize: '2.3cqh',
                     backgroundColor: isPressed ? '#3d4a6b' : '#dfe3ee',
                     backgroundImage: `url('${isPressed ? SPRITE.keycapDark : SPRITE.keycap}')`,
                     backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat',
                   }}>
-                  <span className={`keycap-label ${k.label.length > 4 ? 'text-[.58em] whitespace-nowrap' : 'text-[.82em]'}`}>{k.label}</span>
+                  <span className={`keycap-label ${k.label.length > 4 ? 'text-[.46em] whitespace-nowrap tracking-tight' : 'text-[.8em]'}`}>{k.label}</span>
                   {sub && <span className="keycap-sub text-[.85em] leading-[1.2] opacity-70">{sub}</span>}
                   {(k.code === 'KeyF' || k.code === 'KeyJ') && (
                     <span className="absolute bottom-[3px] w-[38%] h-[3px] rounded bg-gray-700" aria-hidden />
@@ -199,11 +199,6 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
           </div>
         ))}
       </div>
-      {showHands && nextKey && (
-        <div className="notice-pill center-box font-black text-[2.3cqh] leading-tight">
-          {`${t.nextKey}: ${nextKey.label} · ${t.pressFinger}`}
-        </div>
-      )}
     </div>
   );
 }

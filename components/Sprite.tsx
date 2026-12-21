@@ -1,27 +1,30 @@
 "use client";
 import { useState, type CSSProperties } from 'react';
-import { avatarEmoji, findAvatar } from '@/lib/avatars';
+import { findAvatar } from '@/lib/avatars';
 
-/** 스프라이트 이미지. 자산이 아직 레포에 없으면 이모지/텍스트 폴백을 보여줍니다. */
-export function Sprite({ src, fallback, className, style }: {
-  src: string; fallback: string; className?: string; style?: CSSProperties;
+/**
+ * 스프라이트 이미지. 로딩 중에는 자리를 예약한 채 투명하게 두고,
+ * 실패해도 이모지나 깨진 아이콘 없이 빈 자리만 남깁니다.
+ */
+export function Sprite({ src, className, style }: {
+  src: string; fallback?: string; className?: string; style?: CSSProperties;
 }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return <span className={className} style={style} aria-hidden>{fallback}</span>;
+  const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading');
+  if (state === 'failed') return <span className={className} style={style} aria-hidden />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" aria-hidden draggable={false} onError={() => setFailed(true)}
-      className={className} style={{ objectFit: 'contain', ...style }} />
+    <img src={src} alt="" aria-hidden draggable={false} decoding="async"
+      onLoad={() => setState('ok')} onError={() => setState('failed')}
+      className={`sprite-img ${className ?? ''}`}
+      style={{ objectFit: 'contain', opacity: state === 'ok' ? 1 : 0, ...style }} />
   );
 }
 
-/** 아바타: 이미지 스프라이트가 있으면 이미지, 없으면 이모지 폴백 */
+/** 아바타: 이미지 스프라이트로 표시하고, 없으면 기본 아바타 이미지를 씁니다. */
 export function AvatarImage({ id, className }: { id: string | null | undefined; className?: string }) {
   const avatar = id ? findAvatar(id) : undefined;
-  if (avatar?.img) {
-    return <Sprite src={avatar.img} fallback={avatar.emoji} className={className ?? 'w-10 h-10'} />;
-  }
-  return <span className={className} aria-hidden>{avatarEmoji(id)}</span>;
+  const src = avatar?.img ?? '/sprites/avatars/avatar-01.webp';
+  return <Sprite src={src} className={className ?? 'w-10 h-10'} />;
 }
 
 export const SPRITE = {
@@ -100,4 +103,23 @@ export const SPRITE = {
   handRightThumb: '/sprites/hands/right-thumb.webp',
   keycap: '/sprites/keycap-light.webp',
   keycapDark: '/sprites/keycap-dark.webp',
+  loading: '/sprites/feedback-loading.webp',
+  flagKm: '/sprites/small_ui_icons/11.webp',
+  flagKo: '/sprites/small_ui_icons/12.webp',
+  flagEn: '/sprites/small_ui_icons/13.webp',
+  sparkle: '/sprites/game_effects/01.webp',
+  confetti: '/sprites/game_effects/04.webp',
+  lanterns: '/sprites/decorations/09.webp',
+  lotusOrnament: '/sprites/decorations/02.webp',
+  photoIcon: '/sprites/objects/photo.webp',
+  sign: '/sprites/objects/sign.webp',
+  chest: '/sprites/objects/chest.webp',
+  finish: '/sprites/objects/finish.webp',
+  bird: '/sprites/characters/bird.webp',
+  butterfly: '/sprites/characters/butterfly.webp',
+  frog: '/sprites/characters/frog.webp',
+  turtle: '/sprites/characters/turtle.webp',
+  monkeyThinking: '/sprites/monkey/thinking.webp',
+  sound: '/sprites/hud-sound.webp',
+  mute: '/sprites/hud-mute.webp',
 } as const;

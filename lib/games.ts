@@ -32,13 +32,14 @@ export const GAMES: Record<GameKey, { bg: string; name: Record<Lang, string>; mo
   red_light_green_light: { bg: '/ui/red_light_green_light.webp', mode: 'type', name: { ko: '무궁화꽃이 피었습니다', km: 'ផ្កាបានរីកហើយ', en: 'Red Light Green Light' } },
 };
 
-/** 캄보디아 초등학생 수준 단어 33개 (사진 게임 보기와 타이핑 게임 공용) */
+/** 초등 기초 생활 단어 32개 (사진 게임 보기와 타이핑 게임 공용) */
 const EMOJI: Record<string, string> = {
-  cat: '🐱', dog: '🐶', elephant: '🐘', panda: '🐼', owl: '🦉', monkey: '🐵', fish: '🐟', rabbit: '🐰',
-  apple: '🍎', banana: '🍌', mango: '🥭', coconut: '🥥', bread: '🍞', egg: '🥚', orange: '🍊', strawberry: '🍓',
-  pencil: '✏️', ball: '⚽', clock: '🕐', umbrella: '☂️', camera: '📷', chair: '🪑', book: '📚',
-  tuktuk: '🛺', bus: '🚌', airplane: '✈️', bicycle: '🚲', boat: '⛵',
-  lotus: '🪷', palm: '🌴', mountain: '⛰️', beach: '🏖️', angkor: '🛕',
+  refrigerator: '🧊', bicycle: '🚲', chair: '🪑', book: '📚', pencil: '✏️',
+  apple: '🍎', banana: '🍌', dog: '🐶', cat: '🐱', car: '🚗', bus: '🚌',
+  house: '🏠', door: '🚪', window: '🪟', shoes: '👟', hat: '🧢', umbrella: '☂️',
+  clock: '🕐', telephone: '📞', computer: '💻', table: '🪑', bed: '🛏️', cup: '☕',
+  spoon: '🥄', ball: '⚽', bag: '🎒', key: '🔑', egg: '🥚', bread: '🍞',
+  milk: '🥛', flower: '🌸', rabbit: '🐰',
 };
 export const WORDS = PHOTO_WORDS.map((w) => ({ ...w, emoji: EMOJI[w.key] ?? '⭐' }));
 export type Word = (typeof WORDS)[number];

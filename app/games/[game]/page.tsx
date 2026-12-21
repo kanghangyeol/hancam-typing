@@ -5,6 +5,9 @@ import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { MazeGame } from '@/components/MazeGame';
 import { GAMES, WORDS, type GameKey, type Word } from '@/lib/games';
+import { UI_ASSETS } from '@/lib/games';
+import { CountUp, Hearts } from '@/components/HudFx';
+import Link from 'next/link';
 import { POLICY, starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from '@/components/Sprite';
 import { playSound } from '@/lib/sound';
@@ -59,6 +62,7 @@ export default function GamePage() {
   const [rallyStage, setRallyStage] = useState(0); // 배구 랠리: 서브→리시브→스파이크 순환
   const [resolving, setResolving] = useState(false);
   const [coins, setCoins] = useState<number | null>(null);
+  const [gain, setGain] = useState<{ n: number; pts: number } | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedRef = useRef(false);
   const stateRef = useRef({ score, correct, maxCombo, level });
@@ -159,6 +163,7 @@ export default function GamePage() {
         setHolding(true); setFrozenOk(true); setLastOk(true); playSound('correct');
         setFeedback(`🧊 ${t.frozen}`);
         setScore((v) => v + 50);
+        setGain((g) => ({ n: (g?.n ?? 0) + 1, pts: 50 }));
       }
     };
     const up = (e: KeyboardEvent) => {
@@ -214,7 +219,9 @@ export default function GamePage() {
       else if (key === 'soccer') setFeedback(t.goal);
       else setFeedback(t.correct);
       setLevel(nextLevel);
-      setScore((s) => s + (100 + nextCombo * 10) * nextLevel);
+      const pts = (100 + nextCombo * 10) * nextLevel;
+      setScore((s) => s + pts);
+      setGain({ n: shot + 1, pts });
       setShot((n) => n + 1);
       // 투사체가 목표에 닿은 뒤에야 다음 단어로 교체합니다.
       setResolving(true);
@@ -260,48 +267,142 @@ export default function GamePage() {
   // 축구 골키퍼: 평소 준비 자세, 오답 시 왼쪽/오른쪽 다이빙으로 막습니다.
   const keeperDiveSrc = shot % 2 === 0 ? SPRITE.keeperDiveLeft : SPRITE.keeperDiveRight;
 
+  // 게임 종료: victory 장면의 명패·버튼 칸에 결과와 다시 하기/게임 선택을 얹습니다.
+  if (!playing && time <= 0) {
+    return (
+      <Stage bg={UI_ASSETS.victory} variant="game">
+        <div className="relative h-full">
+          <span className="absolute left-1/2 top-[8%] -translate-x-1/2 pointer-events-none">
+            <Sprite src={SPRITE.confetti} className="w-[14cqh] h-[14cqh]" />
+          </span>
+          <div className="absolute left-1/2 top-[68%] -translate-x-1/2 -translate-y-1/2 center-box flex-col gap-[0.4cqh] w-[52%]">
+            <span className="font-black text-[#5a4632] text-[4.2cqh] leading-tight">
+              {t.result}: <CountUp value={score} />
+              <span className="ml-[1cqw]">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.25}s` }}>
+                    <Sprite src={i < starsForScore(score) ? SPRITE.star : SPRITE.starEmpty} className="w-[5cqh] h-[5cqh] inline-block" />
+                  </span>
+                ))}
+              </span>
+            </span>
+            {saveNote && <span className="font-bold text-[#5a4632] text-[2.3cqh]">{saveNote}</span>}
+          </div>
+          <button onClick={start} className="slot-btn text-white text-[3.4cqh]"
+            style={{ left: '31%', top: '89%', width: '34%', height: '11%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
+            {t.again}
+          </button>
+          <Link href="/games" className="slot-btn text-[#5a4632] text-[3.4cqh]"
+            style={{ left: '69%', top: '89%', width: '34%', height: '11%' }}>
+            {t.games}
+          </Link>
+        </div>
+      </Stage>
+    );
+  }
+
   return (
     <Stage bg={game.bg} variant="game">
       <div className={`relative h-full ${fever ? 'fever-stage' : ''}`}>
-        {shot > 0 && projectile && (
-          <span key={shot} className={`projectile ${projectile.straight ? 'projectile-straight' : ''}`} aria-hidden>
-            <Sprite src={projectile.src} fallback={projectile.emoji} className="w-[7cqh] h-[7cqh]" />
+        {shot > 0 && resolving && lastOk && (key === 'monkey_coconut' || key === 'archery') && projectile && (
+          <span key={shot} aria-hidden className={`absolute z-20 pointer-events-none ${key === 'monkey_coconut' ? 'coconut-arc' : 'arrow-fly'}`}
+            style={key === 'monkey_coconut' ? { left: '20%', top: '62%' } : { left: '21%', top: '62%' }}>
+            <Sprite src={projectile.src} className="w-[6.5cqh] h-[6.5cqh]" />
           </span>
         )}
         {/* 배경 상단 HUD 슬롯 실제 수치: 코인 / 트로피=점수 / 시계=시간, 하트 자리=콤보 */}
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '16%' }}>{key === 'red_light_green_light' ? '♥'.repeat(Math.max(lives, 0)) : `×${combo}${fever ? ` ${t.fever}` : ''}`}</span>
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '37%' }}>{coins ?? ''}</span>
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '61%' }}>{score}</span>
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '84%' }}>{time}</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '15.5%' }}>
+          {key === 'red_light_green_light' ? <Hearts lives={Math.max(lives, 0)} /> : (
+            <span className="flex items-center gap-[0.4cqw]">
+              {fever && <Sprite src={SPRITE.flame} className="flame-flicker w-[3.8cqh] h-[3.8cqh]" />}
+              {`×${combo}${fever ? ` ${t.fever}` : ''}`}
+            </span>
+          )}
+        </span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '42%' }}>
+          <span key={gain?.n ?? 0} className={gain ? 'coin-pop flex items-center' : 'flex items-center'}>
+            <Sprite src={SPRITE.coin} className="w-[3.4cqh] h-[3.4cqh]" />
+          </span>
+          {coins ?? 0}
+        </span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '67%' }}><CountUp value={score} /></span>
+        <span className={`hud-slot text-[2.9cqh] ${playing && time <= 10 ? 'timer-urgent' : ''}`} style={{ left: '86.5%' }}>{time}</span>
+        {gain && playing && (
+          <span key={gain.n} className="score-float absolute left-[67%] top-[9%] z-30 font-black text-[3.4cqh] text-[#ffe082] pointer-events-none"
+            style={{ textShadow: '2px 2px 0 rgba(0,0,0,.55)' }}>+{gain.pts}</span>
+        )}
+        {resolving && lastOk && (
+          <span key={`spark-${shot}`} className="sparkle-burst absolute left-1/2 top-[62%] z-30 pointer-events-none">
+            <Sprite src={SPRITE.sparkle} className="w-[11cqh] h-[11cqh]" />
+          </span>
+        )}
         <span className="absolute left-1/2 top-[11%] -translate-x-1/2 center-box font-black text-white title-shadow text-[3.4cqh] whitespace-nowrap">
           {game.name[lang]} · {t.level} {level}
         </span>
 
         {/* 장면 캐릭터와 겹치지 않게 반응 스프라이트만 얹습니다 */}
-        {key === 'monkey_coconut' && lastOk !== null && (
-          <span className={`absolute ${lastOk ? 'monkey-happy' : 'monkey-surprised'}`} style={{ left: '70%', top: '16%' }}>
-            <Sprite src={monkeySrc} fallback={monkeyFallback} className="h-[17cqh] w-auto" />
+        {key === 'monkey_coconut' && (
+          <span className={`absolute monkey-wrap ${resolving && lastOk ? 'monkey-happy' : resolving && lastOk === false ? 'monkey-surprised' : ''}`}
+            style={{ left: '74%', top: `${23 + monkeyStage * 5}%` }}>
+            <Sprite src={resolving && lastOk ? SPRITE.monkeyCelebrate : monkeySrc} className="h-[21cqh] w-auto" />
           </span>
         )}
         {key === 'soccer' && (
           <>
-            <span className="absolute" style={{ left: '26%', top: '52%' }}>
-              <Sprite key={kidSrc ?? ''} src={kidSrc ?? SPRITE.kidStand} fallback="🧒"
-                className={`h-[19cqh] w-auto ${resolving && lastOk ? 'kid-action' : ''}`} />
-            </span>
-            <span className="absolute" style={{ left: '46%', top: '50%' }}>
-              {resolving && lastOk === false ? (
-                <Sprite key={keeperDiveSrc} src={keeperDiveSrc} fallback="🧤" className="h-[17cqh] w-auto keeper-dive" />
+            {/* 골대 그물 흔들림(골인 순간) */}
+            {resolving && lastOk && (
+              <span key={`net-${shot}`} className="net-shake absolute border-4 border-white/70 rounded-sm pointer-events-none"
+                style={{ left: '37.5%', top: '44.5%', width: '25%', height: '16.5%' }} aria-hidden />
+            )}
+            {/* 골키퍼: 골대 가운데 준비 자세, 슛 방향으로 다이빙 */}
+            <span className="absolute" style={{ left: '45.5%', top: '46%' }}>
+              {resolving ? (
+                <Sprite key={`${keeperDiveSrc}-${shot}`} src={keeperDiveSrc}
+                  className={`h-[16cqh] w-auto ${shot % 2 === 0 ? 'keeper-dive-l' : 'keeper-dive-r'}`} />
               ) : (
-                <Sprite src={SPRITE.keeperReady} fallback="🧤" className="h-[15cqh] w-auto keeper-idle" />
+                <Sprite src={SPRITE.keeperReady} className="h-[16cqh] w-auto keeper-idle" />
               )}
             </span>
+            {/* 키커: 평소 서기, 슛 순간 킥 포즈 */}
+            <span className="absolute" style={{ left: '17%', top: '56%' }}>
+              <Sprite key={kidSrc ?? ''} src={kidSrc ?? SPRITE.kidStand}
+                className={`h-[20cqh] w-auto ${resolving ? 'kid-action' : ''}`} />
+            </span>
+            {/* 공: 발 앞 대기 → 골대 구석(골인) 또는 골키퍼에게 막힘 */}
+            {playing && (
+              <span key={`ball-${shot}-${resolving ? 'fly' : 'idle'}`} aria-hidden
+                className={`absolute z-20 pointer-events-none ${resolving ? (lastOk ? 'soccer-goal' : 'soccer-saved') : ''}`}
+                style={{ left: '24.5%', top: '73%' }}>
+                <Sprite src={SPRITE.soccer} className="w-[6cqh] h-[6cqh]" />
+              </span>
+            )}
+            {resolving && lastOk && (
+              <span key={`confetti-${shot}`} className="absolute pointer-events-none" style={{ left: '50%', top: '34%', transform: 'translateX(-50%)' }}>
+                <Sprite src={SPRITE.confetti} className="w-[13cqh] h-[13cqh]" />
+              </span>
+            )}
           </>
         )}
-        {key === 'volleyball' && playing && (
-          <span className="absolute ball-rally" style={{ left: '46%', top: '30%' }}>
-            <Sprite src={SPRITE.volleyball} fallback="🏐" className="h-[9cqh] w-[9cqh]" />
-          </span>
+        {key === 'volleyball' && (
+          <>
+            {/* 배경에 그려진 공과 궤적 자국을 구름 장식으로 가려 움직이는 공 하나만 보이게 합니다 */}
+            <span className="absolute pointer-events-none" style={{ left: '43%', top: '30%', transform: 'translate(-50%,-50%)' }} aria-hidden>
+              <Sprite src="/sprites/decorations/13.webp" className="w-[24cqw] max-h-[13cqh]" />
+            </span>
+            {playing && (
+              <span key={`vball-${shot}-${resolving ? 'drop' : 'rally'}`} aria-hidden
+                className={`absolute z-20 pointer-events-none ${resolving ? (lastOk ? 'volley-drop-right' : 'volley-drop-left') : 'volley-rally'}`}
+                style={{ left: '32%', top: '58%' }}>
+                <Sprite src={SPRITE.volleyball} className="w-[7cqh] h-[7cqh]" />
+              </span>
+            )}
+            {/* 정답 순간 네트 앞에서 스파이크 포즈 */}
+            {resolving && lastOk && (
+              <span key={`spike-${shot}`} className="absolute kid-action pointer-events-none" style={{ left: '36%', top: '34%' }}>
+                <Sprite src={SPRITE.kidVolleyballSpike} className="h-[17cqh] w-auto" />
+              </span>
+            )}
+          </>
         )}
         {key === 'red_light_green_light' && playing && (
           <>
@@ -327,16 +428,17 @@ export default function GamePage() {
             <>
               {/* 사진 퀴즈: 배경 액자 슬롯에 사진, 오른쪽 돌 슬롯 4개에 보기 */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={word.photo} alt="" className="absolute object-cover rounded-[1cqh]"
-                style={{ left: '55%', top: '43%', width: '23%', height: '40%', transform: 'translate(-50%,-50%)' }} />
+              <span className="absolute overflow-hidden" style={{ left: '36.2%', top: '47.5%', width: '25%', height: '36%', transform: 'translate(-50%,-50%)' }}>
+                <img key={word.key} src={word.photo} alt="" className="w-full h-full object-cover" decoding="async" />
+              </span>
               <span className="absolute center-box text-[1.5cqh] font-bold text-white title-shadow truncate"
-                style={{ left: '42%', top: '66%', transform: 'translate(-50%,-50%)', maxWidth: '34%' }}>
+                style={{ left: '36.2%', top: '67.5%', transform: 'translate(-50%,-50%)', maxWidth: '30%' }}>
                 {t.photoCredit}: {word.creditTitle.replace('File:', '')} · {word.license}
               </span>
               {choices.map((c, i) => (
                 <button key={c.key} disabled={resolving} onClick={() => hit(c.key === word.key)}
                   className="slot-btn items-center justify-center text-center text-[#fff8e1] text-[3.2cqh] disabled:opacity-70"
-                  style={{ left: '74.5%', top: `${29 + i * 12.5}%`, width: '21%', height: '11%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
+                  style={{ left: '71.5%', top: `${29 + i * 12.5}%`, width: '27%', height: '10%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
                   {c[lang]}
                 </button>
               ))}
@@ -345,7 +447,7 @@ export default function GamePage() {
             <>
               {/* 단어 표시 */}
               <div key={`${word.key}-${shot}`}
-                className={`absolute left-1/2 top-[74%] -translate-x-1/2 -translate-y-1/2 title-pill center-box font-black text-[5cqh] px-[3cqw] leading-tight whitespace-nowrap ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
+                className={`absolute ${key === 'archery' ? 'left-[61%] top-[49%]' : 'left-1/2 top-[74%]'} -translate-x-1/2 -translate-y-1/2 title-pill center-box font-black text-[5cqh] px-[3cqw] leading-tight whitespace-nowrap ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
                 {word[lang]}
               </div>
               {/* 입력: 배경 하단 돌 슬롯 안 */}
@@ -378,7 +480,7 @@ export default function GamePage() {
         )}
         {playing && feedback && (
           <div className="notice-pill center-box absolute left-1/2 top-[83%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.7cqh] gap-2 z-20 whitespace-nowrap">
-            {lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} fallback={lastOk ? '✅' : '❌'} className="w-[3.6cqh] h-[3.6cqh]" />}
+            {lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} fallback={lastOk ? '✅' : '❌'} className="feedback-pop w-[3.6cqh] h-[3.6cqh]" />}
             {feedback}
           </div>
         )}

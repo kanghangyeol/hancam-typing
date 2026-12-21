@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from './LanguageProvider';
 import { POLICY, starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from './Sprite';
+import { CountUp, Hearts } from './HudFx';
 
 /** 미로: 1=벽. 쥐는 왼쪽 위, 치즈는 오른쪽 아래. */
 const MAP = [
@@ -147,9 +148,10 @@ export function MazeGame({ onFinish }: {
 
   return (
     <div className="relative h-full">
-      <span className="hud-slot text-[2.9cqh]" style={{ left: '16%' }}>{'♥'.repeat(Math.max(lives, 0))}</span>
-      <span className="hud-slot text-[2.9cqh]" style={{ left: '61%' }}>{scorePreview}</span>
-      <span className="hud-slot text-[2.9cqh]" style={{ left: '84%' }}>{time}</span>
+      <span className="hud-slot text-[2.9cqh]" style={{ left: '15.5%' }}><Hearts lives={Math.max(lives, 0)} /></span>
+      <span className="hud-slot text-[2.9cqh]" style={{ left: '42%' }}><Sprite src={SPRITE.coin} className="w-[3.4cqh] h-[3.4cqh]" />0</span>
+      <span className="hud-slot text-[2.9cqh]" style={{ left: '67%' }}><CountUp value={scorePreview} /></span>
+      <span className={`hud-slot text-[2.9cqh] ${state === 'playing' && time <= 10 ? 'timer-urgent' : ''}`} style={{ left: '86.5%' }}>{time}</span>
       <p className="absolute left-1/2 top-[13%] -translate-x-1/2 center-box font-black text-white title-shadow text-[2.5cqh] whitespace-nowrap">{t.mazeHelp}</p>
       <div className="absolute p-[0.6cqh]" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 'min(64cqw, 104cqh)' }}>
         {cells.map(({ x, y, wall }) => {
@@ -179,8 +181,10 @@ export function MazeGame({ onFinish }: {
           {(state === 'won' || state === 'lost') && (
             <div className="panel center-box px-8 py-2 font-black text-[clamp(18px,2.6vw,30px)]">
               {t.result}: {scorePreview}
-              {Array.from({ length: starsForScore(scorePreview) }).map((_, i) => (
-                <Sprite key={i} src={SPRITE.star} fallback="⭐" className="w-8 h-8 inline-block" />
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.25}s` }}>
+                  <Sprite src={i < starsForScore(scorePreview) ? SPRITE.star : SPRITE.starEmpty} className="w-8 h-8 inline-block" />
+                </span>
               ))}
             </div>
           )}

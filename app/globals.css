@@ -111,5 +111,58 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* 배경 장면 상단 HUD 슬롯(하트·코인·트로피·시계)에 실제 수치를 얹는 위치 */
-.hud-slot { position: absolute; top: 4.6%; transform: translate(-50%,-50%); z-index: 25; color: #fff; font-weight: 900; text-shadow: 2px 2px 0 rgba(0,0,0,.5); display: flex; align-items: center; gap: .4cqw; white-space: nowrap; }
+.hud-slot { position: absolute; top: 5.3%; transform: translate(-50%,-50%); z-index: 25; color: #fff; font-weight: 900; line-height: 1; text-shadow: 2px 2px 0 rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; gap: .4cqw; white-space: nowrap; }
+/* 로딩: 배경·폰트가 준비될 때까지 단색+로고만 보여 중간 화면(빈 패널·이모지 폴백)을 숨깁니다 */
+.loading-veil { position: absolute; inset: 0; z-index: 60; background: #0d2b45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5cqh; transition: opacity .3s ease; }
+.loading-veil.done { opacity: 0; pointer-events: none; }
+@keyframes veilSpin { to { transform: rotate(360deg); } }
+.veil-spinner { animation: veilSpin 1s linear infinite; }
+.sprite-img { transition: opacity .18s ease; }
+/* 연습 진행바: 배경 막대 위에 실제 진행률을 덮어 그립니다 */
+.progress-track { position: absolute; left: 25.6%; top: 20.7%; width: 48.8%; height: 3.6%; transform: translateY(-50%); background: #2c3e57; border-radius: 999px; overflow: hidden; z-index: 15; box-shadow: inset 0 2px 4px rgba(0,0,0,.55); }
+.progress-fill { height: 100%; background: linear-gradient(180deg,#8ee63f,#4caf1d); border-radius: 999px; transition: width .25s ease; }
+.slot-input:focus-visible { outline: none; }
 .slot-btn { position: absolute; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; cursor: pointer; background: transparent; border: none; }
+
+/* 게임 피드백 애니메이션 (사용자 스프라이트 활용) */
+@keyframes heartLose { 0% { transform: scale(1.5) rotate(0); opacity: 1; } 30% { transform: scale(1.3) rotate(-14deg); } 55% { transform: scale(1.15) rotate(12deg); } 100% { transform: scale(.85) rotate(0); opacity: .45; } }
+.heart-lose { animation: heartLose .7s ease both; filter: grayscale(.7); }
+@keyframes heartBeat { 0%,100% { transform: scale(1); } 40% { transform: scale(1.18); } }
+.heart-beat { animation: heartBeat .9s ease-in-out infinite; }
+@keyframes coinPop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-1.2cqh) scale(1.35) rotate(-8deg); } 100% { transform: translateY(0) scale(1); } }
+.coin-pop { animation: coinPop .55s ease both; }
+@keyframes scoreFloat { 0% { transform: translate(-50%,0); opacity: 0; } 18% { opacity: 1; } 100% { transform: translate(-50%,-7cqh); opacity: 0; } }
+.score-float { animation: scoreFloat 1s ease-out both; }
+@keyframes feedbackPop { 0% { transform: scale(0) rotate(-24deg); } 60% { transform: scale(1.4) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+.feedback-pop { animation: feedbackPop .45s ease both; }
+@keyframes timerUrgent { 0%,100% { transform: translate(-50%,-50%) rotate(0); } 25% { transform: translate(-50%,-50%) rotate(-4deg) scale(1.12); } 75% { transform: translate(-50%,-50%) rotate(4deg) scale(1.12); } }
+.timer-urgent { animation: timerUrgent .5s ease-in-out infinite; color: #ff5a4e !important; }
+@keyframes flameFlicker { 0%,100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.22) rotate(3deg); } }
+.flame-flicker { animation: flameFlicker .45s ease-in-out infinite; }
+@keyframes sparkleBurst { 0% { transform: translate(-50%,-50%) scale(.4) rotate(0); opacity: 0; } 35% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.5) rotate(24deg); opacity: 0; } }
+.sparkle-burst { animation: sparkleBurst .8s ease-out both; }
+
+/* 축구: 킥→골대 궤적(작아짐), 오답 시 골키퍼에게 막혀 튕김 */
+@keyframes soccerGoal { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); } 55% { transform: translate(16cqw,-24cqh) scale(.72) rotate(220deg); } 100% { transform: translate(32.5cqw,-23cqh) scale(.52) rotate(420deg); } }
+.soccer-goal { animation: soccerGoal .8s cubic-bezier(.3,.6,.4,1) .12s both; }
+@keyframes soccerSaved { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); } 55% { transform: translate(17cqw,-19cqh) scale(.7) rotate(200deg); } 75% { transform: translate(20cqw,-13cqh) scale(.78) rotate(300deg); } 100% { transform: translate(15cqw,-2cqh) scale(.9) rotate(380deg); } }
+.soccer-saved { animation: soccerSaved .8s ease-out .12s both; }
+@keyframes netShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(.35cqw); } 55% { transform: translateX(-.3cqw); } 80% { transform: translateX(.18cqw); } }
+.net-shake { animation: netShake .55s ease .55s both; }
+@keyframes keeperDiveL { 0% { transform: translate(0,0) rotate(0); } 45%,100% { transform: translate(-5.5cqw,-2.5cqh) rotate(-16deg); } }
+@keyframes keeperDiveR { 0% { transform: translate(0,0) rotate(0); } 45%,100% { transform: translate(5.5cqw,-2.5cqh) rotate(16deg); } }
+.keeper-dive-l { animation: keeperDiveL .8s ease .1s both; }
+.keeper-dive-r { animation: keeperDiveR .8s ease .1s both; }
+/* 배구: 네트 위 포물선 랠리, 정답/오답 시 코트에 떨어짐 */
+@keyframes volleyRally { 0% { transform: translate(-50%,-50%) rotate(0); } 50% { transform: translate(20.5cqw,-29cqh) rotate(260deg); } 100% { transform: translate(45cqw,-1cqh) rotate(520deg); } }
+.volley-rally { animation: volleyRally 1.9s ease-in-out infinite alternate; }
+@keyframes volleyDropRight { 0% { transform: translate(-50%,-50%); } 55% { transform: translate(21cqw,-29cqh) rotate(240deg); } 82% { transform: translate(40cqw,15cqh) rotate(430deg); } 92% { transform: translate(42cqw,11cqh) rotate(470deg); } 100% { transform: translate(43cqw,15.5cqh) rotate(500deg); } }
+.volley-drop-right { animation: volleyDropRight .85s ease-in both; }
+@keyframes volleyDropLeft { 0% { transform: translate(45cqw,-1cqh); } 45% { transform: translate(21cqw,-24cqh) rotate(-220deg); } 78% { transform: translate(2cqw,14cqh) rotate(-420deg); } 90% { transform: translate(0,10.5cqh) rotate(-460deg); } 100% { transform: translate(-1cqw,15cqh) rotate(-490deg); } }
+.volley-drop-left { animation: volleyDropLeft .85s ease-in both; }
+/* 코코넛: 배경 점선 궤적을 따라 아이 손에서 원숭이에게 */
+@keyframes coconutArc { 0% { transform: translate(-50%,-50%) rotate(0); opacity: 1; } 50% { transform: translate(27cqw,-33cqh) rotate(240deg); opacity: 1; } 100% { transform: translate(55cqw,-26cqh) rotate(460deg); opacity: 0; } }
+.coconut-arc { animation: coconutArc .8s ease-out both; }
+/* 화살: 활에서 가운데 표지판 과녁으로 직선 비행 */
+@keyframes arrowFly { 0% { transform: translate(-50%,-50%) rotate(-14deg); opacity: 1; } 100% { transform: translate(39cqw,-13cqh) rotate(-8deg); opacity: 1; } }
+.arrow-fly { animation: arrowFly .55s ease-in both; }

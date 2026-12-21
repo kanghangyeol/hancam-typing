@@ -13,10 +13,25 @@ export const metadata: Metadata = {
   description: 'Typing practice game for Cambodian elementary students',
 };
 
+/** 첫 화면에 바로 필요한 자산은 미리 받아 로딩 중간 화면을 줄입니다. */
+const PRELOAD = [
+  '/sprites/logo-honeycambo.webp',
+  '/sprites/feedback-loading.webp',
+  '/sprites/button-light.webp',
+  '/sprites/button-dark.webp',
+  '/sprites/panel-big.webp',
+  '/ui/main_menu.webp',
+];
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${pressStart.variable} ${notoKhmer.variable}`}>
-      <body>
+    <html lang="ko" className={`${pressStart.variable} ${notoKhmer.variable}`} style={{ background: '#0d2b45' }}>
+      <head>
+        {PRELOAD.map((href) => (
+          <link key={href} rel="preload" as="image" href={href} />
+        ))}
+      </head>
+      <body style={{ background: '#0d2b45' }}>
         <LanguageProvider><AuthWatcher />{children}</LanguageProvider>
       </body>
     </html>
