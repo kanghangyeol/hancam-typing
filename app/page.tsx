@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Ambient } from '@/components/Effects';
+import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { LANGS } from '@/lib/i18n';
@@ -22,8 +23,10 @@ export default function RootPage() {
   const { lang, setLang, t } = useLang();
   const router = useRouter();
 
-  // 이미 로그인한 학생은 타이틀을 거치지 않고 바로 홈으로 보냅니다.
+  // 이미 로그인한 학생이 주소로 들어오면 바로 홈으로 보냅니다.
+  // 왼쪽 아래 집 버튼으로 나온 때(?out=1)는 다른 친구가 로그인할 수 있게 여기 머뭅니다.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('out')) return;
     let alive = true;
     fetch('/api/auth/me')
       .then((r) => r.json())
@@ -37,6 +40,7 @@ export default function RootPage() {
   return (
     <Stage bg={UI_ASSETS.start} showTopBar={false}>
       <Ambient clouds={false} />
+      <Butterflies at="title" />
       <div className="relative h-full">
         <h1 className="absolute left-1/2 top-[17.5%] -translate-x-1/2 -translate-y-1/2 center-box">
           <Sprite src={SPRITE.logo} fallback={t.title} className="w-[42cqw] max-h-[25cqh] object-contain" />
@@ -51,7 +55,7 @@ export default function RootPage() {
         </div>
         <Link href="/home" className="game-btn primary big absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[12.4cqh] text-[5cqh] z-10">{t.enterButton}</Link>
         <Link href="/login" className="game-btn big absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[11.4cqh] text-[4.2cqh] z-10">{t.loginButton}</Link>
-        <span className="notice-pill absolute left-1/2 top-[82%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.1cqh] whitespace-nowrap z-10">{t.guestScoreShort}</span>
+        <Link href="/signup" className="game-btn big absolute left-1/2 top-[84.4%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[11.4cqh] text-[4.2cqh] z-10">{t.signupButton}</Link>
       </div>
     </Stage>
   );

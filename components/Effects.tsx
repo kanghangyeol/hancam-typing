@@ -24,14 +24,13 @@ export function Confetti({ count = 26 }: { count?: number }) {
 }
 
 const A = (n: string) => `/sprites/ambient/${n}.webp`;
-/** 하늘을 천천히 지나가는 구름과 새, 나비 */
-export function Ambient({ clouds = true, butterfly = true, birdTop = '23%' }: { clouds?: boolean; butterfly?: boolean; birdTop?: string }) {
+/** 하늘을 천천히 지나가는 구름과 새 */
+export function Ambient({ clouds = true, birdTop = '23%' }: { clouds?: boolean; birdTop?: string }) {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
       {clouds && <span className="drift" style={{ top: '27%', animationDuration: '95s', animationDelay: '-30s' }}><Sprite src={A('cloud2')} className="h-[7cqh] w-auto max-w-none opacity-90" /></span>}
       {clouds && <span className="drift" style={{ top: '20%', animationDuration: '130s', animationDelay: '-95s' }}><Sprite src={A('cloud3')} className="h-[5cqh] w-auto max-w-none opacity-90" /></span>}
       <span className="drift" style={{ top: birdTop, animationDuration: '21s', animationDelay: '-4s' }}><Frames srcs={[A('bird1'), A('bird2')]} ms={210} className="h-[4.4cqh]" /></span>
-      {butterfly && <span className="flutter" style={{ left: '66%', top: '84%' }}><Frames srcs={[A('fly1'), A('fly2')]} ms={170} className="h-[3.6cqh]" /></span>}
     </div>
   );
 }

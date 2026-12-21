@@ -201,9 +201,9 @@ export const PHOTO_WORDS: PhotoWord[] = [
   "km": "សៀវភៅ",
   "en": "book",
   "photo": "/photos/book.webp",
-  "creditTitle": "File:Theodor Fontane Der Stechlin.jpg",
-  "license": "CC BY 3.0",
-  "creditPage": "https://commons.wikimedia.org/wiki/File:Theodor_Fontane_Der_Stechlin.jpg"
+  "creditTitle": "File:Otvorena knjiga.JPG",
+  "license": "CC BY-SA 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Otvorena_knjiga.JPG"
  },
  {
   "key": "pencil",
@@ -223,9 +223,9 @@ export const PHOTO_WORDS: PhotoWord[] = [
   "km": "កាបូប",
   "en": "bag",
   "photo": "/photos/bag.webp",
-  "creditTitle": "File:Rucksack1.jpg",
-  "license": "CC BY-SA 3.0",
-  "creditPage": "https://commons.wikimedia.org/wiki/File:Rucksack1.jpg"
+  "creditTitle": "File:Eastpak Sugarbush backpack black.jpg",
+  "license": "CC BY-SA 4.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Eastpak_Sugarbush_backpack_black.jpg"
  },
  {
   "key": "chair",
@@ -278,9 +278,9 @@ export const PHOTO_WORDS: PhotoWord[] = [
   "km": "មួក",
   "en": "hat",
   "photo": "/photos/hat.webp",
-  "creditTitle": "File:Felthat.jpg",
-  "license": "CC BY 3.0",
-  "creditPage": "https://commons.wikimedia.org/wiki/File:Felthat.jpg"
+  "creditTitle": "File:Baseball cap.jpg",
+  "license": "Public domain",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Baseball_cap.jpg"
  },
  {
   "key": "shoes",
@@ -311,9 +311,9 @@ export const PHOTO_WORDS: PhotoWord[] = [
   "km": "គ្រែ",
   "en": "bed",
   "photo": "/photos/bed.webp",
-  "creditTitle": "File:Berlin Villa Borsig Tegel asv2019-08 img09.jpg",
-  "license": "FAL",
-  "creditPage": "https://commons.wikimedia.org/wiki/File:Berlin_Villa_Borsig_Tegel_asv2019-08_img09.jpg"
+  "creditTitle": "File:Imagerrrrrr.jpg",
+  "license": "CC BY-SA 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Imagerrrrrr.jpg"
  },
  {
   "key": "car",
@@ -380,5 +380,247 @@ export const PHOTO_WORDS: PhotoWord[] = [
   "creditTitle": "File:Usamljeni jasen - panoramio (cropped).jpg",
   "license": "CC BY-SA 3.0",
   "creditPage": "https://commons.wikimedia.org/wiki/File:Usamljeni_jasen_-_panoramio_(cropped).jpg"
+ },
+ {
+  "key": "orange",
+  "category": "food",
+  "ko": "오렌지",
+  "km": "ក្រូច",
+  "en": "orange",
+  "photo": "/photos/orange.webp",
+  "creditTitle": "File:Oranges - whole-halved-segment.jpg",
+  "license": "CC BY-SA 4.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg"
+ },
+ {
+  "key": "watermelon",
+  "category": "food",
+  "ko": "수박",
+  "km": "ឪឡឹក",
+  "en": "watermelon",
+  "photo": "/photos/watermelon.webp",
+  "creditTitle": "File:Watermelons.jpg",
+  "license": "CC BY 2.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Watermelons.jpg"
+ },
+ {
+  "key": "coconut",
+  "category": "food",
+  "ko": "코코넛",
+  "km": "ដូង",
+  "en": "coconut",
+  "photo": "/photos/coconut.webp",
+  "creditTitle": "File:Noix de coco 3.jpg",
+  "license": "CC BY-SA 4.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Noix_de_coco_3.jpg"
+ },
+ {
+  "key": "pineapple",
+  "category": "food",
+  "ko": "파인애플",
+  "km": "ម្នាស់",
+  "en": "pineapple",
+  "photo": "/photos/pineapple.webp",
+  "creditTitle": "File:കൈതച്ചക്ക.jpg",
+  "license": "CC BY 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg"
+ },
+ {
+  "key": "carrot",
+  "category": "food",
+  "ko": "당근",
+  "km": "ការ៉ុត",
+  "en": "carrot",
+  "photo": "/photos/carrot.webp",
+  "creditTitle": "File:Carrots on Display.jpg",
+  "license": "CC0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Carrots_on_Display.jpg"
+ },
+ {
+  "key": "corn",
+  "category": "food",
+  "ko": "옥수수",
+  "km": "ពោត",
+  "en": "corn",
+  "photo": "/photos/corn.webp",
+  "creditTitle": "File:VegCorn.jpg",
+  "license": "Public domain",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:VegCorn.jpg"
+ },
+ {
+  "key": "tomato",
+  "category": "food",
+  "ko": "토마토",
+  "km": "ប៉េងប៉ោះ",
+  "en": "tomato",
+  "photo": "/photos/tomato.webp",
+  "creditTitle": "File:Bright red tomato and cross section02.jpg",
+  "license": "GFDL 1.2",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Bright_red_tomato_and_cross_section02.jpg"
+ },
+ {
+  "key": "chicken",
+  "category": "animal",
+  "ko": "닭",
+  "km": "មាន់",
+  "en": "chicken",
+  "photo": "/photos/chicken.webp",
+  "creditTitle": "File:Ryujin.tif",
+  "license": "CC BY-SA 4.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Ryujin.tif"
+ },
+ {
+  "key": "horse",
+  "category": "animal",
+  "ko": "말",
+  "km": "សេះ",
+  "en": "horse",
+  "photo": "/photos/horse.webp",
+  "creditTitle": "File:Mangalarga Marchador Conformação.jpg",
+  "license": "CC BY-SA 2.5",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Mangalarga_Marchador_Conforma%C3%A7%C3%A3o.jpg"
+ },
+ {
+  "key": "tiger",
+  "category": "animal",
+  "ko": "호랑이",
+  "km": "ខ្លា",
+  "en": "tiger",
+  "photo": "/photos/tiger.webp",
+  "creditTitle": "File:Panthera tigris tigris.jpg",
+  "license": "Public domain",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Panthera_tigris_tigris.jpg"
+ },
+ {
+  "key": "lion",
+  "category": "animal",
+  "ko": "사자",
+  "km": "តោ",
+  "en": "lion",
+  "photo": "/photos/lion.webp",
+  "creditTitle": "File:020 The lion king Snyggve in the Serengeti National Park Photo by Giles Laurent.jpg",
+  "license": "CC BY-SA 4.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"
+ },
+ {
+  "key": "goat",
+  "category": "animal",
+  "ko": "염소",
+  "km": "ពពែ",
+  "en": "goat",
+  "photo": "/photos/goat.webp",
+  "creditTitle": "File:She-goat J1.jpg",
+  "license": "CC BY-SA 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:She-goat_J1.jpg"
+ },
+ {
+  "key": "butterfly",
+  "category": "animal",
+  "ko": "나비",
+  "km": "មេអំបៅ",
+  "en": "butterfly",
+  "photo": "/photos/butterfly.webp",
+  "creditTitle": "File:Papilio Machaon JPG1a.jpg",
+  "license": "CC BY 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Papilio_Machaon_JPG1a.jpg"
+ },
+ {
+  "key": "frog",
+  "category": "animal",
+  "ko": "개구리",
+  "km": "កង្កែប",
+  "en": "frog",
+  "photo": "/photos/frog.webp",
+  "creditTitle": "File:Boophis ankaratra02.jpg",
+  "license": "CC BY-SA 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Boophis_ankaratra02.jpg"
+ },
+ {
+  "key": "turtle",
+  "category": "animal",
+  "ko": "거북이",
+  "km": "អណ្តើក",
+  "en": "turtle",
+  "photo": "/photos/turtle.webp",
+  "creditTitle": "File:Tortoise Fred.jpg",
+  "license": "CC BY 2.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Tortoise_Fred.jpg"
+ },
+ {
+  "key": "airplane",
+  "category": "vehicle",
+  "ko": "비행기",
+  "km": "យន្តហោះ",
+  "en": "airplane",
+  "photo": "/photos/airplane.webp",
+  "creditTitle": "File:Air india b747-400 vt-esn arp.jpg",
+  "license": "Public domain",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Air_india_b747-400_vt-esn_arp.jpg"
+ },
+ {
+  "key": "boat",
+  "category": "vehicle",
+  "ko": "배",
+  "km": "ទូក",
+  "en": "boat",
+  "photo": "/photos/boat.webp",
+  "creditTitle": "File:Doni aux Maldives cropped.jpg",
+  "license": "CC BY-SA 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Doni_aux_Maldives_cropped.jpg"
+ },
+ {
+  "key": "motorcycle",
+  "category": "vehicle",
+  "ko": "오토바이",
+  "km": "ម៉ូតូ",
+  "en": "motorcycle",
+  "photo": "/photos/motorcycle.webp",
+  "creditTitle": "File:Yamaha SR 500 Köln-20140321-RM-100226.jpg",
+  "license": "CC BY-SA 4.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Yamaha_SR_500_K%C3%B6ln-20140321-RM-100226.jpg"
+ },
+ {
+  "key": "umbrella",
+  "category": "object",
+  "ko": "우산",
+  "km": "ឆ័ត្រ",
+  "en": "umbrella",
+  "photo": "/photos/umbrella.webp",
+  "creditTitle": "File:M0354 000727-005 1.jpg",
+  "license": "CC BY-SA 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:M0354_000727-005_1.jpg"
+ },
+ {
+  "key": "clock",
+  "category": "object",
+  "ko": "시계",
+  "km": "នាឡិកា",
+  "en": "clock",
+  "photo": "/photos/clock.webp",
+  "creditTitle": "File:1009Clock.jpg",
+  "license": "CC BY-SA 4.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:1009Clock.jpg"
+ },
+ {
+  "key": "scissors",
+  "category": "object",
+  "ko": "가위",
+  "km": "កន្ត្រៃ",
+  "en": "scissors",
+  "photo": "/photos/scissors.webp",
+  "creditTitle": "File:Standard household scissors.jpg",
+  "license": "CC BY-SA 4.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Standard_household_scissors.jpg"
+ },
+ {
+  "key": "table",
+  "category": "object",
+  "ko": "탁자",
+  "km": "តុ",
+  "en": "table",
+  "photo": "/photos/table.webp",
+  "creditTitle": "File:Table.png",
+  "license": "CC BY-SA 3.0",
+  "creditPage": "https://commons.wikimedia.org/wiki/File:Table.png"
  }
 ];

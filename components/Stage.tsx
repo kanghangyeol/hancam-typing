@@ -74,7 +74,7 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', onBa
           {showTopBar && (
             <>
               <nav className="corner-nav left">
-                <Link href="/home" className="corner-btn" aria-label={t.home}><Sprite src={SPRITE.home} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
+                <Link href="/?out=1" className="corner-btn" aria-label={t.home}><Sprite src={SPRITE.home} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
                 <Link href="/settings" className="corner-btn" aria-label={t.settings}><Sprite src={SPRITE.gear} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
               </nav>
               <div className="corner-nav right">

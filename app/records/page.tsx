@@ -9,8 +9,9 @@ import { MissionList, type MissionState } from '@/components/MissionList';
 import { logoutAndGo } from '@/components/AuthWatcher';
 import { GAME_KEYS, GAMES, UI_ASSETS } from '@/lib/games';
 import { findAvatar } from '@/lib/avatars';
-import { SPRITE, Sprite, AvatarImage } from '@/components/Sprite';
+import { SPRITE, Sprite, FramedFace } from '@/components/Sprite';
 import { LevelBadge } from '@/components/Effects';
+import { recordText } from '@/lib/goals';
 import { errorText } from '@/lib/i18n';
 
 type MeData = {
@@ -90,10 +91,7 @@ export default function RecordsPage() {
         {/* 왼쪽 프로필 카드: 그려진 칸(이름 / 레벨 / 코인)에 그대로 얹습니다 */}
         {student && (
           <span className="absolute center-box w-[18.4cqw] h-[18.4cqw] rounded-full bg-[#8fd0f5]" style={{ left: '22.7%', top: '33.4%', transform: 'translate(-50%,-50%)' }}>
-            {student.profile_photo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={student.profile_photo_url} alt="" className="w-full h-full rounded-full object-cover" />
-            ) : <AvatarImage id={student.avatar_id} className="w-[15.6cqw] h-[15.6cqw]" />}
+            <FramedFace id={student.avatar_id} photo={student.profile_photo_url} size={22.5} level={student.level} />
           </span>
         )}
         <span className="absolute center-box text-cream font-black text-[2.7cqh]" style={{ left: '22.7%', top: '59%', width: '14.5%', transform: 'translate(-50%,-50%)' }}>
@@ -146,7 +144,7 @@ export default function RecordsPage() {
                       <div className="font-black text-center pb-[0.6cqh]">{t.gameBests}</div>
                       {GAME_KEYS.map((key) => (
                         <div key={key} className="flex justify-between gap-[0.6cqw] border-b border-[#e6c894] py-[0.3cqh]">
-                          <span className="fit">{GAMES[key].name[lang]}</span><span className="tabular-nums">{games?.bestByGame[key] ?? 0}</span>
+                          <span className="fit">{GAMES[key].name[lang]}</span><span className="tabular-nums">{games?.bestByGame[key] ? recordText(key, games.bestByGame[key], t.seconds) : '-'}</span>
                         </div>
                       ))}
                     </div>

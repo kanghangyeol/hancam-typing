@@ -2,11 +2,13 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { UI_ASSETS } from '@/lib/games';
 import { AvatarImage, SPRITE, Sprite } from '@/components/Sprite';
 import { PinPad } from '@/components/PinPad';
+import { rememberMe } from '@/lib/me';
 import { errorText } from '@/lib/i18n';
 
 type Student = { id: string; class_id: string | null; name: string; avatar_id: string; level: number };
@@ -54,6 +56,8 @@ function LoginInner() {
     }).catch(() => null);
     if (res?.ok) {
       localStorage.removeItem('hancam-guest');
+      rememberMe(null);
+      rememberMe({ student: { id: selected.id, name: selected.name, avatar_id: selected.avatar_id, level: selected.level } });
       router.push('/home');
       return;
     }
@@ -90,6 +94,7 @@ function LoginInner() {
     : classes.length <= 2 ? [{ id: '', name: t.allClasses }, ...classes] : classes.slice(0, 3);
   return (
     <Stage bg={UI_ASSETS.login}>
+      <Butterflies at="login" />
       <div className="relative h-full">
         {/* 첫 화면과 같은 로고·슬롯 구성: 베이지 칸 3개=반 선택, 돌 막대 자리=명단 패널, 아래 알약=회원가입 */}
         <h1 className="absolute left-[68%] top-[16%] -translate-x-1/2 -translate-y-1/2 center-box">

@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { useLang } from './LanguageProvider';
+import { Sprite } from './Sprite';
 import type { MissionKey } from '@/lib/policy';
 
 export type MissionState = { key: MissionKey; goal: number; progress: number; completed: boolean };
+
+const ICON: Record<MissionKey, string> = { play_3_games: 'pad', combo_10: 'flame', correct_30: 'scroll', typing_1: 'keys' };
 
 export function missionLabel(t: ReturnType<typeof useLang>['t'], key: MissionKey): string {
   return {
@@ -33,7 +36,8 @@ export function MissionList({ missions }: { missions: MissionState[] }) {
         {missions.map((m) => (
           <div key={m.key} className={`rounded-[1.2cqh] px-[1cqw] py-[0.8cqh] font-bold ${m.completed ? 'bg-green-200' : 'bg-white/70'}`}>
             <div className="flex items-center justify-between gap-[0.6cqw] text-[2.1cqh]" style={{ lineHeight: 'var(--lh)' }}>
-              <span className="fit">{missionLabel(t, m.key)}</span>
+              <Sprite src={`/sprites/icon/${ICON[m.key]}.webp`} className="w-[3.4cqh] h-[3.4cqh] object-contain shrink-0" />
+              <span className="fit flex-1">{missionLabel(t, m.key)}</span>
               <span className="shrink-0">{m.completed ? t.missionDone : `${m.progress}/${m.goal}`}</span>
             </div>
             <div className="mt-[0.5cqh] h-[1.1cqh] rounded-full bg-black/15 overflow-hidden">

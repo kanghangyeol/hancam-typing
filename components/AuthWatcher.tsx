@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { rememberMe } from '@/lib/me';
 import { POLICY } from '@/lib/policy';
 
 /** 미사용 10분 자동 로그아웃. 로그인 상태일 때만 동작합니다. */
@@ -30,7 +31,7 @@ export function AuthWatcher() {
         if (!loggedIn.current) return;
         loggedIn.current = false;
         await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-        localStorage.removeItem('hancam-guest');
+        localStorage.removeItem('hancam-guest'); rememberMe(null);
         router.push('/?timeout=1');
       }, POLICY.autoLogoutMinutes * 60 * 1000);
     };
@@ -48,6 +49,6 @@ export function AuthWatcher() {
 
 export async function logoutAndGo(router: { push: (href: string) => void }) {
   await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-  localStorage.removeItem('hancam-guest');
+  localStorage.removeItem('hancam-guest'); rememberMe(null);
   router.push('/');
 }

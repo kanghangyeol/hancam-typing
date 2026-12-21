@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
+import { rememberMe } from '@/lib/me';
 import { useLang } from '@/components/LanguageProvider';
 import { AvatarPicker } from '@/components/AvatarPicker';
 import { UI_ASSETS } from '@/lib/games';
@@ -41,6 +43,7 @@ export default function SignupPage() {
     }).catch(() => null);
     if (res?.ok) {
       localStorage.removeItem('hancam-guest');
+      rememberMe(null);
       router.push('/home');
       return;
     }
@@ -55,6 +58,7 @@ export default function SignupPage() {
 
   return (
     <Stage bg={UI_ASSETS.characterSelection}>
+      <Butterflies at="signup" />
       <div className="relative h-full">
         {/* ① 이름: 배경 명패 칸 */}
         <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={`1. ${t.stepName}`} aria-label={t.name} maxLength={20}

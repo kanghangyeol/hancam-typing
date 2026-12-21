@@ -1,18 +1,21 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMe } from '@/lib/me';
 import { useLang } from './LanguageProvider';
-import { starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from './Sprite';
+import { playSound } from '@/lib/sound';
 import { STAGES, catStarts, stepCat, type Cat, type Pos } from '@/lib/maze';
 import { ACT, Frames } from './Frames';
 import { Confetti } from './Effects';
 import { CountUp, Hearts, HudCell } from './HudFx';
 
-export function MazeGame({ onFinish }: {
-  onFinish: (score: number, correct: number, maxCombo: number) => void;
+export function MazeGame({ initialStage = 0, onFinish }: {
+  initialStage?: number;
+  /** 탈출한 단계 수, 움직인 시간(초), 마지막으로 한 단계 */
+  onFinish: (cleared: number, sec: number, stage: number) => void;
 }) {
   const { t } = useLang();
-  const [stage, setStage] = useState(0);
+  const [stage, setStage] = useState(initialStage);
   const def = STAGES[stage];
   const map = def.map;
   const W = map[0].length; const H = map.length;
@@ -22,15 +25,15 @@ export function MazeGame({ onFinish }: {
     x < 0 || y < 0 || x >= W || y >= H || map[y][x] === '1', [map, W, H]);
 
   const [mouse, setMouse] = useState<Pos>(START);
-  const [cats, setCats] = useState<Cat[]>(() => catStarts(STAGES[0]));
+  const [cats, setCats] = useState<Cat[]>(() => catStarts(STAGES[initialStage]));
   const [lives, setLives] = useState(3);
-  const [time, setTime] = useState(STAGES[0].timeSec);
-  const [state, setState] = useState<'ready' | 'playing' | 'clear' | 'won' | 'lost'>('ready');
+  const [time, setTime] = useState(STAGES[initialStage].timeSec);
+  const [state, setState] = useState<'ready' | 'playing' | 'clear' | 'over'>('ready');
   const [message, setMessage] = useState('');
-  const [score, setScore] = useState(0);
-  const [coins, setCoins] = useState(0);
-  useEffect(() => { fetch('/api/auth/me').then((r) => r.json()).then((d: { student?: { coins: number } | null }) => setCoins(d.student?.coins ?? 0)).catch(() => {}); }, []);
-  const movesRef = useRef(0);
+  const [cleared, setCleared] = useState(0);
+  /** 지금까지 논 시간(초)과 이번 단계를 시작한 때. 단계 사이에 쉬는 시간은 세지 않습니다. */
+  const spent = useRef(0); const since = useRef(0);
+  const coins = useMe().student?.coins ?? 0;
   const clearedRef = useRef(0);
   const finishedRef = useRef(false);
   const stateRef = useRef(state);
@@ -49,23 +52,25 @@ export function MazeGame({ onFinish }: {
     setMessage('');
   }, []);
 
-  const finishAll = useCallback((won: boolean, total: number) => {
+  /** 이번 단계에서 흐른 시간을 더하고 멈춥니다 */
+  const stopClock = () => { spent.current += (performance.now() - since.current) / 1000; };
+
+  const finishAll = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    setState(won ? 'won' : 'lost');
-    onFinish(total, clearedRef.current, 0);
-  }, [onFinish]);
+    setState('over');
+    onFinish(clearedRef.current, spent.current, stage);
+  }, [onFinish, stage]);
 
-  const start = (fromStage = 0) => {
-    movesRef.current = 0; clearedRef.current = 0; finishedRef.current = false;
-    setScore(0); setLives(3);
-    setupStage(fromStage);
-    setState('playing');
+  const play = (idx: number) => { setupStage(idx); since.current = performance.now(); setState('playing'); };
+  const start = (fromStage: number) => {
+    clearedRef.current = 0; finishedRef.current = false; spent.current = 0;
+    setCleared(0); setLives(3);
+    play(fromStage);
   };
 
   const moveMouse = useCallback((nx: number, ny: number) => {
     if (stateRef.current !== 'playing' || wallRef.current(nx, ny)) return;
-    movesRef.current += 1;
     setMouse({ x: nx, y: ny });
   }, []);
 
@@ -81,8 +86,7 @@ export function MazeGame({ onFinish }: {
       setMouse((m) => {
         const nx = m.x + dir[0]; const ny = m.y + dir[1];
         if (stateRef.current !== 'playing' || wallRef.current(nx, ny)) return m;
-        movesRef.current += 1;
-        return { x: nx, y: ny };
+            return { x: nx, y: ny };
       });
     };
     window.addEventListener('keydown', onKey);
@@ -91,10 +95,10 @@ export function MazeGame({ onFinish }: {
 
   useEffect(() => {
     if (state !== 'playing') return;
-    if (time <= 0) { finishAll(false, score + movesRef.current * 2); return; }
+    if (time <= 0) { stopClock(); finishAll(); return; }
     const id = setTimeout(() => setTime((v) => v - 1), 1000);
     return () => clearTimeout(id);
-  }, [state, time, score, finishAll]);
+  }, [state, time, finishAll]);
 
   // 고양이: 가까우면 쫓고, 지치면 쉽니다(규칙은 lib/maze.ts)
   useEffect(() => {
@@ -109,21 +113,19 @@ export function MazeGame({ onFinish }: {
   useEffect(() => {
     if (state !== 'playing') return;
     if (mouse.x === GOAL.x && mouse.y === GOAL.y) {
-      const gained = 300 + stage * 150 + time * 10 + lives * 50;
-      const total = score + gained;
-      setScore(total);
-      clearedRef.current += 1;
-      setMessage(t.mazeEscaped);
-      if (stage + 1 >= STAGES.length) { finishAll(true, total); return; }
+      stopClock();
+      clearedRef.current += 1; setCleared(clearedRef.current);
+      setMessage(t.mazeEscaped); playSound('correct');
+      if (stage + 1 >= STAGES.length) { setState('clear'); setTimeout(finishAll, 1300); return; }
       setState('clear');
-      const id = setTimeout(() => { setupStage(stage + 1); setState('playing'); }, 1400);
-      return () => clearTimeout(id);
+      return;
     }
     if (cats.some((c) => c.x === mouse.x && c.y === mouse.y)) {
       const nextLives = lives - 1;
       setLives(nextLives);
       setMessage(t.mazeCaught);
-      if (nextLives <= 0) finishAll(false, score + movesRef.current * 2);
+      playSound('wrong');
+      if (nextLives <= 0) { stopClock(); finishAll(); }
       else { setMouse({ x: 1, y: 1 }); setCats(catStarts(def)); }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,7 +136,7 @@ export function MazeGame({ onFinish }: {
   const gridW = Math.min(72, (57 * 9 * W * 4) / (16 * H * 3));
 
   const cell = (p: Pos) => ({ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%`, width: `${100 / W}%`, height: `${100 / H}%` });
-  const over = state === 'won' || state === 'clear';
+  const over = state === 'clear';
   const face = useRef<Pos>({ x: 1, y: 0 }); const lastAt = useRef(mouse);
   if (mouse !== lastAt.current) {
     const d = { x: mouse.x - lastAt.current.x, y: mouse.y - lastAt.current.y };
@@ -151,12 +153,12 @@ export function MazeGame({ onFinish }: {
     <div className="relative h-full">
       <HudCell slot={1} cover><Hearts lives={Math.max(lives, 0)} /></HudCell>
       <HudCell slot={2}>{coins}</HudCell>
-      <HudCell slot={3}><CountUp value={score} /></HudCell>
+      <HudCell slot={3}><CountUp value={cleared * 60} /></HudCell>
       <HudCell slot={4} className={state === 'playing' && time <= 10 ? 'timer-urgent' : ''}>{time}</HudCell>
       <p className="notice-pill absolute left-1/2 top-[15.2%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.3cqh] whitespace-nowrap z-20">
         {t.level} {stage + 1}/{STAGES.length} · {t.mazeHelp}
       </p>
-      {state === 'won' && <Confetti />}
+      {state === 'clear' && <Confetti />}
       <div className="maze-field">
       <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: `${gridW}cqw` }}>
         {cells.map(({ x, y, wall }) => {
@@ -183,32 +185,26 @@ export function MazeGame({ onFinish }: {
       </div>
       {/* 아래 돌 칸: 놀이 중에는 안내, 시작 전·끝난 뒤에는 단계 고르기와 시작 버튼 */}
       <div className="absolute left-1/2 top-[89.2%] -translate-x-1/2 -translate-y-1/2 w-[62%] h-[13%] flex items-center justify-center gap-[1.2cqw] z-20">
-        {state === 'playing' || state === 'clear' ? (
-          <span className="center-box text-cream font-black text-[3cqh] whitespace-nowrap">{message}</span>
+        {state === 'ready' ? (
+          <>
+            <span className="flex items-center gap-[0.3cqw]">
+              {STAGES.map((_, i) => (
+                <button key={i} onClick={() => start(i)} aria-label={`${t.level} ${i + 1}`}
+                  className={`game-btn compact w-[4cqw] h-[7cqh] text-[2.7cqh] ${i === stage ? 'primary' : ''}`}>{i + 1}</button>
+              ))}
+            </span>
+            <button onClick={() => start(stage)} className="game-btn primary w-[13cqw] h-[8.4cqh] text-[3cqh]">{t.start}</button>
+          </>
         ) : (
           <>
-            {state === 'ready' ? (
-              <span className="flex items-center gap-[0.4cqw]">
-                {STAGES.map((_, i) => (
-                  <button key={i} onClick={() => start(i)} aria-label={`${t.level} ${i + 1}`}
-                    className={`game-btn compact w-[4.4cqw] h-[7cqh] text-[2.8cqh] ${i === stage ? 'primary' : ''}`}>{i + 1}</button>
-                ))}
-              </span>
-            ) : (
-              <span className="center-box text-cream font-black text-[3.2cqh] gap-[0.8cqw] whitespace-nowrap">
-                {t.result} {score}
-                <span className="flex">
-                  {[0, 1, 2].map((i) => (
-                    <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.25}s` }}>
-                      <Sprite src={i < starsForScore(score) ? SPRITE.star : SPRITE.starEmpty} className="w-[5cqh] h-[5cqh]" />
-                    </span>
-                  ))}
-                </span>
-              </span>
+            <span className="center-box text-cream font-black text-[3cqh] whitespace-nowrap">{message}</span>
+            {state === 'clear' && stage + 1 < STAGES.length && (
+              <>
+                {/* Enter나 스페이스로도 바로 넘어갈 수 있게 미리 골라 둡니다 */}
+                <button autoFocus onClick={() => play(stage + 1)} className="game-btn primary w-[19cqw] h-[8.4cqh] text-[3.2cqh]">{t.nextStage} ({stage + 2}/{STAGES.length})</button>
+                <button onClick={finishAll} className="game-btn w-[13cqw] h-[8.4cqh] text-[2.8cqh]">{t.stopHere}</button>
+              </>
             )}
-            <button onClick={() => start(state === 'lost' ? stage : 0)} className="game-btn primary w-[17cqw] h-[8.4cqh] text-[3.2cqh]">
-              {state === 'ready' ? t.start : t.again}
-            </button>
           </>
         )}
       </div>

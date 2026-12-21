@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMe } from '@/lib/me';
 import Link from 'next/link';
+import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { MissionList, useMissions } from '@/components/MissionList';
@@ -10,7 +12,6 @@ import { Ambient, LevelBadge } from '@/components/Effects';
 import { mascot } from '@/components/Frames';
 import { FramedFace, Sprite } from '@/components/Sprite';
 
-type Student = { name: string; avatar_id: string; level: number; coins: number; profile_photo_url?: string | null };
 
 /**
  * 홈: 배경 장면(main_menu)의 프로필 카드·메뉴 타일·상단 HUD 슬롯에 그대로 얹습니다.
@@ -19,19 +20,8 @@ type Student = { name: string; avatar_id: string; level: number; coins: number; 
 export default function HomePage() {
   const { t } = useLang();
   const missions = useMissions();
-  const [student, setStudent] = useState<Student | null>(null);
-  const [total, setTotal] = useState(0);
+  const { student, total, checked } = useMe({ full: true });
   const [showMissions, setShowMissions] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/me')
-      .then((r) => r.json())
-      .then((d: { student?: Student | null; gameSummary?: { bestByGame: Record<string, number> } }) => {
-        setStudent(d.student ?? null);
-        setTotal(Object.values(d.gameSummary?.bestByGame ?? {}).reduce((a, b) => a + b, 0));
-      })
-      .catch(() => {});
-  }, []);
 
   const doneMissions = missions.filter((m) => m.completed).length;
   // 타일: 아이콘 아래 이름 칸(y)에 라벨을 정확히 배치합니다.
@@ -46,19 +36,20 @@ export default function HomePage() {
 
   return (
     <Stage bg={UI_ASSETS.mainMenu} variant="game">
-      <Ambient clouds={false} butterfly={false} birdTop="18%" />
+      <Ambient clouds={false} birdTop="18%" />
+      <Butterflies at="home" />
       <div className="relative h-full">
         {/* 상단 HUD: 로그인하면 내 이름 / 코인 / 총점 / 끝낸 미션. 게스트는 첫 칸이 로그인 버튼 */}
-        <HudCell slot={1} cover>{student ? student.name : <Link href="/login" className="underline underline-offset-[0.6cqh]">{t.loginButton}</Link>}</HudCell>
-        <HudCell slot={2}>{student?.coins ?? 0}</HudCell>
-        <HudCell slot={3}>{total}</HudCell>
+        <HudCell slot={1} cover>{student ? student.name : checked && <Link href="/login" className="underline underline-offset-[0.6cqh]">{t.loginButton}</Link>}</HudCell>
+        <HudCell slot={2}>{student?.coins ?? (checked && !student ? 0 : '')}</HudCell>
+        <HudCell slot={3}>{total ?? (checked && !student ? 0 : '')}</HudCell>
         <HudCell slot={4}>{doneMissions}</HudCell>
         {/* 프로필 카드: 고른 캐릭터(또는 사진)를 금색 액자 안에 꽉 채웁니다 */}
         <span className="absolute" style={{ left: '21.35%', top: '44.9%', transform: 'translate(-50%,-50%)' }}>
-          <FramedFace id={student?.avatar_id} photo={student?.profile_photo_url} size={16.2} />
+          {(student || checked) && <FramedFace id={student?.avatar_id} photo={student?.profile_photo_url} size={student ? 14 : 16.2} level={student?.level} />}
         </span>
-        <span className="absolute z-10" style={{ left: '26.4%', top: '39%', transform: 'translate(-50%,-50%)' }}><LevelBadge level={student?.level ?? 1} className="w-[8cqh] h-[8cqh]" /></span>
-        {([[63.8, student?.name ?? t.guestName, 'text-[#5a4632]'], [70.7, `${t.level} ${student?.level ?? 1}`, 'text-[#5a4632]'], [78.5, student?.coins ?? 0, 'text-cream']] as const).map(([y, text, color]) => (
+        <span className="absolute z-10" style={{ left: '26.4%', top: '39%', transform: 'translate(-50%,-50%)' }}>{(student || checked) && <LevelBadge level={student?.level ?? 1} className="w-[8cqh] h-[8cqh]" />}</span>
+        {([[63.8, student?.name ?? (checked ? t.guestName : ''), 'text-[#5a4632]'], [70.7, student || checked ? `${t.level} ${student?.level ?? 1}` : '', 'text-[#5a4632]'], [78.5, student ? student.coins ?? '' : checked ? 0 : '', 'text-cream']] as const).map(([y, text, color]) => (
           <span key={y} className={`absolute center-box font-black text-[2.5cqh] ${color}`}
             style={{ left: '23.2%', top: `${y}%`, transform: 'translate(-50%,-50%)', width: '11.4%' }}><span className="fit">{text}</span></span>
         ))}

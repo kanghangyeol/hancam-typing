@@ -7,16 +7,14 @@ export const POLICY = {
   /** 가입 시 기본 지급 코인 */
   signupCoins: 100,
   /** 게임 보상: 점수 100점당 코인, 최대 상한 */
-  gameCoinPer100Score: 1,
+  gameCoinPer100Score: 2,
   gameCoinCap: 50,
   /** 오늘의 미션 완료 보상 코인 */
   missionCompleteCoins: 20,
-  /** 게임 시간(초) */
-  gameDurationSec: 60,
   /** 콤보 피버 시작 콤보 */
   feverCombo: 5,
-  /** 별 등급 기준 점수 (1성, 2성, 3성) */
-  starScoreThresholds: [300, 700, 1200] as const,
+  /** 별 기준 점수: 절반 맞힘 / 모두 끝냄 / 제한 시간의 3분의 1을 남기고 끝냄 */
+  starScoreThresholds: [300, 1000, 1200] as const,
   /** 타자 연습 별 기준: 정확도 % (1성, 2성, 3성) */
   starAccuracyThresholds: [70, 85, 95] as const,
   /** 미사용 자동 로그아웃 시간(분) */

@@ -31,7 +31,7 @@ export function serve(s: Volley, random = Math.random) {
   s.phase = 'rally'; s.winner = null;
   s.me = player(40); s.foe = player(120);
   s.ball = { x: 118, y: 42, vx: 0, vy: 0, landX: 40, last: 'foe', spike: false };
-  launch(s, 28 + random() * 26, 1.6, 'foe', false);
+  launch(s, 28 + random() * 26, 1.5, 'foe', false);
   s.foe.hitAt = s.t;
 }
 
@@ -53,7 +53,7 @@ export function stepVolley(s: Volley, input: Input, dt: number, level: number, r
   s.t += dt;
   if (s.phase === 'point') {
     for (const p of [s.me, s.foe]) { p.dir = 0; p.vy += FALL * dt; p.y = Math.min(COURT.ground, p.y + p.vy * dt); }
-    if (s.t - s.pointAt > 1.05) serve(s, random);
+    if (s.t - s.pointAt > 0.9) serve(s, random);
     return null;
   }
   const { me, foe, ball } = s;

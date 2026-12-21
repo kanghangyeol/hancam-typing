@@ -40,6 +40,12 @@ export const ANTHEMS: { key: 'cambodia' | 'korea'; text: string }[] = [
   },
 ];
 
+/** 모드와 글자에 해당하는 글. 국가는 캄보디아어면 캄보디아, 아니면 대한민국 애국가입니다. */
+export function textFor(mode: TypingMode, lang: Lang): string {
+  if (mode === 'anthem') return ANTHEMS[lang === 'km' ? 0 : 1].text;
+  return TYPING_TEXTS[mode][lang];
+}
+
 /** 캄보디아어 결합 문자를 고려해 글자 단위로 나눕니다. */
 export function graphemes(text: string): string[] {
   if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {

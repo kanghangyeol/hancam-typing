@@ -33,11 +33,12 @@ export const GAMES: Record<GameKey, { bg: string; name: Record<Lang, string>; mo
   red_light_green_light: { bg: '/ui/red_light_green_light.webp', mode: 'type', name: { ko: '무궁화꽃이 피었습니다', km: 'ផ្កាបានរីកហើយ', en: 'Red Light Green Light' } },
 };
 
-/** 초등 2학년 수준 쉬운 단어 34개 (사진 게임 보기와 타이핑 게임 공용) */
+/** 초등 2학년 수준 쉬운 단어 56개 (사진 게임 보기와 타이핑 게임 공용) */
 const EMOJI: Record<string, string> = {
   apple: '🍎', banana: '🍌', mango: '🥭', egg: '🥚', milk: '🥛', bread: '🍞', rice: '🍚',
   dog: '🐶', cat: '🐱', cow: '🐮', pig: '🐷', fish: '🐟', bird: '🐦', duck: '🦆', rabbit: '🐰', elephant: '🐘', monkey: '🐵',
   book: '📚', pencil: '✏️', bag: '🎒', chair: '🪑', cup: '☕', spoon: '🥄', ball: '⚽', hat: '🧢', shoes: '👟', key: '🔑', bed: '🛏️',
+  orange: '🍊', watermelon: '🍉', coconut: '🥥', pineapple: '🍍', carrot: '🥕', corn: '🌽', tomato: '🍅', chicken: '🐔', horse: '🐴', tiger: '🐯', lion: '🦁', goat: '🐐', butterfly: '🦋', frog: '🐸', turtle: '🐢', airplane: '✈️', boat: '⛵', motorcycle: '🏍️', umbrella: '☂️', clock: '🕐', scissors: '✂️', table: '🪵',
   car: '🚗', bus: '🚌', bicycle: '🚲', house: '🏠', flower: '🌸', tree: '🌳',
 };
 export const WORDS = PHOTO_WORDS.map((w) => ({ ...w, emoji: EMOJI[w.key] ?? '⭐' }));

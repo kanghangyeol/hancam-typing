@@ -26,8 +26,19 @@ export function Sprite({ src, className, style }: {
 }
 
 /** 둥근 액자 안에 꽉 차는 얼굴. 아바타 그림의 은색 테두리는 잘라 액자가 겹치지 않게 합니다. */
-export function FramedFace({ id, photo, size }: { id?: string | null; photo?: string | null; size: number }) {
+export function FramedFace({ id, photo, size, level }: { id?: string | null; photo?: string | null; size: number; level?: number }) {
   const px = `${size}cqh`;
+  // 레벨 액자: 나무 → 이끼 돌 → 크라마 → 은빛 연꽃 → 황금 나가. 액자 그림의 안쪽 원이 전체의 51.4%입니다.
+  if (level) {
+    const n = [1, 3, 5, 8, 12].filter((v) => level >= v).length || 1;
+    const box = `${(size * 0.97) / 0.514}cqh`;
+    return (
+      <span className="block relative" style={{ width: px, height: px }}>
+        <FramedFace id={id} photo={photo} size={size} />
+        <Sprite src={`/sprites/frame/${n}.webp`} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none pointer-events-none" style={{ width: box, height: box }} />
+      </span>
+    );
+  }
   return (
     <span className="block rounded-full overflow-hidden relative" style={{ width: px, height: px, background: '#fbeed3' }}>
       {photo

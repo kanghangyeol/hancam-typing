@@ -113,7 +113,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .veil-spinner { animation: veilSpin 1s linear infinite; }
 .sprite-img { transition: opacity .18s ease; }
 /* 연습 진행바: 배경 막대 위에 실제 진행률을 덮어 그립니다 */
-.progress-track { position: absolute; left: 25.9%; top: 23.3%; width: 48.2%; height: 4.4%; transform: translateY(-50%); background: #2c3e57; border-radius: 999px; overflow: hidden; z-index: 15; box-shadow: inset 0 .28cqh .55cqh rgba(0,0,0,.55); }
+.progress-track { position: absolute; left: 31.1%; top: 62.8%; width: 43.1%; height: 4.2%; transform: translateY(-50%); background: #2c3e57; border-radius: 999px; overflow: hidden; z-index: 15; box-shadow: inset 0 .28cqh .55cqh rgba(0,0,0,.55); }
 .progress-fill { height: 100%; background: linear-gradient(180deg,#8ee63f,#4caf1d); border-radius: 999px; transition: width .25s ease; }
 .slot-input:focus-visible { outline: none; }
 .slot-btn { position: absolute; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; cursor: pointer; background: transparent; border: none; }
@@ -170,8 +170,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @keyframes kidRunBob { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-1.6cqh) rotate(1.5deg); } }
 .kid-run-bob { animation: kidRunBob .42s ease-in-out infinite; }
 /* 장면 생동감: 나비·새가 화면을 가로지름 */
-@keyframes ambientFly { 0% { transform: translate(-6cqw,0) rotate(-4deg); } 50% { transform: translate(46cqw,-4cqh) rotate(4deg); } 100% { transform: translate(98cqw,1cqh) rotate(-4deg); } }
-.ambient-fly { animation: ambientFly 16s linear infinite; }
 @keyframes arrowTo { from { transform: translate(-50%,-50%) rotate(var(--rot)); } to { transform: translate(calc(var(--dx) - 50%), calc(var(--dy) - 50%)) rotate(var(--rot)); } }
 .arrow-to { animation: arrowTo .45s ease-in both; }
 
@@ -227,7 +225,7 @@ html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill { padding-bo
 .type-input:focus-visible { outline: none; border-color: #f59e0b; }
 
 /* 화상 키보드 */
-.kb-board { position: absolute; left: 11%; right: 11%; top: 51.4%; bottom: .9%; padding: 1.1cqh .9cqw; border-radius: 1.8cqh; background: #51658a; border: .5cqh solid #22324b; box-shadow: inset 0 .5cqh 0 rgba(255,255,255,.28); display: flex; flex-direction: column; gap: .7cqh; z-index: 10; }
+.kb-board { position: absolute; left: 20.4%; right: 14.8%; top: 67.4%; bottom: .9%; padding: 1.1cqh .9cqw; border-radius: 1.8cqh; background: #51658a; border: .5cqh solid #22324b; box-shadow: inset 0 .5cqh 0 rgba(255,255,255,.28); display: flex; flex-direction: column; gap: .55cqh; z-index: 10; }
 .kb-row { flex: 1; display: flex; gap: .4cqw; min-height: 0; }
 .kb-key { position: relative; flex-basis: 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .5cqw; border-radius: .9cqh; background: #f7f3ea; color: #24344d; border: .3cqh solid #22324b; box-shadow: inset 0 -.75cqh 0 rgba(34,50,75,.2); font-family: var(--font-all); font-weight: 700; font-size: 2.9cqh; line-height: 1; padding-bottom: .6cqh; }
 .kb-key .sub { font-family: var(--font-all); font-size: 2.7cqh; line-height: 1; color: #a3541b; }
@@ -270,6 +268,8 @@ html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill { padding-bo
 /* 왼쪽 세로 목록: 타자 연습과 랭킹이 같이 씁니다 */
 .side-list { position: absolute; display: flex; flex-direction: column; gap: .7cqh; padding: 1.1cqh .7cqw; border-radius: 1.4cqh; background: #51658a; border: .5cqh solid #22324b; box-shadow: inset 0 .5cqh 0 rgba(255,255,255,.22); z-index: 20; }
 .side-list .game-btn { width: 100%; flex: 1; height: auto; min-height: 0; }
+/* 배경에 판이 그려진 화면에서는 목록 상자를 따로 그리지 않습니다 */
+.side-list.on-board { background: none; border: 0; box-shadow: none; padding: 0; gap: 1cqh; }
 
 /* 맞음·틀림 표시 */
 @keyframes tyShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-.45cqw); } 40%,80% { transform: translateX(.45cqw); } }
@@ -306,7 +306,7 @@ html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill { padding-bo
 .cat-zzz { position: absolute; right: -8%; top: -30%; font-size: 2.2cqh; font-weight: 700; color: #fff; text-shadow: 0 0 .5cqh #22324b, 0 0 .5cqh #22324b; }
 .cheese-idle { animation: monkeyIdle 1.2s ease-in-out infinite; }
 .chips-lg .chip { min-width: 4.6cqw; height: 8cqh; font-size: 4.8cqh; }
-html[data-lang="en"] .mode-tab { font-size: 1.36cqh; }
+html[data-lang="en"] .mode-tab { font-size: 1.6cqh; }
 
 /* 새 버튼: 마우스를 올리면 밝게, 누르면 눌린 그림으로 */
 .game-btn:not(:disabled):hover { border-image-source: url('/sprites/btn/blue2.webp'); }
@@ -321,8 +321,6 @@ html[data-lang="en"] .mode-tab { font-size: 1.36cqh; }
 .confetti-bit { position: absolute; top: 0; transform: translate(0,-14cqh); animation: confettiFall 2.8s linear 2 both; }
 @keyframes drift { from { transform: translateX(-20cqw); } to { transform: translateX(112cqw); } }
 .drift { position: absolute; left: 0; animation: drift 90s linear infinite; }
-@keyframes flutter { 0%,100% { transform: translate(0,0); } 25% { transform: translate(6cqw,-9cqh); } 50% { transform: translate(14cqw,-3cqh); } 75% { transform: translate(7cqw,3cqh); } }
-.flutter { position: absolute; animation: flutter 13s ease-in-out infinite; }
 @keyframes keeperFly { 0% { transform: translate(0,0); } 45%,100% { transform: translate(-4.6cqw,-2cqh); } }
 .keeper-fly { animation: keeperFly .7s ease-out .06s both; }
 .lesson-icon { width: 2.1cqw; height: 3.6cqh; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-right: .3cqw; }
@@ -348,3 +346,14 @@ html[data-lang="en"] .mode-tab { font-size: 1.36cqh; }
   .cert-wrap { padding: 0; min-height: 0; height: 100vh; }
   .cert { width: min(100vw, 141.33vh); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* 키보드가 작아져 글자 두 개가 나란히 들어가게 */
+.kb-key:not(.wide) { font-size: 2.5cqh; gap: .28cqw; }
+.kb-key:not(.wide) .sub { font-size: 2.35cqh; }
+html[data-lang="ko"] .practice-text { word-break: keep-all; }
+
+/* 결과 화면의 순위 줄 */
+.rank-row { display: flex; align-items: center; gap: .5cqw; height: 6.6cqh; padding: 0 .6cqw 0 .3cqw; border-radius: 1.2cqh; background: rgba(255,255,255,.72); color: #4a3a26; }
+.rank-row.mine { background: #ffe08a; box-shadow: inset 0 0 0 .4cqh #e39a1b; }
+.live-dot { display: inline-block; width: 1.3cqh; height: 1.3cqh; margin-left: .5cqw; border-radius: 50%; background: #e5392f; animation: liveDot 1.4s ease-in-out infinite; }
+@keyframes liveDot { 50% { opacity: .25; } }

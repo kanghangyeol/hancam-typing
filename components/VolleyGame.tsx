@@ -107,10 +107,9 @@ export function VolleyGame({ level, playing, onPoint }: { level: number; playing
         <div data-v="meShadow" className="volley-shadow" />
         <div data-v="foeShadow" className="volley-shadow" />
         <div data-v="ballShadow" className="volley-shadow" />
-        <div style={{ transform: `translate(${X(COURT.net)}, 41.5cqh)` }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sprites/volley/net.webp" alt="" className="max-w-none" style={{ height: '37cqh', width: 'auto', transform: 'translateX(-42%)' }} />
-        </div>
+        {/* 네트: 앞줄에서 뒷줄까지 이어지는 그림(배경의 44~60%, 20~80% 자리) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/sprites/volley/net.webp" alt="" className="absolute max-w-none" style={{ left: '44%', top: '20%', width: '16%', height: '60%' }} />
         {kid('foe')}
         {kid('me')}
         <div data-v="ball" style={{ width: 0, height: 0 }}>

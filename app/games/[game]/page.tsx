@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMe } from '@/lib/me';
 import { useParams } from 'next/navigation';
+import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { MazeGame } from '@/components/MazeGame';
@@ -9,6 +11,8 @@ import { UI_ASSETS } from '@/lib/games';
 import { CountUp, Hearts, HudCell } from '@/components/HudFx';
 import Link from 'next/link';
 import { POLICY, starsForScore } from '@/lib/policy';
+import { GOALS, WRONG_PENALTY, finalScore, secText } from '@/lib/goals';
+import { ResultScreen, gameValue } from '@/components/Ranking';
 import { SPRITE, Sprite } from '@/components/Sprite';
 import { VolleyGame } from '@/components/VolleyGame';
 import { StrokeChips, TypedText, useKeyTyper } from '@/components/KeyTyper';
@@ -16,12 +20,33 @@ import { Confetti } from '@/components/Effects';
 import { ACT, Frames, runFrames } from '@/components/Frames';
 import { playSound } from '@/lib/sound';
 
-const DURATION = POLICY.gameDurationSec;
-const pick = (prev?: Word) => {
-  let next = WORDS[Math.floor(Math.random() * WORDS.length)];
-  while (prev && next.key === prev.key) next = WORDS[Math.floor(Math.random() * WORDS.length)];
+/** 게임마다 이미 맞힌 단어. 다시 하거나 나갔다 와도, 모든 단어를 한 번씩 맞힐 때까지 또 나오지 않습니다. */
+const solved = new Map<string, Set<string>>();
+const solvedIn = (game: string) => solved.get(game) ?? solved.set(game, new Set()).get(game)!;
+/** 다음에 낼 단어를 몇 개 미리 정해 둡니다. 사진 게임은 그 사진을 먼저 받아 두어 기다리지 않게 합니다. */
+const AHEAD = 4;
+const queues = new Map<string, Word[]>();
+const pick = (game: string, prev?: Word): Word => {
+  const known = solvedIn(game);
+  const queue = (queues.get(game) ?? []).filter((w) => !known.has(w.key));
+  while (queue.length <= AHEAD) {
+    const free = (w: Word) => w.key !== prev?.key && !queue.includes(w);
+    let pool = WORDS.filter((w) => !known.has(w.key) && free(w));
+    if (!pool.length) {
+      if (queue.length) break;
+      known.clear(); pool = WORDS.filter(free);
+    }
+    queue.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  const next = queue.shift()!;
+  queues.set(game, queue);
+  if (game === 'photo_quiz' && typeof window !== 'undefined') queue.forEach((w) => { new Image().src = w.photo; });
   return next;
 };
+
+/** 답이 두 개가 되는 보기는 함께 내지 않습니다(오리와 닭도 새입니다). */
+const BIRDS = ['bird', 'duck', 'chicken'];
+const clash = (a: Word, b: Word) => a.key === b.key || (BIRDS.includes(a.key) && BIRDS.includes(b.key) && (a.key === 'bird' || b.key === 'bird'));
 
 const PROJECTILE: Partial<Record<GameKey, { src: string; emoji: string; straight?: boolean }>> = {
   monkey_coconut: { src: SPRITE.coconut, emoji: '🥥' },
@@ -47,15 +72,20 @@ export default function GamePage() {
   const key = (params.game in GAMES ? params.game : 'monkey_coconut') as GameKey;
   const game = GAMES[key];
   const { lang, t } = useLang();
-  const [word, setWord] = useState<Word>(() => pick());
+  const { goal, limit } = GOALS[key];
+  const [word, setWord] = useState<Word>(() => pick(key));
   const [conceded, setConceded] = useState(0);
-  const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [level, setLevel] = useState(1);
-  const [time, setTime] = useState<number>(DURATION);
+  const [time, setTime] = useState<number>(limit);
   const [playing, setPlaying] = useState(false);
+  /** 끝난 판의 결과. null이면 아직 하는 중이거나 시작 전 */
+  const [ended, setEnded] = useState<{ correct: number; sec: number; caught: boolean } | null>(null);
+  const [mazeFrom, setMazeFrom] = useState(0);
+  const beganAt = useRef(0);
+  const wonRef = useRef(false);
   const [feedback, setFeedback] = useState('');
   const [saveNote, setSaveNote] = useState('');
   const [shot, setShot] = useState(0);
@@ -68,62 +98,62 @@ export default function GamePage() {
   const [lives, setLives] = useState(3);
   const freezeRef = useRef({ key: 'F', ok: false, lives: 3 });
   const [resolving, setResolving] = useState(false);
-  const [coins, setCoins] = useState<number | null>(null);
-  const [gain, setGain] = useState<{ n: number; pts: number } | null>(null);
+  const [gain, setGain] = useState<{ n: number } | null>(null);
   const [arrowShot, setArrowShot] = useState<{ x: number; y: number; n: number; ok: boolean } | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedRef = useRef(false);
-  const stateRef = useRef({ score, correct, maxCombo, level });
-  stateRef.current = { score, correct, maxCombo, level };
+  const stateRef = useRef({ correct, maxCombo, level });
+  stateRef.current = { correct, maxCombo, level };
 
   const choices = useMemo(() => {
-    const sameCategory = WORDS.filter((w) => w.key !== word.key && w.category === word.category);
-    const pool = sameCategory.length >= (key === 'archery' ? 4 : 3) ? sameCategory : WORDS.filter((w) => w.key !== word.key);
+    const sameCategory = WORDS.filter((w) => !clash(w, word) && w.category === word.category);
+    const pool = sameCategory.length >= (key === 'archery' ? 4 : 3) ? sameCategory : WORDS.filter((w) => !clash(w, word));
     const others = [...pool].sort(() => Math.random() - 0.5).slice(0, key === 'archery' ? 4 : 3);
     return [...others, word].sort(() => Math.random() - 0.5);
   }, [word, key]);
 
-  const saveScore = useCallback(async (finalScore: number, finalCorrect: number, finalCombo: number, finalLevel: number) => {
+  const saveScore = useCallback(async (done: number, sec: number, comboMax: number, reached: number) => {
     if (savedRef.current) return;
     savedRef.current = true;
-    if (finalScore <= 0) return;
+    if (done <= 0) return;
     const res = await fetch('/api/scores', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        gameKey: key, language: lang, score: finalScore,
-        correctCount: finalCorrect, maxCombo: finalCombo,
-        levelReached: finalLevel, durationSec: DURATION,
-      }),
+      body: JSON.stringify({ gameKey: key, language: lang, correctCount: done, elapsedSec: sec, maxCombo: comboMax, levelReached: reached }),
     }).catch(() => null);
     if (res?.ok) {
       const data = (await res.json().catch(() => ({}))) as { rewardCoins?: number };
-      setSaveNote(`${t.scoreSaved}${data.rewardCoins ? ` · +${data.rewardCoins} ${t.coinsEarned}` : ''}`);
+      setSaveNote(`${t.scoreSaved}${data.rewardCoins ? ` · +${data.rewardCoins} ${t.coins}` : ''}`);
     } else if (res?.status === 401) {
-      setSaveNote(t.guestScoreNotSaved);
+      setSaveNote(t.guestScoreShort);
     } else {
       setSaveNote(t.errServer);
     }
   }, [key, lang, t]);
 
-  const finish = useCallback(() => {
-    setPlaying(false);
+  /** sec가 있으면 목표를 다 채운 것 */
+  const finish = useCallback((sec?: number, caught = false) => {
+    if (sec === undefined && wonRef.current) return;
+    if (resolveTimer.current) clearTimeout(resolveTimer.current);
+    setPlaying(false); setResolving(false);
     const s = stateRef.current;
-    void saveScore(s.score, s.correct, s.maxCombo, s.level);
-  }, [saveScore]);
+    playSound('done');
+    setEnded({ correct: s.correct, sec: sec ?? limit, caught });
+    void saveScore(s.correct, sec ?? limit, s.maxCombo, s.level);
+  }, [saveScore, limit]);
 
-  // 실제 보유 코인을 HUD에 표시합니다(게스트는 표시 없음).
-  useEffect(() => {
-    fetch('/api/auth/me').then((r) => r.json())
-      .then((d: { student?: { coins: number } | null }) => setCoins(d.student?.coins ?? null))
-      .catch(() => {});
-  }, [saveNote]);
+  // 실제 보유 코인을 HUD에 표시합니다.
+  const coins = useMe({ refresh: saveNote }).student?.coins ?? 0;
 
   useEffect(() => {
     if (!playing || key === 'maze') return;
-    if (time <= 0) { finish(); return; }
-    const id = setTimeout(() => setTime((v) => v - 1), 1000);
-    return () => clearTimeout(id);
-  }, [playing, time, finish, key]);
+    const id = setInterval(() => {
+      if (wonRef.current) return;
+      const left = limit - (performance.now() - beganAt.current) / 1000;
+      setTime(Math.max(0, Math.ceil(left)));
+      if (left <= 0) finish();
+    }, 100);
+    return () => clearInterval(id);
+  }, [playing, finish, key, limit]);
 
   // 무궁화꽃: 인형이 뒤돌면 전진(단어 입력), 돌아서면 제시된 키를 3초 안에 눌러 멈춰야 합니다.
   useEffect(() => {
@@ -153,7 +183,7 @@ export default function GamePage() {
           setLives(freezeRef.current.lives);
           setCombo(0); setLastOk(false); playSound('wrong');
           setFeedback(`${t.movedCaught}`);
-          if (freezeRef.current.lives <= 0) { finish(); return; }
+          if (freezeRef.current.lives <= 0) { finish(undefined, true); return; }
           later(() => cycle(false), 900);
           return;
         }
@@ -169,8 +199,6 @@ export default function GamePage() {
         freezeRef.current.ok = true;
         setHolding(true); setFrozenOk(true); setLastOk(true); playSound('correct');
         setFeedback(`${t.frozen}`);
-        setScore((v) => v + 50);
-        setGain((g) => ({ n: (g?.n ?? 0) + 1, pts: 50 }));
       }
     };
     const up = (e: KeyboardEvent) => {
@@ -190,10 +218,11 @@ export default function GamePage() {
   useEffect(() => () => { if (resolveTimer.current) clearTimeout(resolveTimer.current); }, []);
 
   const start = () => {
+    beganAt.current = performance.now(); wonRef.current = false; setEnded(null);
     if (resolveTimer.current) clearTimeout(resolveTimer.current);
     setResolving(false);
-    setScore(0); setCombo(0); setMaxCombo(0); setCorrect(0); setLevel(1);
-    setTime(DURATION); setConceded(0); typer.reset(); setWord(pick()); setFeedback(''); setSaveNote('');
+    setCombo(0); setMaxCombo(0); setCorrect(0); setLevel(1);
+    setTime(limit); setConceded(0); typer.reset(); setWord(pick(key)); setFeedback(''); setSaveNote('');
     setLastOk(null); savedRef.current = false; setLives(3); freezeRef.current.lives = 3; setPlaying(true);
   };
 
@@ -209,7 +238,7 @@ export default function GamePage() {
     if (ok) {
       const nextCombo = combo + 1;
       const nextCorrect = correct + 1;
-      const nextLevel = 1 + Math.floor(nextCorrect / 5);
+      const nextLevel = key === 'volleyball' ? 1 + nextCorrect : 1 + Math.floor(nextCorrect / 4);
       setCombo(nextCombo);
       setMaxCombo((m) => Math.max(m, nextCombo));
       setCorrect(nextCorrect);
@@ -219,21 +248,29 @@ export default function GamePage() {
       else if (key === 'volleyball') setFeedback(t.volleyPoint);
       else setFeedback(t.correct);
       setLevel(nextLevel);
-      const pts = (100 + nextCombo * 10) * nextLevel;
-      setScore((s) => s + pts);
-      setGain({ n: shot + 1, pts });
+      setGain({ n: shot + 1 });
+      if (key !== 'volleyball') solvedIn(key).add(word.key);
+      // 목표를 다 채운 순간의 시간을 기록하고, 마지막 움직임을 보여준 뒤 결과로 넘어갑니다
+      if (nextCorrect >= goal) {
+        wonRef.current = true;
+        const sec = (performance.now() - beganAt.current) / 1000;
+        setShot((n) => n + 1); setResolving(true); setFeedback(t.goalDone);
+        resolveTimer.current = setTimeout(() => { setResolving(false); finish(sec); }, key === 'volleyball' ? 1000 : 850);
+        return;
+      }
       setShot((n) => n + 1);
       // 투사체가 목표에 닿은 뒤에야 다음 단어로 교체합니다.
       setResolving(true);
       resolveTimer.current = setTimeout(() => {
-        setWord((w) => pick(w));
+        setWord(pick(key, word));
         setLastOk(null);
         setResolving(false);
         setFeedback('');
       }, 850);
     } else {
       setCombo(0);
-      setFeedback(key === 'soccer' ? t.saved : key === 'volleyball' ? t.volleyMiss : t.wrong);
+      setFeedback(key === 'soccer' ? t.saved : key === 'volleyball' ? t.volleyMiss : game.mode === 'choice' || key === 'archery' ? `${t.wrong} · +${WRONG_PENALTY}${t.seconds}` : t.wrong);
+      if (game.mode === 'choice' || key === 'archery') beganAt.current -= WRONG_PENALTY * 1000;
       if (key === 'volleyball') setConceded((n) => n + 1);
       typer.reset();
       setResolving(true);
@@ -248,55 +285,39 @@ export default function GamePage() {
     onWrong: (n) => { if (n >= 3) hit(false); else playSound('wrong'); },
   });
 
+  if (ended) {
+    const cleared = ended.correct >= goal;
+    return (
+      <ResultScreen board={`game=${key}`} title={game.name[lang]} cleared={cleared}
+        value={cleared ? secText(ended.sec, t.seconds) : `${ended.correct}/${goal}`}
+        sub={cleared ? t.goalDone : ended.caught ? t.goalCaught : t.goalTimeUp}
+        stars={starsForScore(finalScore(key, ended.correct, ended.sec))} note={saveNote} saved={ended.correct === 0 || saveNote.startsWith(t.scoreSaved)}
+        onAgain={key === 'maze' ? () => { savedRef.current = false; setSaveNote(''); setEnded(null); } : start}
+        next={{ label: t.games, href: '/games' }} valueOf={gameValue(key, t.seconds)} />
+    );
+  }
+
   if (key === 'maze') {
     return (
       <Stage bg={game.bg} variant="game">
-        <MazeGame onFinish={(s, c, comboMax) => void saveScore(s, c, comboMax, 1)} />
-        {saveNote && (
-          <span className="notice-pill absolute left-1/2 top-[76%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.4cqh] whitespace-nowrap z-30">{saveNote}</span>
-        )}
+        <MazeGame initialStage={mazeFrom} onFinish={(cleared, sec, stage) => {
+          setMazeFrom(stage); playSound('done');
+          setEnded({ correct: cleared, sec, caught: cleared < goal });
+          void saveScore(cleared, sec, 0, 1 + cleared);
+        }} />
       </Stage>
     );
   }
 
   const fever = combo >= POLICY.feverCombo;
   const projectile = PROJECTILE[key];
-  // 원숭이: 3개 맞힐 때마다 나무 발판을 한 칸씩 내려와 마지막에는 땅에 닿습니다.
+  // 원숭이: 맞힌 만큼 나무 발판을 한 칸씩 내려와, 목표를 다 채우면 땅에 닿습니다.
   const MONKEY_FEET = [30.4, 41.4, 52.4, 63.4, 75];
   const MONKEY_X = [91.4, 90.8, 89.8, 88.6, 83];
-  const monkeyStage = Math.min(4, Math.floor(correct / 3));
+  const monkeyStage = Math.min(4, Math.floor((correct * 4) / goal));
   const monkeySrc = resolving ? (lastOk ? SPRITE.monkeyCelebrate : SPRITE.monkeySurprised) : SPRITE.monkeyHappy;
   const kidPose = KID_POSE[key];
   const kidSrc = kidPose ? (resolving && (lastOk || key === 'soccer') ? kidPose.action : kidPose.idle) : null;
-  // 게임 종료: victory 장면의 명패·버튼 칸에 결과와 다시 하기/게임 선택을 얹습니다.
-  if (!playing && time <= 0) {
-    return (
-      <Stage bg={UI_ASSETS.victory} variant="game">
-        {score > 0 && <Confetti count={34} />}
-        <div className="relative h-full">
-          {/* 배경에 그려진 별 3개: 못 받은 별은 어두운 별로 덮습니다 */}
-          {[{ x: 38.6, y: 18, s: 17 }, { x: 49.9, y: 12.8, s: 21 }, { x: 61.2, y: 18, s: 17 }].map((p, i) => i >= starsForScore(score) && (
-            <span key={i} className="absolute pointer-events-none" style={{ left: `${p.x}%`, top: `${p.y}%`, transform: 'translate(-50%,-50%)' }}>
-              <Sprite src={SPRITE.starEmpty} style={{ width: `${p.s}cqh`, height: `${p.s}cqh` }} />
-            </span>
-          ))}
-          <div className="absolute left-1/2 top-[66.8%] -translate-x-1/2 -translate-y-1/2 center-box flex-col gap-[0.2cqh] w-[40%]">
-            <span className="font-black text-[#5a4632] text-[4.6cqh] leading-tight">{t.score} <CountUp value={score} /></span>
-            {saveNote && <span className="font-bold text-[#5a4632] text-[2.1cqh]">{saveNote}</span>}
-          </div>
-          <button onClick={start} className="slot-btn text-cream text-[3.6cqh] whitespace-nowrap"
-            style={{ left: '35.2%', top: '85.9%', width: '23%', height: '10.6%' }}>
-            {t.again}
-          </button>
-          <Link href="/games" className="slot-btn text-[#5a3200] text-[3.6cqh] whitespace-nowrap"
-            style={{ left: '64.4%', top: '85.9%', width: '23%', height: '10.6%' }}>
-            {t.games}
-          </Link>
-        </div>
-      </Stage>
-    );
-  }
-
   return (
     <Stage bg={game.bg} variant="game">
       <div className={`relative h-full ${fever ? 'fever-stage' : ''}`}>
@@ -312,17 +333,17 @@ export default function GamePage() {
             <span aria-hidden className="absolute z-[24] bg-[#5c2819]" style={{ left: '7.6%', top: '1.9%', width: '11.6%', height: '6%' }} />
             <span className="hud-slot" style={{ left: '13.4%', top: '5%' }}><Hearts lives={Math.max(lives, 0)} /></span>
             <span className="hud-slot text-[2.5cqh]" style={{ left: '40.2%', top: '5%', width: '25%' }}><span className="fit">{game.name[lang]} · {t.level} {level}</span></span>
-            <span className="hud-slot text-[2.5cqh]" style={{ left: '65.2%', top: '5%' }}>{coins ?? 0}</span>
-            <span className="hud-slot text-[2.5cqh]" style={{ left: '78.8%', top: '5%' }}><CountUp value={score} /></span>
+            <span className="hud-slot text-[2.5cqh]" style={{ left: '65.2%', top: '5%' }}>{coins}</span>
+            <span className="hud-slot text-[2.5cqh]" style={{ left: '78.8%', top: '5%' }}>{correct}/{goal}</span>
             <span className={`hud-slot text-[2.5cqh] ${playing && time <= 10 ? 'timer-urgent' : ''}`} style={{ left: '91.2%', top: '5%' }}>{time}</span>
           </>
         ) : (
           <>
-            <HudCell slot={1} cover label={key === 'volleyball' ? t.score : t.combo}>
-              <span className="flex items-center gap-[0.3cqw]">{key === 'volleyball' ? `${correct} : ${conceded}` : `×${combo}`}{fever && <Sprite src={SPRITE.flame} className="flame-flicker w-[4cqh] h-[4cqh]" />}</span>
+            <HudCell slot={1} cover label={key === 'volleyball' ? t.score : t.goalLabel}>
+              <span className="flex items-center gap-[0.3cqw]">{key === 'volleyball' ? `${correct} : ${conceded}` : `${correct}/${goal}`}{fever && <Sprite src={SPRITE.flame} className="flame-flicker w-[4cqh] h-[4cqh]" />}</span>
             </HudCell>
-            <HudCell slot={2}><span key={gain?.n ?? 0} className={gain ? 'coin-pop inline-block' : 'inline-block'}>{coins ?? 0}</span></HudCell>
-            <HudCell slot={3}><CountUp value={score} /></HudCell>
+            <HudCell slot={2}><span key={gain?.n ?? 0} className={gain ? 'coin-pop inline-block' : 'inline-block'}>{coins}</span></HudCell>
+            <HudCell slot={3}><CountUp value={finalScore(key, Math.min(correct, goal - 1), limit)} /></HudCell>
             <HudCell slot={4} className={playing && time <= 10 ? 'timer-urgent' : ''}>{time}</HudCell>
             <span className="notice-pill absolute left-1/2 top-[15.2%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.5cqh] whitespace-nowrap z-20">
               {game.name[lang]} · {t.level} {level}
@@ -331,7 +352,7 @@ export default function GamePage() {
         )}
         {gain && playing && (
           <span key={gain.n} className="score-float absolute z-30 font-black text-[4.6cqh] text-[#ffe082] pointer-events-none"
-            style={{ left: key === 'archery' ? '12%' : '62%', top: key === 'archery' ? '50%' : '30%', WebkitTextStroke: '0.9cqh #5b3a1a', paintOrder: 'stroke fill' }}>+{gain.pts}</span>
+            style={{ left: key === 'archery' ? '12%' : '62%', top: key === 'archery' ? '50%' : '30%', WebkitTextStroke: '0.9cqh #5b3a1a', paintOrder: 'stroke fill' }}>{correct}/{goal}</span>
         )}
         {resolving && lastOk && SPARK_AT[key] && (
           <span key={`spark-${shot}`} className="sparkle-burst absolute z-30 pointer-events-none"
@@ -339,11 +360,7 @@ export default function GamePage() {
             <Sprite src={SPRITE.sparkle} className="w-[11cqh] h-[11cqh]" />
           </span>
         )}
-        {(key === 'monkey_coconut' || key === 'soccer' || key === 'photo_quiz' || key === 'archery') && (
-          <span className="ambient-fly absolute left-0 top-[24%] z-10 pointer-events-none" aria-hidden>
-            <Sprite src={SPRITE.butterfly} className="w-[5cqh] h-[5cqh]" />
-          </span>
-        )}
+        {(key === 'monkey_coconut' || key === 'soccer' || key === 'photo_quiz' || key === 'archery') && <Butterflies at={key} />}
         {/* 장면 캐릭터와 겹치지 않게 반응 스프라이트만 얹습니다 */}
         {key === 'monkey_coconut' && (
           <span className="absolute z-10" style={{ left: `${MONKEY_X[monkeyStage]}%`, top: `${MONKEY_FEET[monkeyStage]}%`, transform: 'translate(-50%,-100%)', transition: 'top .7s ease-in-out, left .7s ease-in-out' }}>
@@ -409,15 +426,15 @@ export default function GamePage() {
                 <span className="font-black text-[2.6cqh]">{frozenOk ? '✓' : `${freezeLeft.toFixed(1)}s`}</span>
               </div>
             )}
-            {/* 술래: 뒤돌아 있다가 옆모습을 거쳐 돌아섭니다 */}
-            <span className="absolute z-20 pointer-events-none" style={{ left: '90.4%', top: '69.4%', transform: 'translate(-50%,-100%)' }}>
-              <Frames key={dollWatching ? 'front' : 'back'} once ms={170} srcs={dollWatching ? [ACT.tagger[1], ACT.tagger[2]] : [ACT.tagger[1], ACT.tagger[0]]} className="h-[38cqh]" />
+            {/* 술래 인형: 돌아설 때 몸을 휙 돌립니다 */}
+            <span className="absolute z-20 pointer-events-none" style={{ left: '90.4%', top: '69.6%', transform: 'translate(-50%,-100%)' }}>
+              <Sprite key={dollWatching ? 'front' : 'back'} src={dollWatching ? SPRITE.dollFront : SPRITE.dollBack} className="doll-turn h-[41cqh] w-auto max-w-none" />
             </span>
             {/* 달리는 아이들: 술래가 보면 깜짝 놀라 한 발로 멈춥니다 */}
             {([['a', 3], ['b', 18], ['c', 33], ['d', 48]] as const).map(([kid, x], i) => {
               const f = runFrames(kid); const moving = playing && !dollWatching;
               return (
-                <span key={kid} className="absolute pointer-events-none" style={{ left: `${x + Math.min(correct * 1.2, 12)}%`, bottom: '28.6%', transition: 'left .7s ease' }}>
+                <span key={kid} className="absolute pointer-events-none" style={{ left: `${x + (correct / goal) * 20}%`, bottom: '28.6%', transition: 'left .7s ease' }}>
                   <Frames key={moving ? 'run' : 'stop'} srcs={moving ? [f[0], f[1], f[2], f[1]] : [playing ? f[3] : f[1]]} ms={125 + i * 9} className="h-[23cqh]" />
                 </span>
               );
@@ -499,6 +516,9 @@ export default function GamePage() {
           <button onClick={start} className="game-btn primary absolute left-1/2 top-[89.4%] -translate-x-1/2 -translate-y-1/2 w-[24cqw] h-[10cqh] text-[4cqh] z-20">
             {t.start}
           </button>
+        )}
+        {!playing && (
+          <span className="notice-pill absolute left-1/2 top-[73.6%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.5cqh] whitespace-nowrap z-30">{(key === 'volleyball' ? t.goalVolley : t.goalHint).replace('{n}', String(goal))}</span>
         )}
         {playing && (key === 'archery' || key === 'photo_quiz') && !feedback && (
           <span className="absolute center-box text-cream font-black text-[3cqh] whitespace-nowrap" style={{ left: '50%', top: '88.6%', transform: 'translate(-50%,-50%)' }}>{t.chooseWord}</span>

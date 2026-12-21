@@ -162,9 +162,9 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
     const dip = pressedFinger && isActive ? 0.8 : 0;
     // 손은 키보드 아래쪽 바깥에 두고 손가락 끝만 스페이스 줄에 걸치게 해, 글자를 가리지 않습니다.
     return (
-      <div className="absolute bottom-[-9.5cqh] w-[9.6cqw] pointer-events-none z-20"
+      <div className="absolute bottom-[-10.6cqh] w-[8.4cqw] pointer-events-none z-20"
         style={{
-          [side]: '15cqw',
+          [side]: '12cqw',
           transform: `translateY(${dip}cqh)`,
           opacity: isActive ? 0.95 : 0.55,
         } as React.CSSProperties}>
@@ -217,7 +217,7 @@ export function VirtualKeyboard({ nextChar, showHands = true, showLetters = true
                 {(showLetters || k.label.length > 1) && <span>{k.label}</span>}
                 {showLetters && shownSub && <span className="sub">{shownSub}</span>}
                 {(k.code === 'KeyF' || k.code === 'KeyJ') && (
-                  <span className="absolute bottom-[1.1cqh] w-[30%] h-[0.45cqh] rounded bg-[#24344d]" />
+                  <span className="absolute left-1/2 -translate-x-1/2 bottom-[.35cqh] w-[34%] h-[0.4cqh] rounded bg-[#24344d]" />
                 )}
               </span>
             );

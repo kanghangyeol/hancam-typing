@@ -31,8 +31,7 @@ const set = (dir: string, names: string[]) => names.map((n) => `/sprites/${dir}/
 export const ACT = {
   archer: set('act', ['archer1', 'archer2', 'archer3']),
   coco: set('act', ['coco1', 'coco2', 'coco3', 'coco4']),
-  keeper: set('act', ['keeper1', 'keeper2', 'keeper3', 'keeper4']),
-  tagger: set('act', ['tagger1', 'tagger2', 'tagger3']),
+  keeper: set('act', ['keeper0', 'keeper2', 'keeper3', 'keeper4']),
   cat: set('maze', ['cat1', 'cat2', 'cat3', 'cat4', 'cat5', 'cat6']),
   mouse: set('maze', ['mouse1', 'mouse2', 'mouse3', 'mouse4']),
   load: set('mascot', ['load1', 'load2', 'load3', 'load4']),
