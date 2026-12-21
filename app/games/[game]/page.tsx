@@ -52,6 +52,7 @@ export default function GamePage() {
   const [dollWatching, setDollWatching] = useState(false);
   const [rallyStage, setRallyStage] = useState(0); // 배구 랠리: 서브→리시브→스파이크 순환
   const [resolving, setResolving] = useState(false);
+  const [coins, setCoins] = useState<number | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedRef = useRef(false);
   const stateRef = useRef({ score, correct, maxCombo, level });
@@ -91,6 +92,13 @@ export default function GamePage() {
     const s = stateRef.current;
     void saveScore(s.score, s.correct, s.maxCombo, s.level);
   }, [saveScore]);
+
+  // 실제 보유 코인을 HUD에 표시합니다(게스트는 표시 없음).
+  useEffect(() => {
+    fetch('/api/auth/me').then((r) => r.json())
+      .then((d: { student?: { coins: number } | null }) => setCoins(d.student?.coins ?? null))
+      .catch(() => {});
+  }, [saveNote]);
 
   useEffect(() => {
     if (!playing || key === 'maze') return;
@@ -207,9 +215,10 @@ export default function GamePage() {
           </span>
         )}
         <div className={`panel center-box hud gap-x-5 gap-y-1 flex-wrap px-6 py-2 font-black text-[2.7cqh] leading-tight max-w-full ${fever ? 'fever' : ''}`}>
-          <span className="flex items-center gap-1"><Sprite src={SPRITE.star} fallback="⭐" className="w-[3.2cqh] h-[3.2cqh]" />{t.score} {score}</span>
+          <span className="flex items-center gap-1"><Sprite src={SPRITE.trophy} fallback="🏆" className="w-[3.4cqh] h-[3.4cqh]" />{t.score} {score}</span>
           <span className="flex items-center gap-1">{fever && <Sprite src={SPRITE.flame} fallback="🔥" className="w-[3.2cqh] h-[3.2cqh]" />}{t.combo} ×{combo}{fever ? ` ${t.fever}` : ''}</span>
           <span>{t.level} {level}</span>
+          {coins !== null && <span className="flex items-center gap-1"><Sprite src={SPRITE.coin} fallback="🪙" className="w-[3.2cqh] h-[3.2cqh]" />{coins}</span>}
           <span className="flex items-center gap-1"><Sprite src={SPRITE.timer} fallback="⏰" className="w-[3.2cqh] h-[3.2cqh]" />{time}</span>
         </div>
 

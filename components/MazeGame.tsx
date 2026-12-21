@@ -154,6 +154,7 @@ export function MazeGame({ onFinish }: {
           ))}
         </span>
         <span className="flex items-center gap-1"><Sprite src={SPRITE.timer} fallback="⏰" className="w-6 h-6" />{time}</span>
+        <span className="flex items-center gap-1"><Sprite src={SPRITE.trophy} fallback="🏆" className="w-6 h-6" />{scorePreview}</span>
         <span className="flex items-center gap-1">
           <Sprite src={SPRITE.mouseRun} fallback="🐭" className="w-8 h-8" />→
           <Sprite src={SPRITE.cheese} fallback="🧀" className="w-8 h-8" />
