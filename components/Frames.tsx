@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from 'react';
+import { img } from '@/lib/img';
 
 /**
  * 여러 장의 그림을 차례로 넘겨 움직이게 합니다. 모든 장을 미리 겹쳐 두고
@@ -20,7 +21,7 @@ export function Frames({ srcs, ms = 120, once = false, className = '', style }: 
     <span className={`relative inline-block ${className}`} style={style} aria-hidden>
       {srcs.map((src, n) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={`${n}-${src}`} src={src} alt="" draggable={false}
+        <img key={`${n}-${src}`} src={img(src)} alt="" draggable={false}
           className={`max-w-none h-full w-auto ${n ? 'absolute left-0 top-0' : 'block'}`} style={{ visibility: n === now ? 'visible' : 'hidden' }} />
       ))}
     </span>

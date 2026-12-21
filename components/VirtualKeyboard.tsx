@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useLang } from './LanguageProvider';
 import { SPRITE } from './Sprite';
 import type { Lang } from '@/lib/i18n';
+import { img } from '@/lib/img';
 
 type KeyDef = { code: string; label: string; sub?: Partial<Record<'ko' | 'km', string>>; width?: number; finger?: Finger };
 type Finger = 'lp' | 'lr' | 'lm' | 'li' | 'ri' | 'rm' | 'rr' | 'rp' | 'thumb';
@@ -169,7 +170,7 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
           opacity: isActive ? 0.95 : 0.55,
         } as React.CSSProperties}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={src} src={src} alt="" aria-hidden draggable={false}
+        <img key={src} src={img(src)} alt="" aria-hidden draggable={false}
           onError={() => (src === base ? setBaseFailed(true) : setPoseFailed(true))}
           className="w-full h-auto" />
       </div>

@@ -4,6 +4,7 @@ import { Noto_Sans_Khmer } from 'next/font/google';
 import localFont from 'next/font/local';
 import { LanguageProvider } from '@/components/LanguageProvider';
 import { AuthWatcher } from '@/components/AuthWatcher';
+import { img } from '@/lib/img';
 
 const notoKhmer = Noto_Sans_Khmer({ weight: ['400', '700', '900'], subsets: ['khmer'], variable: '--font-khmer', display: 'swap' });
 // 묶음 스타일시트에는 안 쓰는 글꼴 여섯 벌이 들어 있어, 쓰는 두 굵기만 가져옵니다
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko" className={`${galmuri.variable} ${notoKhmer.variable}`} style={{ background: '#0d2b45' }}>
       <head>
         {/* 로딩 화면의 첫 그림만 미리 받습니다. 나머지는 쓰는 화면에서 받습니다 */}
-        <link rel="preload" as="image" href="/sprites/mascot/load1.webp" />
+        <link rel="preload" as="image" href={img('/sprites/mascot/load1.webp')} />
       </head>
       <body style={{ background: '#0d2b45' }}>
         <LanguageProvider><AuthWatcher />{children}</LanguageProvider>

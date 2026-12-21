@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from 'react';
+import { img } from '@/lib/img';
 
 type Spot = readonly [number, number];
 /** 한 마리가 오가는 꽃들(화면 %). 버튼과 글자를 가리지 않게 가장자리 꽃끼리만 묶습니다. */
@@ -63,7 +64,7 @@ function Butterfly({ spots, size = 4.6, hue = 0, seed }: Flock & { seed: number 
   return (
     <span ref={body} data-butterfly className="absolute left-0 top-0 block will-change-transform" style={{ height: `${size}cqh` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={wing} src="/sprites/ambient/fly1.webp" alt="" draggable={false} className="block h-full w-auto max-w-none" style={hue ? { filter: `hue-rotate(${hue}deg)` } : undefined} />
+      <img ref={wing} src={img('/sprites/ambient/fly1.webp')} alt="" draggable={false} className="block h-full w-auto max-w-none" style={hue ? { filter: `hue-rotate(${hue}deg)` } : undefined} />
     </span>
   );
 }

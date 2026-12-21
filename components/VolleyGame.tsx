@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useLang } from './LanguageProvider';
 import { SPRITE, Sprite } from './Sprite';
 import { COURT, newVolley, stepVolley, type Input, type Side, type Volley } from '@/lib/volley';
+import { img } from '@/lib/img';
 
 const POSES = ['ready', 'run1', 'run2', 'run3', 'run4', 'jump', 'receive', 'spike', 'cheer', 'sad'] as const;
 type Pose = (typeof POSES)[number];
@@ -95,7 +96,7 @@ export function VolleyGame({ level, playing, onPoint }: { level: number; playing
     <div data-v={who} style={{ width: 0, height: 0 }}>
       {POSES.map((p) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={p} data-pose={p} src={`/sprites/volley/${who}-${p}.webp`} alt="" draggable={false} className="absolute max-w-none"
+        <img key={p} data-pose={p} src={img(`/sprites/volley/${who}-${p}.webp`)} alt="" draggable={false} className="absolute max-w-none"
           style={{ height: `${TALL}cqh`, width: 'auto', bottom: 0, left: 0, transform: 'translateX(-50%)', visibility: 'hidden' }} />
       ))}
     </div>
@@ -109,7 +110,7 @@ export function VolleyGame({ level, playing, onPoint }: { level: number; playing
         <div data-v="ballShadow" className="volley-shadow" />
         {/* 네트: 앞줄에서 뒷줄까지 이어지는 그림(배경의 44~60%, 20~80% 자리) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/sprites/volley/net.webp" alt="" className="absolute max-w-none" style={{ left: '44%', top: '20%', width: '16%', height: '60%' }} />
+        <img src={img('/sprites/volley/net.webp')} alt="" className="absolute max-w-none" style={{ left: '44%', top: '20%', width: '16%', height: '60%' }} />
         {kid('foe')}
         {kid('me')}
         <div data-v="ball" style={{ width: 0, height: 0 }}>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { findAvatar } from '@/lib/avatars';
+import { img } from '@/lib/img';
 
 /**
  * 스프라이트 이미지. 이미지는 항상 보이게 두고, 실패했을 때만 빈 자리로 바꿉니다.
@@ -18,7 +19,7 @@ export function Sprite({ src, className, style }: {
   if (failed) return <span className={className} style={style} aria-hidden />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img ref={ref} src={src} alt="" aria-hidden draggable={false} decoding="async"
+    <img ref={ref} src={img(src)} alt="" aria-hidden draggable={false} decoding="async"
       onError={() => setFailed(true)}
       className={`sprite-img ${className ?? ''}`}
       style={{ objectFit: 'contain', ...style }} />

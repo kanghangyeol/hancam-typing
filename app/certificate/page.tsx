@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLang } from '@/components/LanguageProvider';
 import { SPRITE, Sprite } from '@/components/Sprite';
+import { img } from '@/lib/img';
 
 const KM_MONTHS = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
 
@@ -29,7 +30,7 @@ export default function CertificatePage() {
       </div>
       <div className="cert">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ui/certificate.webp" alt="" className="cert-bg" />
+        <img src={img('/ui/certificate.webp')} alt="" className="cert-bg" />
         <div className="cert-text">
           <h1>{t.certificate}</h1>
           <p className="cert-name">{name || '\u00a0'}</p>

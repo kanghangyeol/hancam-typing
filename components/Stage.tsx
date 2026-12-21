@@ -7,6 +7,7 @@ import { LANGS } from '@/lib/i18n';
 import { SPRITE, Sprite } from './Sprite';
 import { ACT, Frames } from './Frames';
 import { OfflineNotice } from './Effects';
+import { img } from '@/lib/img';
 
 const FLAG: Record<string, string> = { km: SPRITE.flagKm, ko: SPRITE.flagKo, en: SPRITE.flagEn };
 /** 자주 오가는 장면은 미리 받아 화면 전환 때 빈 배경이 보이지 않게 합니다. */
@@ -34,12 +35,12 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', onBa
 
   useEffect(() => {
     let alive = true;
-    const img = bgRef.current;
-    const bgReady = !img || img.complete
+    const el = bgRef.current;
+    const bgReady = !el || el.complete
       ? Promise.resolve()
       : new Promise<void>((resolve) => {
-          img.addEventListener('load', () => resolve(), { once: true });
-          img.addEventListener('error', () => resolve(), { once: true });
+          el.addEventListener('load', () => resolve(), { once: true });
+          el.addEventListener('error', () => resolve(), { once: true });
         });
     const fontReady = document.fonts?.ready ?? Promise.resolve();
     // 오래 걸리면 로딩 화면에 갇히지 않게 최대 2.5초 뒤에는 보여줍니다.
@@ -48,7 +49,7 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', onBa
       if (alive) setReady(true);
     });
     const idle = window.setTimeout(() => {
-      PRELOAD_SCENES.forEach((src) => { const i = new Image(); i.src = src; });
+      PRELOAD_SCENES.forEach((src) => { const i = new Image(); i.src = img(src); });
     }, 600);
     return () => { alive = false; window.clearTimeout(idle); };
   }, [bg]);
@@ -63,7 +64,7 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', onBa
     <div className="stage-wrap">
       <div className="stage" data-bg={variant}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={bgRef} className="stage-bg" src={bg} alt="" decoding="async" fetchPriority="high" />
+        <img ref={bgRef} className="stage-bg" src={img(bg)} alt="" decoding="async" fetchPriority="high" />
         <div className="stage-ui" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           <div className="absolute inset-0 page-in">{children}</div>
           {onBack ? (
