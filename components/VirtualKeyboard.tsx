@@ -132,7 +132,7 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
         style={{
           [side]: '17.5%',
           transform: `translate(${shift}px, ${dip}px)`,
-          opacity: isActive ? 0.6 : 0.34,
+          opacity: isActive ? 0.36 : 0.2,
         } as React.CSSProperties}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img key={src} src={src} alt="" aria-hidden draggable={false}

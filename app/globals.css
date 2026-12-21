@@ -188,9 +188,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .arrow-to { animation: arrowTo .45s ease-in both; }
 
 /* 공통 프레임: 전 화면 같은 하단 바(홈·설정 좌 / 로고 중앙 / 언어·로그인 우)와 같은 테두리 */
-.common-frame-bar { position: absolute; left: 1%; right: 1%; bottom: .7cqh; z-index: 40; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.common-frame-bar { position: absolute; left: 1%; right: 1%; bottom: 1.7cqh; z-index: 40; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
 .common-frame-bar > * { pointer-events: auto; }
-.common-frame-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; }
+.common-frame-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; padding: .25cqh .9cqw; border: solid transparent; border-width: .8cqh .6cqw; background-color: #3d4a6b; background-clip: padding-box; border-image-source: url('/sprites/button-dark.webp'); border-image-slice: 52 72 fill; border-image-width: .8cqh .6cqw; border-image-repeat: stretch; filter: drop-shadow(0 .45cqh 0 rgba(24,44,66,.55)); }
 .topbar-pill { align-items: center; padding: .3cqh .35cqw; border: solid transparent; border-width: .8cqh .6cqw; background-color: #3d4a6b; background-clip: padding-box; border-image-source: url('/sprites/button-dark.webp'); border-image-slice: 52 72 fill; border-image-width: .8cqh .6cqw; border-image-repeat: stretch; filter: drop-shadow(0 .45cqh 0 rgba(24,44,66,.55)); }
 .stage-frame { position: absolute; inset: 0; z-index: 50; pointer-events: none; border: .45cqh solid rgba(24,44,66,.85); box-shadow: inset 0 0 0 .3cqh rgba(255,248,225,.35), inset 0 0 6cqh rgba(13,43,69,.35); }
 .stage-wrap { background: #0d2b45; }

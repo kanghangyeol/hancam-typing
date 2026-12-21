@@ -76,18 +76,19 @@ export default function RecordsPage() {
   const typing = data?.typingSummary;
   const games = data?.gameSummary;
 
-  const slotPanel = "panel absolute center-box flex-col overflow-hidden px-[1.2cqw] py-[1cqh] z-20";
+  const slotPanel = "absolute center-box flex-col overflow-hidden px-[1.6cqw] py-[1.2cqh] z-20 rounded-[1.2cqh]";
+  const slotBg = { backgroundColor: 'rgba(255,243,214,.96)', boxShadow: 'inset 0 0 0 .35cqh rgba(160,116,52,.55)' } as const;
   return (
     <Stage bg={UI_ASSETS.profileRecords}>
       <div className="relative h-full">
         <h2 className="title-pill absolute left-1/2 top-[5.5%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-[3.6cqh] whitespace-nowrap z-30">{t.records}</h2>
         {/* 왼쪽 프로필 카드 슬롯: 아바타 원 / 이름판 / 정보판 / 코인 바 */}
-        <span className="absolute center-box z-20" style={{ left: '20%', top: '34%', transform: 'translate(-50%,-50%)' }}>
+        <span className="absolute center-box z-20 rounded-full overflow-hidden" style={{ left: '20%', top: '33.5%', width: '20.5cqh', height: '20.5cqh', transform: 'translate(-50%,-50%)', backgroundColor: '#8fd3f2' }}>
           {student?.profile_photo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={student.profile_photo_url} alt="" className="w-[17cqh] h-[17cqh] rounded-full object-cover" />
+            <img src={student.profile_photo_url} alt="" className="w-full h-full rounded-full object-cover" />
           ) : (
-            <AvatarImage id={student?.avatar_id} className="w-[18cqh] h-[18cqh]" />
+            <AvatarImage id={student?.avatar_id} className="w-[21.5cqh] h-[21.5cqh] max-w-none" />
           )}
         </span>
         <span className="absolute center-box font-black text-[#fff8e1] text-[2.8cqh] whitespace-nowrap overflow-hidden z-20"
@@ -103,7 +104,7 @@ export default function RecordsPage() {
           {student?.coins ?? 0}
         </span>
         {/* 오른쪽 패널 슬롯에 실제 기록을 넣어 배경 그래프·배지와 구분합니다 */}
-        <div className={slotPanel} style={{ left: '45.5%', top: '27%', width: '27%', height: '33cqh', transform: 'translate(-50%,-50%)' }}>
+        <div className={slotPanel} style={{ ...slotBg, left: '45.5%', top: '27%', width: '27%', height: '33cqh', transform: 'translate(-50%,-50%)' }}>
           <div className="center-box font-black text-[2.7cqh] pb-[0.6cqh] gap-[0.5cqw]"><Sprite src={SPRITE.star} className="w-[3.4cqh] h-[3.4cqh]" />{t.practice}</div>
           {!data ? <p className="center-box font-bold text-[2.5cqh]">{t.loading}</p>
             : typing && typing.count > 0 ? (
@@ -113,12 +114,12 @@ export default function RecordsPage() {
                 <li className="flex justify-between"><span>{t.bestSpeed}</span><span>{typing.bestSpeed}</span></li>
                 <li className="flex justify-between"><span>{t.avgAccuracy}</span><span>{typing.avgAccuracy}%</span></li>
               </ul>
-            ) : <p className="center-box font-bold text-[2.5cqh] leading-snug">{t.noRecords}</p>}
+            ) : <p className="center-box font-bold text-[2.5cqh] leading-snug break-keep">{t.noRecords}</p>}
         </div>
-        <div className={slotPanel} style={{ left: '74%', top: '27%', width: '27%', height: '33cqh', transform: 'translate(-50%,-50%)' }}>
+        <div className={slotPanel} style={{ ...slotBg, left: '74%', top: '27%', width: '27%', height: '33cqh', transform: 'translate(-50%,-50%)' }}>
           <div className="center-box font-black text-[2.7cqh] pb-[0.6cqh] gap-[0.5cqw]"><Sprite src={SPRITE.trophy} className="w-[3.4cqh] h-[3.4cqh]" />{t.gameBests}</div>
           {!data ? <p className="center-box font-bold text-[2.5cqh]">{t.loading}</p> : (
-            <ul className="w-full space-y-[0.35cqh] font-bold text-[2.3cqh]">
+            <ul className="w-full space-y-[0.35cqh] font-bold text-[2.2cqh] pr-[0.8cqw]">
               {GAME_KEYS.map((key) => (
                 <li key={key} className="flex justify-between gap-[0.6cqw]">
                   <span className="truncate">{GAMES[key].name[lang]}</span>
@@ -128,7 +129,8 @@ export default function RecordsPage() {
             </ul>
           )}
         </div>
-        <div className={slotPanel} style={{ left: '45.5%', top: '56%', width: '27%', height: '19cqh', transform: 'translate(-50%,-50%)' }}>
+        <div className={slotPanel} style={{ ...slotBg, left: '45.5%', top: '56%', width: '27%', height: '19cqh', transform: 'translate(-50%,-50%)' }}>
+          <div className="center-box font-black text-[2.6cqh] pb-[0.5cqh] gap-[0.5cqw]"><Sprite src={SPRITE.star} className="w-[3.2cqh] h-[3.2cqh]" />{t.mission}</div>
           {student && data?.missions?.length ? (
             <ul className="w-full space-y-[0.5cqh] font-bold text-[2.2cqh]">
               {data.missions.map((m) => (
@@ -138,9 +140,9 @@ export default function RecordsPage() {
                 </li>
               ))}
             </ul>
-          ) : <p className="center-box font-bold text-[2.5cqh] leading-snug">{!data ? t.loading : t.mission}</p>}
+          ) : <p className="center-box font-bold text-[2.4cqh] leading-snug break-keep">{!data ? t.loading : t.noRecords}</p>}
         </div>
-        <div className={slotPanel} style={{ left: '74%', top: '56%', width: '27%', height: '19cqh', transform: 'translate(-50%,-50%)' }}>
+        <div className={slotPanel} style={{ ...slotBg, left: '74%', top: '56%', width: '27%', height: '19cqh', transform: 'translate(-50%,-50%)' }}>
           {student ? (
             <div className="flex flex-col items-center gap-[0.7cqh] w-full">
               <button onClick={() => setShowPicker((v) => !v)} className="game-btn compact w-[16cqw] text-[2.3cqh]">{t.changeAvatar}</button>
@@ -150,10 +152,13 @@ export default function RecordsPage() {
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); }} />
             </div>
           ) : (
-            <p className="center-box font-bold text-[2.5cqh] leading-snug">{!data ? t.loading : t.recentRecords}</p>
+            <div className="center-box flex-col gap-[0.6cqh]">
+              <div className="center-box font-black text-[2.6cqh]">{t.recentRecords}</div>
+              <p className="center-box font-bold text-[2.4cqh] leading-snug break-keep">{!data ? t.loading : t.noRecords}</p>
+            </div>
           )}
         </div>
-        <div className={slotPanel} style={{ left: '59.8%', top: '79%', width: '56%', height: '20cqh', transform: 'translate(-50%,-50%)' }}>
+        <div className={slotPanel} style={{ ...slotBg, left: '59.8%', top: '79%', width: '56%', height: '20cqh', transform: 'translate(-50%,-50%)' }}>
           {!data ? <p className="center-box font-bold text-[2.6cqh]">{t.loading}</p>
             : student ? (
               (data.recentTyping?.length ?? 0) > 0 ? (
@@ -173,7 +178,7 @@ export default function RecordsPage() {
               ) : <p className="center-box font-bold text-[2.6cqh]">{message || t.noRecords}</p>
             ) : (
               <div className="center-box flex-col gap-[0.8cqh]">
-                <p className="center-box font-black text-[2.6cqh] leading-snug">{t.guestNotice}</p>
+                <p className="center-box font-black text-[2.5cqh] leading-snug break-keep px-[1cqw]">{t.guestNotice}</p>
                 <Link href="/login" className="game-btn primary w-[15cqw] text-[2.5cqh]">{t.loginButton}</Link>
               </div>
             )}

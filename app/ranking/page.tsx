@@ -65,29 +65,30 @@ export default function RankingPage() {
     <Stage bg={UI_ASSETS.leaderboard}>
       <div className="relative h-full">
         {/* 배경 보드 상단 칸 3개: 트로피 / 제목 / 실시간 상태 */}
-        <span className="absolute center-box" style={{ left: '35%', top: '11%', transform: 'translate(-50%,-50%)' }}>
+        <span className="absolute center-box" style={{ left: '34%', top: '10.6%', transform: 'translate(-50%,-50%)', zIndex: 20 }}>
           <Sprite src={SPRITE.trophy} className="w-[4.6cqh] h-[4.6cqh]" />
         </span>
-        <h2 className="absolute center-box font-black text-[#5a4632] text-[3.4cqh] whitespace-nowrap overflow-hidden"
-          style={{ left: '50%', top: '11%', width: '13%', transform: 'translate(-50%,-50%)' }}>
+        <h2 className="absolute center-box font-black text-[#5a4632] text-[3.2cqh] whitespace-nowrap overflow-hidden z-20"
+          style={{ left: '50.5%', top: '10.6%', width: '14.5%', transform: 'translate(-50%,-50%)' }}>
           {t.ranking}
         </h2>
-        <span className="absolute center-box font-black text-[#5a4632] text-[2.1cqh] whitespace-nowrap overflow-hidden gap-[0.4cqw]"
-          style={{ left: '65%', top: '11%', width: '13%', transform: 'translate(-50%,-50%)' }}>
-          <Sprite src={live === 'live' ? SPRITE.check : SPRITE.loading} className={`w-[2.6cqh] h-[2.6cqh] shrink-0 ${live === 'live' ? '' : 'veil-spinner'}`} />
+        <span className="absolute center-box font-black text-[#5a4632] text-[1.8cqh] whitespace-nowrap overflow-hidden gap-[0.3cqw] z-20"
+          style={{ left: '66.5%', top: '10.6%', width: '13.5%', transform: 'translate(-50%,-50%)' }}>
+          <Sprite src={live === 'live' ? SPRITE.check : SPRITE.loading} className={`w-[2.2cqh] h-[2.2cqh] shrink-0 ${live === 'live' ? '' : 'veil-spinner'}`} />
           {live === 'live' ? t.liveRanking : live === 'polling' ? t.pollingRanking : t.loading}
         </span>
         {/* 게임 탭: 보드 너비 안에 한 줄로 */}
-        <div className="absolute left-1/2 top-[4.6%] -translate-x-1/2 -translate-y-1/2 flex justify-center gap-[0.5cqw] w-[88%] z-20">
+        <div className="absolute left-1/2 top-[3.4%] -translate-x-1/2 -translate-y-1/2 flex justify-center gap-[0.4cqw] w-[76%] z-20">
           {GAME_KEYS.map((key) => (
             <button key={key} onClick={() => setGame(key)}
-              className={`game-btn compact w-[11.8cqw] shrink-0 ${game === key ? 'primary' : ''} text-[2.1cqh] overflow-hidden`}>
+              className={`game-btn compact flex-1 min-w-0 ${game === key ? 'primary' : ''} text-[1.75cqh] leading-tight whitespace-normal break-keep overflow-hidden`}
+              style={{ height: '5.6cqh', padding: '0 .2em' }}>
               {GAMES[key].name[lang]}
             </button>
           ))}
         </div>
         {!loaded || rows.length === 0 ? (
-          <div className="panel absolute left-1/2 top-[49%] -translate-x-1/2 -translate-y-1/2 w-[42%] h-[52cqh] center-box flex-col gap-[1.2cqh] z-20 px-[2cqw]">
+          <div className="panel absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-[52.5%] h-[70cqh] center-box flex-col gap-[1.2cqh] z-20 px-[2cqw]">
             <Sprite src={loaded ? SPRITE.trophy : SPRITE.loading} className={`w-[8cqh] h-[8cqh] ${loaded ? '' : 'veil-spinner'}`} />
             <p className="center-box font-black text-[#5a4632] text-[3cqh] leading-snug">
               {!loaded ? t.loading : loadError ? t.errGeneric : t.noRanking}
@@ -95,8 +96,8 @@ export default function RankingPage() {
           </div>
         ) : rows.slice(0, 6).map((row, i) => (
           <div key={`${row.student_name}-${i}`} className="absolute flex items-center font-black text-[#4a3a26] text-[2.9cqh]"
-            style={{ left: '50%', top: `${21.5 + i * 11.1}%`, transform: 'translate(-50%,-50%)', width: '46%' }}>
-            <span className="center-box shrink-0" style={{ width: '17%' }}>
+            style={{ left: '50%', top: `${21 + i * 10.9}%`, transform: 'translate(-50%,-50%)', width: '50%' }}>
+            <span className="center-box shrink-0" style={{ width: '21%' }}>
               <AvatarImage id={row.avatar_id} className="w-[6.4cqh] h-[6.4cqh]" />
             </span>
             <span className="flex-1 truncate center-box" style={{ justifyContent: 'flex-start', paddingLeft: '1cqw' }}>{row.student_name}</span>
