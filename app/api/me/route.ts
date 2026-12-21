@@ -1,0 +1,55 @@
+import { NextResponse } from 'next/server';
+import { getServerSupabase } from '@/lib/supabase/server';
+import { getSessionStudentId } from '@/lib/session';
+import { getMissions } from '@/lib/missions';
+import { FREE_AVATAR_IDS } from '@/lib/avatars';
+import { apiError } from '@/lib/api';
+
+/** 내 기록 화면 데이터: 프로필, 해금 아바타, 미션, 타자 분석, 게임별 최고 점수 */
+export async function GET() {
+  try {
+    const studentId = await getSessionStudentId();
+    if (!studentId) return NextResponse.json({ guest: true });
+    const supabase = getServerSupabase();
+    const [studentRes, unlockRes, typingRes, scoresRes, missions] = await Promise.all([
+      supabase.from('students').select('id, class_id, name, avatar_id, level, coins').eq('id', studentId).single(),
+      supabase.from('avatar_unlocks').select('avatar_id').eq('student_id', studentId),
+      supabase.from('typing_records')
+        .select('mode, language, wpm, accuracy, duration_sec, created_at')
+        .eq('student_id', studentId).order('created_at', { ascending: false }).limit(50),
+      supabase.from('game_scores')
+        .select('game_key, score, correct_count, max_combo, created_at')
+        .eq('student_id', studentId).eq('is_hidden', false)
+        .order('created_at', { ascending: false }).limit(200),
+      getMissions(supabase, studentId),
+    ]);
+    if (studentRes.error) throw studentRes.error;
+    let photoUrl: string | null = null;
+    const photo = await supabase.from('students').select('profile_photo_url').eq('id', studentId).single();
+    if (!photo.error) photoUrl = (photo.data as { profile_photo_url?: string | null }).profile_photo_url ?? null;
+
+    const typing = typingRes.data ?? [];
+    const scores = scoresRes.data ?? [];
+    const bestByGame: Record<string, number> = {};
+    for (const s of scores) bestByGame[s.game_key] = Math.max(bestByGame[s.game_key] ?? 0, s.score);
+    const avg = (rows: number[]) => (rows.length ? Math.round((rows.reduce((a, b) => a + b, 0) / rows.length) * 10) / 10 : 0);
+
+    return NextResponse.json({
+      guest: false,
+      student: { ...studentRes.data, profile_photo_url: photoUrl },
+      unlockedAvatars: [...new Set([...FREE_AVATAR_IDS, ...(unlockRes.data ?? []).map((r) => r.avatar_id)])],
+      missions,
+      typingSummary: {
+        count: typing.length,
+        avgSpeed: avg(typing.map((r) => Number(r.wpm))),
+        bestSpeed: typing.length ? Math.max(...typing.map((r) => Number(r.wpm))) : 0,
+        avgAccuracy: avg(typing.map((r) => Number(r.accuracy))),
+      },
+      recentTyping: typing.slice(0, 10),
+      gameSummary: { totalGames: scores.length, bestByGame },
+      recentScores: scores.slice(0, 10),
+    });
+  } catch (error) {
+    return apiError(error);
+  }
+}

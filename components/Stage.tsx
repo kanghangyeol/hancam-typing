@@ -29,7 +29,7 @@ export function Stage({ bg, children, showTopBar = true }: {
               </div>
             </div>
           )}
-          <div className="flex-1 min-h-0">{children}</div>
+          <div className="flex-1 min-h-0 page-in">{children}</div>
         </div>
       </div>
     </div>

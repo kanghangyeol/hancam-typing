@@ -1,4 +1,5 @@
 import type { Lang } from './i18n';
+import { PHOTO_WORDS } from './photos';
 
 export const GAME_KEYS = [
   'photo_quiz', 'archery', 'monkey_coconut', 'soccer',
@@ -31,27 +32,13 @@ export const GAMES: Record<GameKey, { bg: string; name: Record<Lang, string>; mo
   red_light_green_light: { bg: '/ui/red_light_green_light.webp', mode: 'type', name: { ko: '무궁화꽃이 피었습니다', km: 'ផ្កាបានរីកហើយ', en: 'Red Light Green Light' } },
 };
 
-/** 캄보디아 초등학생 수준 단어 (사진 게임 보기와 타이핑 게임 공용) */
-export const WORDS: { emoji: string; ko: string; km: string; en: string }[] = [
-  { emoji: '🍎', ko: '사과', km: 'ប៉ោម', en: 'apple' },
-  { emoji: '🍌', ko: '바나나', km: 'ចេក', en: 'banana' },
-  { emoji: '🥥', ko: '코코넛', km: 'ដូង', en: 'coconut' },
-  { emoji: '🐶', ko: '강아지', km: 'ឆ្កែ', en: 'dog' },
-  { emoji: '🐱', ko: '고양이', km: 'ឆ្មា', en: 'cat' },
-  { emoji: '🐘', ko: '코끼리', km: 'ដំរី', en: 'elephant' },
-  { emoji: '🐵', ko: '원숭이', km: 'ស្វា', en: 'monkey' },
-  { emoji: '🌴', ko: '야자수', km: 'ដើមត្នោត', en: 'palm' },
-  { emoji: '🌸', ko: '꽃', km: 'ផ្កា', en: 'flower' },
-  { emoji: '☀️', ko: '태양', km: 'ព្រះអាទិត្យ', en: 'sun' },
-  { emoji: '🌙', ko: '달', km: 'ព្រះចន្ទ', en: 'moon' },
-  { emoji: '⭐', ko: '별', km: 'ផ្កាយ', en: 'star' },
-  { emoji: '🏫', ko: '학교', km: 'សាលា', en: 'school' },
-  { emoji: '📚', ko: '책', km: 'សៀវភៅ', en: 'book' },
-  { emoji: '✏️', ko: '연필', km: 'ខ្មៅដៃ', en: 'pencil' },
-  { emoji: '⚽', ko: '축구공', km: 'បាល់ទាត់', en: 'ball' },
-  { emoji: '🚲', ko: '자전거', km: 'កង់', en: 'bicycle' },
-  { emoji: '🏠', ko: '집', km: 'ផ្ទះ', en: 'house' },
-  { emoji: '💧', ko: '물', km: 'ទឹក', en: 'water' },
-  { emoji: '🍚', ko: '밥', km: 'បាយ', en: 'rice' },
-];
-export const AVATARS = ['🐵', '🐘', '🐱', '🐶', '🐰', '🐼', '🌸', '🥥', '🌴', '⚽', '🦋', '🐢'];
+/** 캄보디아 초등학생 수준 단어 33개 (사진 게임 보기와 타이핑 게임 공용) */
+const EMOJI: Record<string, string> = {
+  cat: '🐱', dog: '🐶', elephant: '🐘', panda: '🐼', owl: '🦉', monkey: '🐵', fish: '🐟', rabbit: '🐰',
+  apple: '🍎', banana: '🍌', mango: '🥭', coconut: '🥥', bread: '🍞', egg: '🥚', orange: '🍊', strawberry: '🍓',
+  pencil: '✏️', ball: '⚽', clock: '🕐', umbrella: '☂️', camera: '📷', chair: '🪑', book: '📚',
+  tuktuk: '🛺', bus: '🚌', airplane: '✈️', bicycle: '🚲', boat: '⛵',
+  lotus: '🪷', palm: '🌴', mountain: '⛰️', beach: '🏖️', angkor: '🛕',
+};
+export const WORDS = PHOTO_WORDS.map((w) => ({ ...w, emoji: EMOJI[w.key] ?? '⭐' }));
+export type Word = (typeof WORDS)[number];

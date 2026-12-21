@@ -15,3 +15,55 @@ button, input, select { font: inherit; }
 .game-btn.primary { background: linear-gradient(#ffd968, #f2a93b); }
 .panel { background: rgba(255,248,225,.94); border: 4px solid #6b4a2b; border-radius: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
 .title-shadow { text-shadow: 3px 3px 0 rgba(0,0,0,.35); }
+
+/* 화면 전환 */
+@keyframes pageIn { from { opacity: 0; transform: translateY(14px) scale(.995); } to { opacity: 1; transform: none; } }
+.page-in { animation: pageIn .35s ease both; }
+
+/* 투사체: 왼쪽에서 목표 쪽으로 포물선 이동 */
+@keyframes projectileArc {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  55% { transform: translate(26vw, -16vh) rotate(200deg); opacity: 1; }
+  100% { transform: translate(46vw, -4vh) rotate(360deg); opacity: 0; }
+}
+.projectile { position: absolute; left: 8%; bottom: 30%; font-size: clamp(30px,4.5vw,56px); pointer-events: none; z-index: 20; animation: projectileArc .75s ease-in both; }
+@keyframes projectileStraight {
+  0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(48vw,-10vh) rotate(25deg); opacity: 0; }
+}
+.projectile-straight { animation-name: projectileStraight; animation-duration: .5s; }
+
+/* 골키퍼 다이빙 */
+@keyframes keeperDive { 0% { transform: translateX(0) rotate(0); } 45% { transform: translateX(-90px) rotate(-55deg); } 100% { transform: translateX(-90px) rotate(-55deg); } }
+.keeper-dive { animation: keeperDive .7s ease both; }
+@keyframes keeperStay { 0%,100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+.keeper-idle { animation: keeperStay 1.2s ease-in-out infinite; }
+
+/* 원숭이 표정/움직임 */
+@keyframes monkeyBounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-18px) rotate(-4deg); } }
+.monkey-happy { animation: monkeyBounce .6s ease both; }
+@keyframes monkeyShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.monkey-surprised { animation: monkeyShake .45s ease both; }
+.monkey-wrap { transition: transform .6s ease; }
+
+/* 콤보 피버 */
+@keyframes feverPulse { 0%,100% { transform: scale(1); filter: hue-rotate(0deg); } 50% { transform: scale(1.06); filter: hue-rotate(40deg); } }
+.fever { animation: feverPulse .5s ease-in-out infinite; background: linear-gradient(90deg,#ff8a00,#ff3d7f,#7c4dff) !important; color: #fff !important; }
+@keyframes feverGlow { 0%,100% { box-shadow: inset 0 0 0 0 rgba(255,120,0,0); } 50% { box-shadow: inset 0 0 90px 12px rgba(255,120,0,.55); } }
+.fever-stage { animation: feverGlow .8s ease-in-out infinite; }
+
+/* 별 등급 */
+@keyframes starPop { 0% { transform: scale(0) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.35) rotate(8deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.star-pop { display: inline-block; animation: starPop .55s ease both; }
+
+/* 화살 게임 움직이는 단어 박스 */
+@keyframes targetMove { 0%,100% { transform: translateX(-46px); } 50% { transform: translateX(46px); } }
+.target-move { animation: targetMove 2.2s ease-in-out infinite; }
+
+/* 배구 공 랠리 */
+@keyframes ballRally { 0%,100% { transform: translate(-120px, 10px); } 50% { transform: translate(120px, -52px); } }
+.ball-rally { animation: ballRally 1.1s ease-in-out infinite; }
+
+/* 무궁화꽃 인형 */
+@keyframes dollTurn { 0% { transform: rotateY(0); } 100% { transform: rotateY(180deg); } }
+.doll-turn { animation: dollTurn .4s ease both; }

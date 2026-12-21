@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as { studentId?: string; pin?: string };
     if (!body.studentId || !isValidPin(body.pin)) {
-      return NextResponse.json({ error: '학생과 PIN을 확인해 주세요.' }, { status: 400 });
+      return NextResponse.json({ error: '학생과 PIN을 확인해 주세요.', code: 'pin_format' }, { status: 400 });
     }
     const supabase = getServerSupabase();
     const { data, error } = await supabase
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
       .eq('id', body.studentId)
       .single();
     if (error || !data || !data.is_active || !verifyPin(body.pin, data.pin_hash)) {
-      return NextResponse.json({ error: 'PIN이 맞지 않습니다.' }, { status: 401 });
+      return NextResponse.json({ error: 'PIN이 맞지 않습니다.', code: 'pin_wrong' }, { status: 401 });
     }
     await supabase.from('students').update({ last_login_at: new Date().toISOString() }).eq('id', data.id);
     await setSession(data.id);

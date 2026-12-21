@@ -177,3 +177,26 @@ grant select on public.game_rankings to anon, authenticated;
 insert into public.classes (name, sort_order) values
   ('1반', 1), ('2반', 2), ('3반', 3)
 on conflict (name) do nothing;
+
+-- ============================================================
+-- 추가 기능용 (2026-12-21)
+-- ============================================================
+-- 프로필 사진 URL
+alter table public.students add column if not exists profile_photo_url text;
+
+-- 실시간 랭킹: game_scores 변경을 Realtime으로 방송합니다.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'game_scores'
+  ) then
+    alter publication supabase_realtime add table public.game_scores;
+  end if;
+end $$;
+
+-- 프로필 사진 Storage 버킷 (공개 읽기).
+-- 아래 두 줄의 주석을 풀고 실행하거나, 대시보드 Storage에서
+-- 'profile-photos' 버킷을 Public으로 만들어도 됩니다.
+-- insert into storage.buckets (id, name, public) values ('profile-photos', 'profile-photos', true)
+-- on conflict (id) do nothing;

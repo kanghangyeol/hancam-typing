@@ -23,6 +23,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon public key>
 # 서버 전용. 절대 NEXT_PUBLIC_ 접두사를 붙이지 마세요.
 SUPABASE_SERVICE_ROLE_KEY=<service_role key>
+# 운영자 화면(/admin) 비밀번호 (서버 전용)
+ADMIN_PASSWORD=<관리자 비밀번호>
 ```
 
 ## 로컬 실행과 배포
@@ -34,9 +36,9 @@ npm run dev                  # http://localhost:3000
 npm run build                # 배포 전 빌드 확인
 ```
 
-Vercel에서는 이 레포를 Import하고 환경변수 3개
+Vercel에서는 이 레포를 Import하고 환경변수 4개
 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`)를 넣으면 배포됩니다.
+`SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`)를 넣으면 배포됩니다.
 장면 이미지는 [`public/ui/README.md`](public/ui/README.md) 표대로
 `public/ui/`에 넣고 커밋해야 배포 화면에 보입니다.
 
@@ -46,3 +48,19 @@ Vercel에서는 이 레포를 Import하고 환경변수 3개
 - 가입, PIN 검증, 점수 저장은 서버 API Route가 service_role 키로 수행합니다.
 - 브라우저(anon 키)는 반 목록, 학생 명단 뷰, 랭킹 뷰만 읽을 수 있습니다.
 - `service_role` 키는 코드와 Git에 올리지 않습니다.
+
+## 운영자 화면과 추가 설정
+
+- 운영자 화면은 `/admin` 입니다. `ADMIN_PASSWORD` 환경변수가 없으면
+  설정 안내 화면이 나옵니다. 학생 관리(PIN 초기화·비활성화·소프트 삭제),
+  반 관리, 랭킹 점수 숨기기/삭제를 할 수 있고 모든 작업은 감사 로그에 남습니다.
+- 실시간 랭킹은 Supabase Realtime 구독으로 동작합니다.
+  `supabase/schema.sql`을 다시 실행하면 `game_scores`가 Realtime 발행에
+  등록되고 프로필 사진 컬럼이 추가됩니다. 구독이 실패하면 화면이
+  자동으로 폴링으로 전환됩니다.
+- 프로필 사진은 Storage 버킷 `profile-photos`(Public)가 필요합니다.
+  대시보드 Storage에서 만들거나 schema.sql 하단 주석의 SQL을 실행하세요.
+  버킷이 없으면 업로드 시 안내 메시지가 나옵니다.
+- 사진 단어 게임의 사진 출처·라이선스는 `public/photo-credits.json`에 있습니다.
+- 코인 보상·아바타 가격·미션 목표·별 기준 같은 정책 숫자는
+  `lib/policy.ts`와 `lib/avatars.ts`에 가안으로 모아뒀습니다.

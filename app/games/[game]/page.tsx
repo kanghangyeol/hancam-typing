@@ -3,99 +3,248 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
-import { GAMES, WORDS, type GameKey } from '@/lib/games';
+import { MazeGame } from '@/components/MazeGame';
+import { GAMES, WORDS, type GameKey, type Word } from '@/lib/games';
+import { POLICY, starsForScore } from '@/lib/policy';
 
-const DURATION = 60;
-const pick = () => WORDS[Math.floor(Math.random() * WORDS.length)];
+const DURATION = POLICY.gameDurationSec;
+const pick = (prev?: Word) => {
+  let next = WORDS[Math.floor(Math.random() * WORDS.length)];
+  while (prev && next.key === prev.key) next = WORDS[Math.floor(Math.random() * WORDS.length)];
+  return next;
+};
+
+const PROJECTILE: Partial<Record<GameKey, { emoji: string; straight?: boolean }>> = {
+  monkey_coconut: { emoji: '🥥' },
+  archery: { emoji: '🏹', straight: true },
+  soccer: { emoji: '⚽' },
+  volleyball: { emoji: '🏐' },
+};
 
 export default function GamePage() {
   const params = useParams<{ game: string }>();
   const key = (params.game in GAMES ? params.game : 'monkey_coconut') as GameKey;
   const game = GAMES[key];
   const { lang, t } = useLang();
-  const [word, setWord] = useState(pick);
+  const [word, setWord] = useState<Word>(() => pick());
   const [input, setInput] = useState('');
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
   const [correct, setCorrect] = useState(0);
-  const [time, setTime] = useState(DURATION);
+  const [level, setLevel] = useState(1);
+  const [time, setTime] = useState<number>(DURATION);
   const [playing, setPlaying] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [saveNote, setSaveNote] = useState('');
+  const [shot, setShot] = useState(0);
+  const [lastOk, setLastOk] = useState<boolean | null>(null);
+  const [dollWatching, setDollWatching] = useState(false);
   const savedRef = useRef(false);
+  const stateRef = useRef({ score, correct, maxCombo, level });
+  stateRef.current = { score, correct, maxCombo, level };
 
   const choices = useMemo(() => {
-    const others = WORDS.filter((w) => w.en !== word.en).sort(() => Math.random() - 0.5).slice(0, 3);
+    const sameCategory = WORDS.filter((w) => w.key !== word.key && w.category === word.category);
+    const pool = sameCategory.length >= 3 ? sameCategory : WORDS.filter((w) => w.key !== word.key);
+    const others = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
     return [...others, word].sort(() => Math.random() - 0.5);
   }, [word]);
 
-  const finish = useCallback(async () => {
-    setPlaying(false);
-    if (savedRef.current || score === 0) return;
+  const saveScore = useCallback(async (finalScore: number, finalCorrect: number, finalCombo: number, finalLevel: number) => {
+    if (savedRef.current) return;
     savedRef.current = true;
-    // 게스트(401)면 조용히 넘어갑니다. 기록은 로그인 학생만 저장됩니다.
-    await fetch('/api/scores', {
+    if (finalScore <= 0) return;
+    const res = await fetch('/api/scores', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ gameKey: key, language: lang, score, correctCount: correct, maxCombo, durationSec: DURATION }),
-    }).catch(() => {});
-  }, [key, lang, score, correct, maxCombo]);
+      body: JSON.stringify({
+        gameKey: key, language: lang, score: finalScore,
+        correctCount: finalCorrect, maxCombo: finalCombo,
+        levelReached: finalLevel, durationSec: DURATION,
+      }),
+    }).catch(() => null);
+    if (res?.ok) {
+      const data = (await res.json().catch(() => ({}))) as { rewardCoins?: number };
+      setSaveNote(`${t.scoreSaved}${data.rewardCoins ? ` · 🪙 +${data.rewardCoins} ${t.coinsEarned}` : ''}`);
+    } else if (res?.status === 401) {
+      setSaveNote(t.guestScoreNotSaved);
+    }
+  }, [key, lang, t]);
+
+  const finish = useCallback(() => {
+    setPlaying(false);
+    const s = stateRef.current;
+    void saveScore(s.score, s.correct, s.maxCombo, s.level);
+  }, [saveScore]);
 
   useEffect(() => {
-    if (!playing) return;
-    if (time <= 0) { void finish(); return; }
+    if (!playing || key === 'maze') return;
+    if (time <= 0) { finish(); return; }
     const id = setTimeout(() => setTime((v) => v - 1), 1000);
     return () => clearTimeout(id);
-  }, [playing, time, finish]);
+  }, [playing, time, finish, key]);
+
+  // 무궁화꽃: 인형이 주기적으로 돌아봅니다.
+  useEffect(() => {
+    if (!playing || key !== 'red_light_green_light') return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const cycle = (watching: boolean) => {
+      if (!alive) return;
+      setDollWatching(watching);
+      timer = setTimeout(() => cycle(!watching), watching ? 1800 : 2600 + Math.random() * 1600);
+    };
+    cycle(false);
+    return () => { alive = false; clearTimeout(timer); setDollWatching(false); };
+  }, [playing, key]);
 
   const start = () => {
-    setScore(0); setCombo(0); setMaxCombo(0); setCorrect(0);
-    setTime(DURATION); setInput(''); setWord(pick()); savedRef.current = false; setPlaying(true);
+    setScore(0); setCombo(0); setMaxCombo(0); setCorrect(0); setLevel(1);
+    setTime(DURATION); setInput(''); setWord(pick()); setFeedback(''); setSaveNote('');
+    setLastOk(null); savedRef.current = false; setPlaying(true);
   };
+
   const hit = (ok: boolean) => {
+    if (!playing) return;
+    if (key === 'red_light_green_light' && dollWatching) {
+      setCombo(0); setLastOk(false);
+      setFeedback(`🚫 ${t.dollWatching}`);
+      setInput('');
+      return;
+    }
+    setLastOk(ok);
     if (ok) {
       const nextCombo = combo + 1;
-      setCombo(nextCombo); setMaxCombo((m) => Math.max(m, nextCombo));
-      setScore((s) => s + 100 + nextCombo * 10); setCorrect((c) => c + 1);
-      setFeedback(`⭐ ${t.correct}`); setWord(pick());
+      const nextCorrect = correct + 1;
+      const nextLevel = 1 + Math.floor(nextCorrect / 5);
+      setCombo(nextCombo);
+      setMaxCombo((m) => Math.max(m, nextCombo));
+      setCorrect(nextCorrect);
+      if (nextLevel > level) setFeedback(`🎉 ${t.levelUp} ${nextLevel}`);
+      else if (key === 'monkey_coconut') setFeedback(`🐵 ${t.monkeyHappy}`);
+      else if (key === 'soccer') setFeedback(`⚽ ${t.goal}`);
+      else setFeedback(`⭐ ${t.correct}`);
+      setLevel(nextLevel);
+      setScore((s) => s + (100 + nextCombo * 10) * nextLevel);
+      setShot((n) => n + 1);
+      setWord((w) => pick(w));
     } else {
-      setCombo(0); setFeedback(`💦 ${t.wrong}`);
+      setCombo(0);
+      setFeedback(key === 'soccer' ? `🧤 ${t.saved}` : `💦 ${t.wrong}`);
     }
     setInput('');
   };
 
+  if (key === 'maze') {
+    return (
+      <Stage bg={game.bg}>
+        <MazeGame onFinish={(s, c, comboMax) => void saveScore(s, c, comboMax, 1)} />
+        {saveNote && (
+          <div className="absolute bottom-[2%] left-0 right-0 center-box">
+            <span className="panel px-4 py-1 font-bold">{saveNote}</span>
+          </div>
+        )}
+      </Stage>
+    );
+  }
+
+  const fever = combo >= POLICY.feverCombo;
+  const projectile = PROJECTILE[key];
+  const monkeyFace = lastOk === null ? '🐵' : lastOk ? (fever ? '🤩' : '😄') : '😮';
+  const monkeyDrop = Math.min(correct, 8) * 14; // 맞힐수록 원숭이가 한 칸씩 내려옵니다
+
   return (
     <Stage bg={game.bg}>
-      <div className="h-full flex flex-col items-center justify-between px-[16%] py-[2%]">
-        <div className="panel center-box gap-6 px-6 py-2 font-black text-[clamp(16px,2.2vw,26px)]">
-          <span>❤️❤️❤️</span><span>{t.score} {score}</span>
-          <span>{t.combo} ×{combo}</span><span>⏰ {time}</span>
+      <div className={`h-full flex flex-col items-center justify-between px-[14%] py-[1.5%] relative ${fever ? 'fever-stage' : ''}`}>
+        {shot > 0 && projectile && (
+          <span key={shot} className={`projectile ${projectile.straight ? 'projectile-straight' : ''}`} aria-hidden>
+            {projectile.emoji}
+          </span>
+        )}
+        <div className={`panel center-box gap-5 px-6 py-2 font-black text-[clamp(15px,2vw,24px)] ${fever ? 'fever' : ''}`}>
+          <span>{t.score} {score}</span>
+          <span>{t.combo} ×{combo}{fever ? ` 🔥 ${t.fever}` : ''}</span>
+          <span>{t.level} {level}</span>
+          <span>⏰ {time}</span>
         </div>
-        <div className="flex flex-col items-center gap-3 w-full">
-          <div className="center-box title-shadow text-white font-black text-[clamp(22px,3.4vw,40px)]">{game.name[lang]}</div>
+
+        <div className="flex flex-col items-center gap-2 w-full min-h-0">
+          <div className="center-box title-shadow text-white font-black text-[clamp(20px,3vw,36px)]">
+            {game.name[lang]}
+          </div>
+
+          {key === 'monkey_coconut' && (
+            <div className="monkey-wrap text-[clamp(40px,6vw,72px)] leading-none"
+              style={{ transform: `translateY(${monkeyDrop}px)` }}>
+              <span className={lastOk === null ? '' : lastOk ? 'monkey-happy inline-block' : 'monkey-surprised inline-block'}>
+                {monkeyFace}
+              </span>
+            </div>
+          )}
+          {key === 'soccer' && (
+            <div className="flex items-end gap-8 text-[clamp(36px,5.4vw,64px)] leading-none">
+              <span>🥅</span>
+              <span className={lastOk === false ? 'keeper-dive inline-block' : 'keeper-idle inline-block'}>🧤</span>
+            </div>
+          )}
+          {key === 'volleyball' && (
+            <div className="text-[clamp(34px,5vw,58px)] leading-none"><span className="ball-rally inline-block">🏐</span></div>
+          )}
+          {key === 'red_light_green_light' && playing && (
+            <div className={`panel center-box px-5 py-1 font-black ${dollWatching ? 'bg-red-300' : 'bg-green-300'}`}>
+              <span className={`inline-block text-3xl ${dollWatching ? 'doll-turn' : ''}`}>👧</span>
+              {dollWatching ? t.redLight : t.greenLight}
+            </div>
+          )}
+
           {playing ? (
             <>
-              <div className="panel center-box px-8 py-3 text-[clamp(28px,4.4vw,54px)] font-black">
-                {game.mode === 'choice' ? word.emoji : word[lang]}
-              </div>
-              <div className="center-box text-white font-bold title-shadow h-7">{feedback}</div>
               {game.mode === 'choice' ? (
-                <div className="grid grid-cols-2 gap-3 w-full">
-                  {choices.map((c) => (
-                    <button key={c.en} className="game-btn text-[clamp(18px,2.6vw,30px)]"
-                      onClick={() => hit(c.en === word.en)}>{c[lang]}</button>
-                  ))}
-                </div>
+                <>
+                  <div className="panel p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={word.photo} alt="" className="h-[26vh] w-auto max-w-[60vw] object-cover rounded-lg" />
+                    <div className="center-box text-[11px] opacity-70 pt-1">
+                      {t.photoCredit}: {word.creditTitle.replace('File:', '')} · {word.license}
+                    </div>
+                  </div>
+                  <div className="center-box text-white font-bold title-shadow">{t.chooseWord}</div>
+                  <div className="grid grid-cols-2 gap-2 w-full">
+                    {choices.map((c) => (
+                      <button key={c.key} className="game-btn text-[clamp(17px,2.4vw,28px)]"
+                        onClick={() => hit(c.key === word.key)}>{c[lang]}</button>
+                    ))}
+                  </div>
+                </>
               ) : (
-                <input autoFocus value={input} onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
-                  placeholder={t.typeWord}
-                  className="panel center-box w-full py-3 text-[clamp(20px,3vw,34px)] font-bold outline-none" />
+                <>
+                  <div className={`panel center-box px-8 py-3 text-[clamp(26px,4vw,48px)] font-black ${key === 'archery' ? 'target-move' : ''}`}>
+                    {key === 'archery' ? '🎯 ' : ''}{word[lang]}
+                  </div>
+                  <input autoFocus value={input} onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
+                    placeholder={t.typeWord}
+                    className="panel center-box w-full py-2 text-[clamp(19px,2.8vw,32px)] font-bold outline-none" />
+                </>
               )}
+              <div className="center-box text-white font-black title-shadow h-7">{feedback}</div>
             </>
           ) : (
-            <div className="flex flex-col items-center gap-3">
-              {time <= 0 && <div className="panel center-box px-8 py-3 font-black text-[clamp(20px,3vw,34px)]">{t.result}: {score}</div>}
-              <button onClick={start} className="game-btn primary text-[clamp(20px,3vw,34px)]">
+            <div className="flex flex-col items-center gap-2">
+              {time <= 0 && (
+                <div className="panel center-box flex-col px-8 py-3 font-black text-[clamp(19px,2.8vw,32px)]">
+                  <span>{t.result}: {score}</span>
+                  <span>
+                    {[0, 1, 2].map((i) => (
+                      <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.22}s` }}>
+                        {i < starsForScore(score) ? '⭐' : '☆'}
+                      </span>
+                    ))}
+                  </span>
+                  {saveNote && <span className="text-[clamp(13px,1.7vw,19px)]">{saveNote}</span>}
+                </div>
+              )}
+              <button onClick={start} className="game-btn primary text-[clamp(19px,2.8vw,32px)]">
                 {time <= 0 ? t.again : t.start}
               </button>
             </div>

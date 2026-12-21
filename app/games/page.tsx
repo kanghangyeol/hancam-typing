@@ -9,7 +9,7 @@ export default function GamesPage() {
   return (
     <Stage bg={UI_ASSETS.gameSelection}>
       <div className="h-full flex flex-col items-center justify-center gap-[2%] px-[6%]">
-        <h2 className="center-box title-shadow text-white font-black text-[clamp(24px,3.6vw,44px)]">{t.games}</h2>
+        <h2 className="center-box title-shadow text-white font-black text-[clamp(24px,3.6vw,44px)]">{t.chooseGame}</h2>
         <div className="grid grid-cols-4 gap-3 w-full">
           {GAME_KEYS.map((key) => (
             <Link key={key} href={`/games/${key}`} className="panel overflow-hidden block">
