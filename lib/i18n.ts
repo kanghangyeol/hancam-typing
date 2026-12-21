@@ -9,7 +9,7 @@ const ko = {
   title: '한캄타자연습',
   home: '홈', settings: '설정', practice: '타자 연습', games: '게임', ranking: '랭킹', records: '내 기록',
   name: '이름', className: '반', avatar: '아바타', pin: '숫자 4자리 PIN', signup: '가입하기', signupButton: '회원가입',
-  teamButton: '허니캄보 팀원 만나기', teamTitle: '허니캄보 팀을 소개해요', teamMembers: '단원', teamRole: { dad: '아빠', director: '단장', daughter: '딸', leader: '팀장', subLeader: '부팀장' }, login: '들어가기', loginButton: '로그인',
+  teamButton: '허니캄보 팀원 만나기', teamTitle: '허니캄보 팀을 소개합니다', teamMembers: '단원', teamRole: { dad: '아빠', director: '단장', daughter: '딸', leader: '팀장', subLeader: '부팀장' }, login: '들어가기', loginButton: '로그인',
   score: '점수', time: '시간', combo: '콤보', correct: '정답', wrong: '틀렸어요', start: '시작', again: '다시 하기',
   typeWord: '단어를 입력하세요', chooseWord: '맞는 단어를 고르세요', result: '결과', loading: '불러오는 중…',
   noRanking: '아직 기록이 없어요', 
