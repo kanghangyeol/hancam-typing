@@ -72,7 +72,7 @@ export function ResultScreen({ board, title, cleared, value, sub, stars, note, s
   const TOP = 6;
   const list = rows.slice(0, TOP);
   if (me && me.rank > TOP) list[TOP - 1] = me;
-  const place = { left: '64.4%', top: '85.9%', width: '23%', height: '10.6%' };
+  const place = { left: '64.9%', top: '87.4%', width: '23%', height: '10.6%' };
   const nextStyle = 'slot-btn text-[#5a3200] text-[3.4cqh] whitespace-nowrap';
   return (
     <Stage bg={UI_ASSETS.victory} variant="game" onBack={next.onClick}>
@@ -85,11 +85,11 @@ export function ResultScreen({ board, title, cleared, value, sub, stars, note, s
           </span>
         ))}
         <span className="title-pill absolute left-[13%] top-[14.5%] -translate-y-1/2 font-black text-[2.8cqh] whitespace-nowrap">{title}</span>
-        <div className="absolute left-1/2 top-[66.8%] -translate-x-1/2 -translate-y-1/2 center-box flex-col w-[40%] text-[#5a4632]">
+        <div className="absolute left-1/2 top-[67.8%] -translate-x-1/2 -translate-y-1/2 center-box flex-col w-[40%] text-[#5a4632]">
           <span className="font-black text-[4.8cqh] leading-tight whitespace-nowrap">{value}</span>
           <span className="font-bold text-[2.1cqh] whitespace-nowrap" style={{ lineHeight: 'var(--lh)' }}>{[sub, note].filter(Boolean).join(' · ')}</span>
         </div>
-        <button onClick={onAgain} className="slot-btn text-cream text-[3.6cqh] whitespace-nowrap" style={{ ...place, left: '35.2%' }}>{t.again}</button>
+        <button onClick={onAgain} className="slot-btn text-cream text-[3.6cqh] whitespace-nowrap" style={{ ...place, left: '35%' }}>{t.again}</button>
         {next.href
           ? <Link href={next.href} className={nextStyle} style={place}>{next.label}</Link>
           : <button onClick={next.onClick} className={nextStyle} style={place}>{next.label}</button>}

@@ -38,15 +38,15 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, title, variant 
 
   if (variant === 'overlay') {
     // 배경 pin_entry.webp(1280x721)의 슬롯 중심 좌표(%)에 맞춘 위치
-    const dotX = [41.8, 47.4, 53, 58.6];
-    const colX = [38.4, 50.2, 61.9];
-    const rowY = [38.6, 51.8, 65.2, 78.8];
+    const dotX = [41.7, 47.4, 53, 58.65];
+    const colX = [38.6, 50.4, 62.05];
+    const rowY = [39.2, 52.3, 65.5, 79];
     return (
       <div className="absolute inset-0" role="group" aria-label="PIN">
         {dotX.map((x, i) => (
           <span key={i} aria-hidden
             className={`absolute w-[4.6cqh] h-[4.6cqh] rounded-full ${i < value.length ? 'bg-[#6b4a2b]' : ''}`}
-            style={{ left: `${x}%`, top: '23.1%', transform: 'translate(-50%,-50%)' }} />
+            style={{ left: `${x}%`, top: '24.1%', transform: 'translate(-50%,-50%)' }} />
         ))}
         {keys.map((k, i) => (
           <button key={k} type="button" onClick={() => press(k)}

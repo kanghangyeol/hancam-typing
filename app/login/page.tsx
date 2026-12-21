@@ -9,6 +9,7 @@ import { UI_ASSETS } from '@/lib/games';
 import { AvatarImage, SPRITE, Sprite } from '@/components/Sprite';
 import { PinPad } from '@/components/PinPad';
 import { rememberMe } from '@/lib/me';
+import { img } from '@/lib/img';
 import { errorText } from '@/lib/i18n';
 
 type Student = { id: string; class_id: string | null; name: string; avatar_id: string; level: number };
@@ -28,6 +29,8 @@ function LoginInner() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    // 이름을 누르자마자 비밀번호 화면이 뜨게 배경을 미리 받아 둡니다
+    new Image().src = img(UI_ASSETS.pinEntry);
     fetch('/api/classes')
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { classes?: ClassRow[] } | null) => { if (d?.classes) setClasses(d.classes); })
@@ -69,7 +72,7 @@ function LoginInner() {
 
   if (selected) {
     return (
-      <Stage bg={UI_ASSETS.pinEntry} variant="pin" showTopBar={false}
+      <Stage key="pin" bg={UI_ASSETS.pinEntry} variant="pin" showTopBar={false}
         onBack={() => { setSelected(null); setPin(''); setMessage(''); }}>
         <div className="relative h-full">
           <div className="absolute left-[7.4%] top-[2.6%] z-30 flex items-center gap-[0.8cqw]">
