@@ -37,7 +37,7 @@ button, input, select { font: inherit; }
   border: solid transparent; border-width: 1.5cqh 1.17cqw; padding: 0 .75em; height: 5.4cqh; overflow: hidden;
   background-color: #8fa8c8; border-image-source: url('/sprites/button-light.webp'); border-image-slice: 52 72 fill; border-image-width: 1.5cqh 1.17cqw; border-image-repeat: stretch;
   filter: drop-shadow(0 .55cqh 0 rgba(24,44,66,.55)); }
-.game-btn:active { transform: translateY(.4cqh); filter: drop-shadow(0 .14cqh 0 rgba(24,44,66,.55)); }
+.game-btn:active { translate: 0 .4cqh; filter: drop-shadow(0 .14cqh 0 rgba(24,44,66,.55)); }
 .game-btn.primary { background-color: #3d4a6b; border-image-source: url('/sprites/button-dark.webp'); color: #fff8e1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.45); }
 .game-btn.compact { border-width: 1.1cqh .86cqw; border-image-width: 1.1cqh .86cqw; padding: 0 .55em; height: 4.6cqh; }
 /* 패널은 프레임 이미지를 늘리지 않고 단색+테두리로 그려 어떤 크기에서도 찌그러지지 않게 합니다. */
@@ -45,8 +45,8 @@ button, input, select { font: inherit; }
 .title-shadow { text-shadow: .42cqh .42cqh 0 rgba(0,0,0,.45); }
 
 /* 화면 전환 */
-@keyframes pageIn { from { opacity: 0; transform: translateY(1.9cqh) scale(.995); } to { opacity: 1; transform: none; } }
-.page-in { animation: pageIn .35s ease both; }
+@keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+.page-in { animation: pageIn .22s ease both; }
 
 /* 투사체: 왼쪽에서 목표 쪽으로 포물선 이동 */
 @keyframes projectileArc {
@@ -113,7 +113,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* 배경 장면 상단 HUD 슬롯(하트·코인·트로피·시계)에 실제 수치를 얹는 위치 */
 .hud-slot { position: absolute; top: 5.3%; transform: translate(-50%,-50%); z-index: 25; color: #fff; font-weight: 900; line-height: 1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; gap: .4cqw; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 /* 로딩: 배경·폰트가 준비될 때까지 단색+로고만 보여 중간 화면(빈 패널·이모지 폴백)을 숨깁니다 */
-.loading-veil { position: absolute; inset: 0; z-index: 60; background: #0d2b45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5cqh; transition: opacity .3s ease; }
+.loading-veil { position: absolute; inset: 0; z-index: 60; background: #35a7e8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5cqh; transition: opacity .18s ease; }
 .loading-veil.done { opacity: 0; pointer-events: none; }
 @keyframes veilSpin { to { transform: rotate(360deg); } }
 .veil-spinner { animation: veilSpin 1s linear infinite; }

@@ -43,7 +43,7 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
 
   useEffect(() => {
     if (!ready) return;
-    const id = window.setTimeout(() => setVeilGone(true), 350);
+    const id = window.setTimeout(() => setVeilGone(true), 220);
     return () => window.clearTimeout(id);
   }, [ready]);
 
@@ -52,8 +52,7 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
     <div className="stage-wrap">
       <div className="stage" data-bg={variant}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={bgRef} className="stage-bg" src={bg} alt="" decoding="async" fetchPriority="high"
-          style={{ opacity: ready ? 1 : 0, transition: 'opacity .25s ease' }} />
+        <img ref={bgRef} className="stage-bg" src={bg} alt="" decoding="async" fetchPriority="high" />
         <div className="stage-ui" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           <div className="absolute inset-0 page-in">{children}</div>
           {showTopBar && (
@@ -78,7 +77,6 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
         </div>
         {!veilGone && (
           <div className={`loading-veil ${ready ? 'done' : ''}`} aria-hidden>
-            <Sprite src={SPRITE.logo} className="w-[26cqw] max-h-[16cqh]" />
             <Sprite src={SPRITE.loading} className="veil-spinner w-[7cqh] h-[7cqh]" />
           </div>
         )}
