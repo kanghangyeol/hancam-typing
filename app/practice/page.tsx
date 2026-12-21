@@ -9,6 +9,8 @@ import { ANTHEMS, TYPING_TEXTS, graphemes, typingStats, type TypingMode } from '
 import { starsForAccuracy } from '@/lib/policy';
 import { SPRITE, Sprite } from '@/components/Sprite';
 import { HudCell } from '@/components/HudFx';
+import { Confetti } from '@/components/Effects';
+import { mascot } from '@/components/Frames';
 import { playSound } from '@/lib/sound';
 
 type Lesson = Exclude<TypingMode, 'anthem'> | 'cambodia' | 'korea';
@@ -86,10 +88,11 @@ export default function PracticePage() {
         </div>
         {/* 연습 고르기: 왼쪽 세로 목록 */}
         <nav className="side-list" aria-label={t.practice} style={{ left: '0.9%', top: '17.6%', width: '13.6%', height: '32.4%' }}>
-          {lessons.map(([key, label]) => (
+          {lessons.map(([key, label], i) => (
             <button key={key} aria-pressed={lesson === key} onClick={() => (lesson === key ? clear() : setLesson(key))}
-              className={`game-btn compact mode-tab ${lesson === key ? 'primary' : ''} text-[1.95cqh]`}>
-              <span className="fit">{label}</span>
+              className={`game-btn compact mode-tab ${lesson === key ? 'primary' : ''} text-[1.75cqh]`}>
+              <span className="lesson-icon"><Sprite src={`/sprites/lesson/${i + 1}.webp`} className="max-w-full max-h-full" /></span>
+              <span className="fit flex-1">{label}</span>
             </button>
           ))}
         </nav>
@@ -104,8 +107,10 @@ export default function PracticePage() {
         <span className="absolute center-box left-[78.4%] top-[43%] -translate-x-1/2 -translate-y-1/2 px-[0.8cqw] h-[4.4cqh] rounded-[1cqh] bg-[#51658a] text-cream font-black text-[2.1cqh] z-20 whitespace-nowrap">
           {stats.typedCount}/{length}
         </span>
+        {done && <Confetti />}
         {done && (
           <div className="panel center-box gap-[1cqw] px-[2cqw] py-[0.7cqh] font-black text-[2.8cqh] absolute left-1/2 top-[37.5%] -translate-x-1/2 -translate-y-1/2 z-30 whitespace-nowrap">
+            <Sprite src={mascot(stats.accuracy >= 90 ? 'clap' : stats.accuracy >= 70 ? 'good' : 'think')} className="h-[15cqh] w-auto -my-[2cqh]" />
             <span>{t.typingDone}</span>
             <span className="flex">{[0, 1, 2].map((i) => (
               <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.22}s` }}>

@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Ambient } from '@/components/Effects';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { LANGS } from '@/lib/i18n';
@@ -33,33 +34,24 @@ export default function RootPage() {
     return () => { alive = false; };
   }, [router]);
 
-  const langX = [35.6, 50, 64.4];
   return (
     <Stage bg={UI_ASSETS.start} showTopBar={false}>
+      <Ambient clouds={false} />
       <div className="relative h-full">
         <h1 className="absolute left-1/2 top-[17.5%] -translate-x-1/2 -translate-y-1/2 center-box">
           <Sprite src={SPRITE.logo} fallback={t.title} className="w-[42cqw] max-h-[25cqh] object-contain" />
         </h1>
-        {LANGS.map((l, i) => (
-          <button key={l.code} aria-label={l.label} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}
-            className="slot-btn gap-[0.5cqw] text-[#5a4632] text-[2.7cqh] whitespace-nowrap"
-            style={{ left: `${langX[i]}%`, top: '43.6%', width: '11.4%', height: '7%', opacity: lang === l.code ? 1 : 0.5 }}>
-            <Sprite src={FLAG[l.code]} className="w-[5.2cqh] h-[3.8cqh] shrink-0" />
-            {l.label}
-          </button>
-        ))}
-        <Link href="/home" className="slot-btn text-cream text-[5.4cqh] whitespace-nowrap"
-          style={{ left: '50%', top: '57.6%', width: '32%', height: '12%' }}>
-          {t.enterButton}
-        </Link>
-        <Link href="/login" className="slot-btn text-cream text-[4.4cqh] whitespace-nowrap"
-          style={{ left: '50%', top: '73.2%', width: '32%', height: '12%' }}>
-          {t.loginButton}
-        </Link>
-        <span className="absolute center-box font-black text-[#5a4632] text-[2.2cqh] whitespace-nowrap pointer-events-none"
-          style={{ left: '50%', top: '89.8%', transform: 'translate(-50%,-50%)', width: '17%' }}>
-          {t.guestScoreShort}
-        </span>
+        <div className="absolute left-1/2 top-[40.5%] -translate-x-1/2 -translate-y-1/2 flex gap-[0.8cqw] z-10">
+          {LANGS.map((l) => (
+            <button key={l.code} aria-label={l.label} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}
+              className={`game-btn cream w-[12.4cqw] h-[7.6cqh] gap-[0.5cqw] text-[2.6cqh] ${lang === l.code ? 'on' : ''}`}>
+              <Sprite src={FLAG[l.code]} className="w-[4.6cqh] h-[3.4cqh] shrink-0" />{l.label}
+            </button>
+          ))}
+        </div>
+        <Link href="/home" className="game-btn primary big absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[12.4cqh] text-[5cqh] z-10">{t.enterButton}</Link>
+        <Link href="/login" className="game-btn big absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 w-[26cqw] h-[11.4cqh] text-[4.2cqh] z-10">{t.loginButton}</Link>
+        <span className="notice-pill absolute left-1/2 top-[82%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.1cqh] whitespace-nowrap z-10">{t.guestScoreShort}</span>
       </div>
     </Stage>
   );

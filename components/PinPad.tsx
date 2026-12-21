@@ -67,18 +67,18 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, title, variant 
   }
 
   return (
-    <div className="panel px-[1.2cqw] py-[0.8cqh] flex flex-col items-center justify-between gap-[0.8cqh]" role="group" aria-label="PIN">
+    <div className="h-full py-[1.1cqh] flex flex-col items-center justify-between" role="group" aria-label="PIN">
       {title && <span className="center-box font-black text-[#5a4632] text-[2.3cqh] whitespace-nowrap">{title}</span>}
       <div className="flex gap-[1cqw]" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={`w-[3.4cqh] h-[3.4cqh] rounded-full border-[0.4cqh] border-[#6b4a2b] ${i < value.length ? 'bg-[#3d4a6b]' : 'bg-white/70'}`} />
+          <span key={i} className={`w-[3cqh] h-[3cqh] rounded-full border-[0.4cqh] border-[#6b4a2b] ${i < value.length ? 'bg-[#3d4a6b]' : 'bg-white/70'}`} />
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-x-[0.5cqw] gap-y-[0.8cqh]">
+      <div className="grid grid-cols-3 gap-x-[0.35cqw] gap-y-[0.7cqh]">
         {keys.map((k) => (
           <button key={k} type="button" onClick={() => press(k)}
             aria-label={k === 'back' ? 'backspace' : k === 'submit' ? submitLabel : k}
-            className={`game-btn compact w-[5.8cqw] h-[6.6cqh] text-[2.9cqh] ${k === 'submit' && value.length === 4 ? 'primary' : ''}`}>
+            className={`game-btn compact w-[4.4cqw] h-[6.4cqh] text-[2.7cqh] ${k === 'submit' && value.length === 4 ? 'primary' : ''}`}>
             {label(k)}
           </button>
         ))}

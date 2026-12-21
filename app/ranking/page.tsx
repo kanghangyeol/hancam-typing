@@ -91,9 +91,10 @@ export default function RankingPage() {
           {game === 'total' && <span className="font-bold text-[1.9cqh] opacity-90" style={{ lineHeight: 'var(--lh)' }}>{t.rankTotalHint}</span>}
         </div>
         {rows.length === 0 && (
-          <p className="notice-pill absolute left-1/2 top-[50.7%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.8cqh] whitespace-nowrap z-20">
+          <div className="panel absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 center-box flex-col gap-[1cqh] px-[3cqw] py-[1.6cqh] font-black text-[2.8cqh] whitespace-nowrap z-20">
+            <Sprite src={loadError ? '/sprites/mascot/empty-offline.webp' : '/sprites/mascot/empty-ranking.webp'} className="h-[24cqh] w-auto" />
             {!loaded ? t.loading : loadError ? t.errGeneric : t.noRanking}
-          </p>
+          </div>
         )}
         {rows.slice(0, 6).map((row, i) => {
           const at = (x: number, w?: string) => ({ left: `${x}%`, top: `${ROW_Y[i]}%`, transform: 'translate(-50%,-50%)', width: w });

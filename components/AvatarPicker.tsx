@@ -17,7 +17,7 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
       <div className="avatar-grid grid grid-cols-4 grid-rows-3 gap-[0.6cqw] flex-1 min-h-0 w-full">
         {STARTERS.map((id) => (
           <button key={id} type="button" aria-pressed={value === id} aria-label={id} onClick={() => onPick(id)} className={cell(value === id)}>
-            <AvatarImage id={id} className="w-[10.4cqh] h-[10.4cqh]" />
+            <AvatarImage id={id} className="w-[8.6cqh] h-[8.6cqh]" />
           </button>
         ))}
       </div>

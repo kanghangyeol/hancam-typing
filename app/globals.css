@@ -15,7 +15,7 @@ button, input, select { font: inherit; }
 .stage { position: relative; width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; background: #1d4e6e; container-type: size; }
 /* 배경 장면에는 패널·버튼·HUD가 이미 그려져 있어, 분위기용으로 어둡게 눌러 UI와 이중으로 보이지 않게 합니다.
    상단 띠를 더 어둡게 덮어 배경 HUD 슬롯(하트·코인·트로피·시계)이 실제 HUD와 따로 놀지 않게 합니다. */
-.stage-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated;  }
+.stage-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* 타자 연습 배경의 거대한 키보드·손·HUD는 흐리게 지워 UI 키보드 하나만 남깁니다. */
 
@@ -23,16 +23,16 @@ button, input, select { font: inherit; }
 
 .stage-ui { position: absolute; inset: 0; display: flex; flex-direction: column; z-index: 10; }
 .topbar-pill { display: flex; gap: .45cqw; }
-.title-pill { background-clip: padding-box; display: inline-flex; align-items: center; justify-content: center; gap: .6cqw; padding: .7cqh 2.2cqw; color: #fff8e1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.45); border: solid transparent; border-width: 1.4cqh 1.25cqw; border-image-source: url('/sprites/button-dark.webp'); border-image-slice: 52 72 fill; border-image-width: 1.4cqh 1.25cqw; }
-.notice-pill { background-clip: padding-box; display: inline-flex; align-items: center; justify-content: center; gap: .6cqw; padding: .65cqh 1.6cqw; color: #fff8e1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.45); border: solid transparent; border-width: 1.25cqh 1.1cqw; border-image-source: url('/sprites/button-dark.webp'); border-image-slice: 52 72 fill; border-image-width: 1.25cqh 1.1cqw; }
+.title-pill { background-clip: padding-box; display: inline-flex; align-items: center; justify-content: center; gap: .6cqw; padding: .7cqh 2.2cqw; color: #fff8e1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.45); border: solid transparent; border-width: 1.4cqh 1.25cqw; border-image-source: url('/sprites/btn/blue3.webp'); border-image-slice: 58 62 fill; border-image-width: 1.4cqh 1.25cqw; }
+.notice-pill { background-clip: padding-box; display: inline-flex; align-items: center; justify-content: center; gap: .6cqw; padding: .65cqh 1.6cqw; color: #fff8e1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.45); border: solid transparent; border-width: 1.25cqh 1.1cqw; border-image-source: url('/sprites/btn/blue3.webp'); border-image-slice: 58 62 fill; border-image-width: 1.25cqh 1.1cqw; }
 .center-box { display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15; }
 /* 돌 버튼 스프라이트는 나인슬라이스로 늘려 모서리 장식이 찌그러지지 않게 합니다. */
-.game-btn { display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; cursor: pointer; color: #10283d; font-weight: 800; text-decoration: none; white-space: nowrap;
+.game-btn { display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; cursor: pointer; color: #fff8e1; text-shadow: .22cqh .22cqh 0 rgba(0,0,0,.45); font-weight: 800; text-decoration: none; white-space: nowrap;
   border: solid transparent; border-width: 1.5cqh 1.17cqw; padding: 0 .3em;
-  background-color: #8fa8c8; background-clip: padding-box; border-image-source: url('/sprites/button-light.webp'); border-image-slice: 52 72 fill; border-image-width: 1.5cqh 1.17cqw; border-image-repeat: stretch;
+  background-color: #8fa8c8; background-clip: padding-box; border-image-source: url('/sprites/btn/blue1.webp'); border-image-slice: 58 62 fill; border-image-width: 1.5cqh 1.17cqw; border-image-repeat: stretch;
   filter: drop-shadow(0 .55cqh 0 rgba(24,44,66,.55)); }
 .game-btn:active { translate: 0 .4cqh; filter: drop-shadow(0 .14cqh 0 rgba(24,44,66,.55)); }
-.game-btn.primary { background-color: #3d4a6b; border-image-source: url('/sprites/button-dark.webp'); color: #fff8e1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.45); }
+.game-btn.primary { background-color: #f6c93a; border-image-source: url('/sprites/btn/gold2.webp'); color: #4a2c00; text-shadow: none; }
 .game-btn.compact { border-width: 1.1cqh .86cqw; border-image-width: 1.1cqh .86cqw; padding: 0 .2em; }
 /* 패널은 프레임 이미지를 늘리지 않고 단색+테두리로 그려 어떤 크기에서도 찌그러지지 않게 합니다. */
 .panel { background: #fff3d6; color: #2b2118; border: .55cqh solid #c98f35; border-radius: 1.6cqh; box-shadow: 0 0 0 .4cqh #5b3a1a, inset 0 0 0 .35cqh #ffe2a6; }
@@ -140,7 +140,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @keyframes soccerGoal { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); } 55% { transform: translate(24cqw,-27cqh) scale(.72) rotate(220deg); } 100% { transform: translate(34.5cqw,-24cqh) scale(.52) rotate(420deg); } }
 .soccer-goal { animation: soccerGoal .8s cubic-bezier(.3,.6,.4,1) .12s both; }
 /* 막힘: 공이 골키퍼 손까지 날아가면 사라지고, 공을 잡은 골키퍼 그림이 이어받습니다 */
-@keyframes soccerSaved { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; } 55% { transform: translate(17cqw,-21cqh) scale(.6) rotate(220deg); opacity: 1; } 56%,100% { transform: translate(17cqw,-21cqh) scale(.6); opacity: 0; } }
+@keyframes soccerSaved { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; } 55% { transform: translate(18.4cqw,-25cqh) scale(.7) rotate(220deg); opacity: 1; } 100% { transform: translate(18.4cqw,-24cqh) scale(.7) rotate(220deg); opacity: 1; } }
 .soccer-saved { animation: soccerSaved .8s ease-out .12s both; }
 @keyframes netShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(.35cqw); } 55% { transform: translateX(-.3cqw); } 80% { transform: translateX(.18cqw); } }
 .net-shake { animation: netShake .55s ease .55s both; }
@@ -150,7 +150,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .keeper-dive-r { animation: keeperDiveR .8s ease .1s both; }
 /* 배구: 네트 위 포물선 랠리, 정답/오답 시 코트에 떨어짐 */
 /* 코코넛: 배경 점선 궤적을 따라 아이 손에서 원숭이에게 */
-@keyframes coconutArc { 0% { transform: translate(-50%,-50%) rotate(0); opacity: 1; } 50% { transform: translate(27cqw,-36cqh) rotate(240deg); opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(53cqw,var(--dy)) rotate(460deg); opacity: 0; } }
+@keyframes coconutArc { 0% { transform: translate(-50%,-50%) rotate(0); opacity: 1; } 50% { transform: translate(calc(var(--dx) / 2),-32cqh) rotate(240deg); opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(var(--dx),var(--dy)) rotate(460deg); opacity: 0; } }
 .coconut-arc { animation: coconutArc .8s ease-out both; }
 /* 화살: 활에서 가운데 표지판 과녁으로 직선 비행 */
 @keyframes arrowFly { 0% { transform: translate(-50%,-50%) rotate(-14deg); opacity: 1; } 100% { transform: translate(39cqw,-13cqh) rotate(-8deg); opacity: 1; } }
@@ -306,4 +306,45 @@ html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill { padding-bo
 .cat-zzz { position: absolute; right: -8%; top: -30%; font-size: 2.2cqh; font-weight: 700; color: #fff; text-shadow: 0 0 .5cqh #22324b, 0 0 .5cqh #22324b; }
 .cheese-idle { animation: monkeyIdle 1.2s ease-in-out infinite; }
 .chips-lg .chip { min-width: 4.6cqw; height: 8cqh; font-size: 4.8cqh; }
-html[data-lang="en"] .mode-tab { font-size: 1.7cqh; }
+html[data-lang="en"] .mode-tab { font-size: 1.36cqh; }
+
+/* 새 버튼: 마우스를 올리면 밝게, 누르면 눌린 그림으로 */
+.game-btn:not(:disabled):hover { border-image-source: url('/sprites/btn/blue2.webp'); }
+.game-btn:not(:disabled):active { border-image-source: url('/sprites/btn/blue3.webp'); }
+.game-btn.primary:not(:disabled):hover { border-image-source: url('/sprites/btn/gold1.webp'); }
+.game-btn.primary:not(:disabled):active { border-image-source: url('/sprites/btn/gold3.webp'); }
+.game-btn.cream { background-color: #e9dcc0; border-image-source: url('/sprites/btn/cream1.webp'); color: #5a4632; text-shadow: none; opacity: .82; }
+.game-btn.cream.on { border-image-source: url('/sprites/btn/cream2.webp'); opacity: 1; box-shadow: 0 0 0 .5cqh #f59e0b; border-radius: 1.4cqh; }
+.game-btn.big { border-width: 2.4cqh 1.9cqw; border-image-width: 2.4cqh 1.9cqw; }
+
+@keyframes confettiFall { 0% { transform: translate(0,-12cqh) rotate(0); } 50% { transform: translate(var(--sway),48cqh) rotate(200deg); } 100% { transform: translate(0,112cqh) rotate(420deg); } }
+.confetti-bit { position: absolute; top: 0; transform: translate(0,-14cqh); animation: confettiFall 2.8s linear 2 both; }
+@keyframes drift { from { transform: translateX(-20cqw); } to { transform: translateX(112cqw); } }
+.drift { position: absolute; left: 0; animation: drift 90s linear infinite; }
+@keyframes flutter { 0%,100% { transform: translate(0,0); } 25% { transform: translate(6cqw,-9cqh); } 50% { transform: translate(14cqw,-3cqh); } 75% { transform: translate(7cqw,3cqh); } }
+.flutter { position: absolute; animation: flutter 13s ease-in-out infinite; }
+@keyframes keeperFly { 0% { transform: translate(0,0); } 45%,100% { transform: translate(-4.6cqw,-2cqh); } }
+.keeper-fly { animation: keeperFly .7s ease-out .06s both; }
+.lesson-icon { width: 2.1cqw; height: 3.6cqh; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-right: .3cqw; }
+
+/* 수료증: 화면에서는 미리보기, 인쇄하면 A4 가로 한 장 */
+.cert-wrap { min-height: 100dvh; background: #0d2b45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 14px; }
+.cert-bar { display: flex; gap: 12px; align-items: center; }
+.cert-back { width: 52px; height: 48px; }
+.cert-bar input { height: 48px; width: 280px; border-radius: 10px; border: 3px solid #b9854a; background: #fffaf0; color: #3b2b1a; text-align: center; font-size: 20px; font-weight: 700; }
+.cert-bar button { height: 48px; padding: 0 26px; border-radius: 10px; border: 3px solid #7a4a00; background: #f6c93a; color: #4a2c00; font-size: 20px; font-weight: 700; cursor: pointer; }
+.cert-bar button:disabled { opacity: .5; }
+.cert { position: relative; width: min(94vw, calc((100dvh - 100px) * 1.4133)); aspect-ratio: 1491 / 1055; container-type: size; color: #4a3320; }
+.cert-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cert-text { position: absolute; left: 14%; right: 14%; top: 21%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cert-text h1 { font-size: 8.6cqh; font-weight: 700; margin: 0; line-height: 1.4; }
+.cert-name { font-size: 7.4cqh; font-weight: 700; line-height: 1.5; min-width: 46%; margin: 1.4cqh 0 2cqh; border-bottom: .5cqh solid #d9a441; }
+.cert-body { font-size: 3.7cqh; line-height: 1.6; margin: 0; word-break: keep-all; text-wrap: balance; }
+.cert-date { font-size: 3.2cqh; margin: 1.8cqh 0 0; }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  html, body, .cert-wrap { background: #fff !important; }
+  .cert-bar { display: none; }
+  .cert-wrap { padding: 0; min-height: 0; height: 100vh; }
+  .cert { width: min(100vw, 141.33vh); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

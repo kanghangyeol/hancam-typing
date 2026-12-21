@@ -6,7 +6,9 @@ import { useLang } from '@/components/LanguageProvider';
 import { MissionList, useMissions } from '@/components/MissionList';
 import { UI_ASSETS } from '@/lib/games';
 import { HudCell } from '@/components/HudFx';
-import { FramedFace } from '@/components/Sprite';
+import { Ambient, LevelBadge } from '@/components/Effects';
+import { mascot } from '@/components/Frames';
+import { FramedFace, Sprite } from '@/components/Sprite';
 
 type Student = { name: string; avatar_id: string; level: number; coins: number; profile_photo_url?: string | null };
 
@@ -44,6 +46,7 @@ export default function HomePage() {
 
   return (
     <Stage bg={UI_ASSETS.mainMenu} variant="game">
+      <Ambient clouds={false} butterfly={false} birdTop="18%" />
       <div className="relative h-full">
         {/* 상단 HUD: 로그인하면 내 이름 / 코인 / 총점 / 끝낸 미션. 게스트는 첫 칸이 로그인 버튼 */}
         <HudCell slot={1} cover>{student ? student.name : <Link href="/login" className="underline underline-offset-[0.6cqh]">{t.loginButton}</Link>}</HudCell>
@@ -54,6 +57,7 @@ export default function HomePage() {
         <span className="absolute" style={{ left: '21.35%', top: '44.9%', transform: 'translate(-50%,-50%)' }}>
           <FramedFace id={student?.avatar_id} photo={student?.profile_photo_url} size={16.2} />
         </span>
+        <span className="absolute z-10" style={{ left: '26.4%', top: '39%', transform: 'translate(-50%,-50%)' }}><LevelBadge level={student?.level ?? 1} className="w-[8cqh] h-[8cqh]" /></span>
         {([[63.8, student?.name ?? t.guestName, 'text-[#5a4632]'], [70.7, `${t.level} ${student?.level ?? 1}`, 'text-[#5a4632]'], [78.5, student?.coins ?? 0, 'text-cream']] as const).map(([y, text, color]) => (
           <span key={y} className={`absolute center-box font-black text-[2.5cqh] ${color}`}
             style={{ left: '23.2%', top: `${y}%`, transform: 'translate(-50%,-50%)', width: '11.4%' }}><span className="fit">{text}</span></span>
@@ -78,7 +82,7 @@ export default function HomePage() {
             className="absolute inset-0 z-50 bg-black/45 flex items-center justify-center">
             <div className="w-[58%]" onClick={(e) => e.stopPropagation()}>
               {missions.length ? <MissionList missions={missions} /> : (
-                <p className="panel center-box px-[2cqw] py-[3cqh] font-black text-[2.8cqh]">{t.guestNotice}</p>
+                <p className="panel center-box gap-[1.4cqw] px-[2cqw] py-[2cqh] font-black text-[2.8cqh]"><Sprite src={mascot('point')} className="h-[20cqh] w-auto" />{t.guestNotice}</p>
               )}
               <button onClick={() => setShowMissions(false)} className="game-btn primary mx-auto mt-[2cqh] w-[14cqw] h-[7cqh] text-[2.6cqh]">{t.back}</button>
             </div>

@@ -4,6 +4,8 @@ import { useLang } from './LanguageProvider';
 import { starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from './Sprite';
 import { STAGES, catStarts, stepCat, type Cat, type Pos } from '@/lib/maze';
+import { ACT, Frames } from './Frames';
+import { Confetti } from './Effects';
 import { CountUp, Hearts, HudCell } from './HudFx';
 
 export function MazeGame({ onFinish }: {
@@ -133,8 +135,17 @@ export function MazeGame({ onFinish }: {
 
   const cell = (p: Pos) => ({ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%`, width: `${100 / W}%`, height: `${100 / H}%` });
   const over = state === 'won' || state === 'clear';
-  const faceLeft = useRef(false); const lastX = useRef(mouse.x);
-  if (mouse.x !== lastX.current) { faceLeft.current = mouse.x < lastX.current; lastX.current = mouse.x; }
+  const face = useRef<Pos>({ x: 1, y: 0 }); const lastAt = useRef(mouse);
+  if (mouse !== lastAt.current) {
+    const d = { x: mouse.x - lastAt.current.x, y: mouse.y - lastAt.current.y };
+    if (Math.abs(d.x) + Math.abs(d.y) === 1) face.current = d;
+    lastAt.current = mouse;
+  }
+  /** 가는 방향에 맞는 걷는 그림. still이 0 이상이면 그 그림으로 멈춥니다. */
+  const walker = (set: string[], dx: number, dy: number, still: number) => {
+    const srcs = still >= 0 ? [set[still]] : dy < 0 ? [set[2]] : dy > 0 ? [set[3]] : [set[0], set[1]];
+    return <Frames key={srcs[0]} srcs={srcs} ms={130} className={`h-[122%] shrink-0 -translate-y-[8%] ${still < 0 && dy !== 0 ? 'maze-step' : ''}`} style={{ scale: still < 0 && dx < 0 ? '-1 1' : '1 1' }} />;
+  };
 
   return (
     <div className="relative h-full">
@@ -145,6 +156,7 @@ export function MazeGame({ onFinish }: {
       <p className="notice-pill absolute left-1/2 top-[15.2%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.3cqh] whitespace-nowrap z-20">
         {t.level} {stage + 1}/{STAGES.length} · {t.mazeHelp}
       </p>
+      {state === 'won' && <Confetti />}
       <div className="maze-field">
       <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: `${gridW}cqw` }}>
         {cells.map(({ x, y, wall }) => {
@@ -160,12 +172,12 @@ export function MazeGame({ onFinish }: {
         })}
         {cats.map((c, i) => (
           <span key={i} className="maze-actor" style={{ ...cell(c), transition: `left ${def.catMs * 0.9}ms linear, top ${def.catMs * 0.9}ms linear` }}>
-            <Sprite src={over ? SPRITE.catSurprised : SPRITE.catChase} className={`w-[92%] h-[92%] ${c.rest > 0 && !over ? 'cat-rest' : 'maze-step'}`} style={{ scale: c.from && c.from.x > c.x ? '-1 1' : '1 1' }} />
+            {walker(ACT.cat, c.from ? c.x - c.from.x : 0, c.from ? c.y - c.from.y : 0, over ? 5 : c.rest > 0 ? 4 : -1)}
             {c.rest > 0 && !over && <span className="cat-zzz">z z</span>}
           </span>
         ))}
         <span className="maze-actor" style={{ ...cell(mouse), transition: 'left .12s linear, top .12s linear' }}>
-          <Sprite src={over ? SPRITE.mouseCheer : SPRITE.mouseRun} className="w-[96%] h-[96%] maze-step" style={{ scale: faceLeft.current ? '-1 1' : '1 1' }} />
+          {walker(ACT.mouse, face.current.x, face.current.y, over ? 3 : -1)}
         </span>
       </div>
       </div>

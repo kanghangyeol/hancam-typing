@@ -4,19 +4,19 @@ import { useLang } from './LanguageProvider';
 import { SPRITE, Sprite } from './Sprite';
 import { COURT, newVolley, stepVolley, type Input, type Side, type Volley } from '@/lib/volley';
 
-const POSES = ['stand', 'run', 'jump', 'receive', 'spike', 'cheer'] as const;
+const POSES = ['ready', 'run1', 'run2', 'run3', 'run4', 'jump', 'receive', 'spike', 'cheer', 'sad'] as const;
 type Pose = (typeof POSES)[number];
-/** 그림마다 몸 크기가 같아 보이도록 맞춘 키(화면 높이 %) */
-const TALL: Record<Pose, number> = { stand: 23.2, run: 21.8, jump: 22.3, receive: 21.8, spike: 22.6, cheer: 25.9 };
+const TALL = 25.5;
 const X = (x: number) => `${(x / 160) * 100}cqw`;
 const Y = (y: number) => `${(y / 90) * 100}cqh`;
 
 function poseOf(s: Volley, side: Side): Pose {
   const p = s[side];
-  if (s.phase === 'point' && s.winner === side) return 'cheer';
+  if (s.phase === 'point') return s.winner === side ? 'cheer' : 'sad';
   if (s.t - p.hitAt < 0.32) return p.spike ? 'spike' : 'receive';
   if (p.y < COURT.ground - 1) return 'jump';
-  return p.dir !== 0 ? 'run' : 'stand';
+  // 뛰는 그림 4장을 차례로 넘깁니다
+  return p.dir !== 0 ? POSES[1 + (Math.floor(s.t * 9) % 4)] : 'ready';
 }
 
 /** 배구: 방향키로 움직이고 스페이스로 점프하는 1:1 경기. 공 밑에 서면 저절로 받아 넘깁니다. */
@@ -49,15 +49,16 @@ export function VolleyGame({ level, playing, onPoint }: { level: number; playing
     const parts = { ball: q('ball'), ballShadow: q('ballShadow'), spot: q('spot'), spark: q('spark') };
     const body = { me: q('me'), foe: q('foe') }; const shade = { me: q('meShadow'), foe: q('foeShadow') };
     const imgs = { me: [...body.me.querySelectorAll<HTMLElement>('[data-pose]')], foe: [...body.foe.querySelectorAll<HTMLElement>('[data-pose]')] };
-    const face = { me: 1, foe: -1 };
+    const face = { me: 1, foe: 1 };
     let s = newVolley(); let raf = 0; let last = performance.now(); let spin = 0; let was = false;
     const draw = () => {
       for (const side of ['me', 'foe'] as const) {
         const p = s[side]; const pose = poseOf(s, side);
-        face[side] = pose === 'run' ? p.dir || face[side] : side === 'me' ? 1 : -1;
-        const step = pose === 'run' ? Math.abs(Math.sin(s.t * 13)) : 0;
-        const breathe = pose === 'stand' ? 1 + Math.sin(s.t * 4 + (side === 'me' ? 0 : 1)) * 0.012 : 1;
-        body[side].style.transform = `translate(${X(p.x)}, ${Y(p.y - step * 1.1)}) scale(${face[side]}, ${breathe}) rotate(${pose === 'run' ? Math.sin(s.t * 13) * 4 : 0}deg)`;
+        const running = pose.startsWith('run');
+        // 주인공 그림은 오른쪽, 상대 그림은 왼쪽을 보고 있습니다
+        face[side] = running ? (side === 'me' ? p.dir : -p.dir) || 1 : 1;
+        const breathe = pose === 'ready' ? 1 + Math.sin(s.t * 4 + (side === 'me' ? 0 : 1)) * 0.014 : 1;
+        body[side].style.transform = `translate(${X(p.x)}, ${Y(p.y)}) scale(${face[side]}, ${breathe})`;
         imgs[side].forEach((i) => { i.style.visibility = i.dataset.pose === pose ? 'visible' : 'hidden'; });
         shade[side].style.transform = `translate(${X(p.x)}, ${Y(COURT.ground)}) scale(${1 - (COURT.ground - p.y) * 0.02})`;
       }
@@ -95,7 +96,7 @@ export function VolleyGame({ level, playing, onPoint }: { level: number; playing
       {POSES.map((p) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={p} data-pose={p} src={`/sprites/volley/${who}-${p}.webp`} alt="" draggable={false} className="absolute max-w-none"
-          style={{ height: `${TALL[p]}cqh`, width: 'auto', bottom: 0, left: 0, transform: 'translateX(-50%)', visibility: 'hidden' }} />
+          style={{ height: `${TALL}cqh`, width: 'auto', bottom: 0, left: 0, transform: 'translateX(-50%)', visibility: 'hidden' }} />
       ))}
     </div>
   );
@@ -106,9 +107,9 @@ export function VolleyGame({ level, playing, onPoint }: { level: number; playing
         <div data-v="meShadow" className="volley-shadow" />
         <div data-v="foeShadow" className="volley-shadow" />
         <div data-v="ballShadow" className="volley-shadow" />
-        <div style={{ transform: `translate(${X(COURT.net)}, ${Y(COURT.netTop - 1)})` }}>
+        <div style={{ transform: `translate(${X(COURT.net)}, 41.5cqh)` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sprites/volley/post.webp" alt="" className="max-w-none" style={{ height: '27.5cqh', width: 'auto', transform: 'translateX(-50%)' }} />
+          <img src="/sprites/volley/net.webp" alt="" className="max-w-none" style={{ height: '37cqh', width: 'auto', transform: 'translateX(-42%)' }} />
         </div>
         {kid('foe')}
         {kid('me')}

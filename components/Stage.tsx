@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useLang } from './LanguageProvider';
 import { LANGS } from '@/lib/i18n';
 import { SPRITE, Sprite } from './Sprite';
+import { ACT, Frames } from './Frames';
+import { OfflineNotice } from './Effects';
 
 const FLAG: Record<string, string> = { km: SPRITE.flagKm, ko: SPRITE.flagKo, en: SPRITE.flagEn };
 /** 자주 오가는 장면은 미리 받아 화면 전환 때 빈 배경이 보이지 않게 합니다. */
@@ -86,10 +88,11 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', onBa
             </>
           )}
         </div>
+        <OfflineNotice />
         <div className="stage-frame" aria-hidden />
         {!veilGone && (
           <div className={`loading-veil ${ready ? 'done' : ''}`} aria-hidden>
-            <Sprite src={SPRITE.loading} className="veil-spinner w-[7cqh] h-[7cqh]" />
+            <Frames srcs={ACT.load} ms={130} className="h-[18cqh]" />
           </div>
         )}
       </div>

@@ -10,6 +10,7 @@ import { logoutAndGo } from '@/components/AuthWatcher';
 import { GAME_KEYS, GAMES, UI_ASSETS } from '@/lib/games';
 import { findAvatar } from '@/lib/avatars';
 import { SPRITE, Sprite, AvatarImage } from '@/components/Sprite';
+import { LevelBadge } from '@/components/Effects';
 import { errorText } from '@/lib/i18n';
 
 type MeData = {
@@ -99,7 +100,7 @@ export default function RecordsPage() {
           <span className="fit">{student?.name ?? t.guestName}</span>
         </span>
         <span className="absolute center-box font-black text-[#5a4632] text-[2.8cqh] whitespace-nowrap" style={{ left: '22.6%', top: '71%', transform: 'translate(-50%,-50%)' }}>
-          {t.level} {student?.level ?? 1}
+          <LevelBadge level={student?.level ?? 1} className="w-[7cqh] h-[7cqh] mr-[0.6cqw]" />{t.level} {student?.level ?? 1}
         </span>
         <span className="absolute center-box text-cream font-black text-[2.8cqh]" style={{ left: '24.6%', top: '83.4%', transform: 'translate(-50%,-50%)' }}>
           {student?.coins ?? 0}
@@ -111,7 +112,7 @@ export default function RecordsPage() {
             <div className="flex-1 center-box flex-col gap-[2cqh] font-black text-[#5a4632] text-[2.7cqh]">
               {!data ? <span>{t.loading}</span> : (
                 <>
-                  <Sprite src={SPRITE.monkeyThinking} className="w-[22cqh] h-[22cqh]" />
+                  <Sprite src="/sprites/mascot/empty-records.webp" className="h-[30cqh] w-auto" />
                   <span>{t.guestNotice}</span>
                   <Link href="/login" className="game-btn primary w-[16cqw] h-[7.4cqh] text-[2.8cqh]">{t.loginButton}</Link>
                 </>
@@ -119,9 +120,10 @@ export default function RecordsPage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-[0.5cqw]">
+              <div className="grid grid-cols-4 gap-[0.5cqw]">
                 <button onClick={() => setShowPicker((v) => !v)} className={small}><span className="fit">{t.changeAvatar}</span></button>
                 <button onClick={() => fileRef.current?.click()} className={small}><span className="fit">{t.uploadPhoto}</span></button>
+                <Link href="/certificate" className={small}><span className="fit">{t.certificate}</span></Link>
                 <button onClick={() => logoutAndGo(router)} className={small}><span className="fit">{t.logout}</span></button>
                 <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden"
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); }} />

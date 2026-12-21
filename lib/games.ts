@@ -10,6 +10,7 @@ export type GameKey = (typeof GAME_KEYS)[number];
 /** GPT UI 장면 이미지 매핑. 실제 파일은 public/ui/ 아래에 둡니다 (public/ui/README.md 참고). */
 export const UI_ASSETS = {
   start: '/ui/start_screen.webp',
+  login: '/ui/login.webp',
   base: '/ui/base_screen.webp',
   mainMenu: '/ui/main_menu.webp',
   gameSelection: '/ui/game_selection.webp',

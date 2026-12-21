@@ -12,6 +12,8 @@ import { POLICY, starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from '@/components/Sprite';
 import { VolleyGame } from '@/components/VolleyGame';
 import { StrokeChips, TypedText, useKeyTyper } from '@/components/KeyTyper';
+import { Confetti } from '@/components/Effects';
+import { ACT, Frames, runFrames } from '@/components/Frames';
 import { playSound } from '@/lib/sound';
 
 const DURATION = POLICY.gameDurationSec;
@@ -37,7 +39,7 @@ const KID_POSE: Partial<Record<GameKey, { idle: string; action: string; fallback
 
 /** 정답 반짝이가 터지는 자리(%): 실제로 공이나 코코넛이 닿는 곳 */
 const SPARK_AT: Partial<Record<GameKey, [number, number]>> = {
-  monkey_coconut: [74, 40], soccer: [59, 50], photo_quiz: [35.8, 48],
+  monkey_coconut: [90, 40], soccer: [59, 50], photo_quiz: [35.8, 48],
 };
 
 export default function GamePage() {
@@ -259,9 +261,10 @@ export default function GamePage() {
 
   const fever = combo >= POLICY.feverCombo;
   const projectile = PROJECTILE[key];
-  // 원숭이: 3개 맞힐 때마다 야자수 발판을 한 칸씩 내려옵니다(발판 4개의 실제 높이).
-  const MONKEY_FEET = [46.6, 53.6, 60.6, 68];
-  const monkeyStage = Math.min(3, Math.floor(correct / 3));
+  // 원숭이: 3개 맞힐 때마다 나무 발판을 한 칸씩 내려와 마지막에는 땅에 닿습니다.
+  const MONKEY_FEET = [30.4, 41.4, 52.4, 63.4, 75];
+  const MONKEY_X = [91.4, 90.8, 89.8, 88.6, 83];
+  const monkeyStage = Math.min(4, Math.floor(correct / 3));
   const monkeySrc = resolving ? (lastOk ? SPRITE.monkeyCelebrate : SPRITE.monkeySurprised) : SPRITE.monkeyHappy;
   const kidPose = KID_POSE[key];
   const kidSrc = kidPose ? (resolving && (lastOk || key === 'soccer') ? kidPose.action : kidPose.idle) : null;
@@ -269,6 +272,7 @@ export default function GamePage() {
   if (!playing && time <= 0) {
     return (
       <Stage bg={UI_ASSETS.victory} variant="game">
+        {score > 0 && <Confetti count={34} />}
         <div className="relative h-full">
           {/* 배경에 그려진 별 3개: 못 받은 별은 어두운 별로 덮습니다 */}
           {[{ x: 38.6, y: 18, s: 17 }, { x: 49.9, y: 12.8, s: 21 }, { x: 61.2, y: 18, s: 17 }].map((p, i) => i >= starsForScore(score) && (
@@ -298,7 +302,7 @@ export default function GamePage() {
       <div className={`relative h-full ${fever ? 'fever-stage' : ''}`}>
         {shot > 0 && resolving && lastOk && key === 'monkey_coconut' && projectile && (
           <span key={shot} aria-hidden className="absolute z-20 pointer-events-none coconut-arc"
-            style={{ left: '20%', top: '62%', ['--dy' as string]: `${MONKEY_FEET[monkeyStage] - 9 - 62}cqh` } as React.CSSProperties}>
+            style={{ left: '17%', top: '54%', ['--dx' as string]: `${MONKEY_X[monkeyStage] - 17}cqw`, ['--dy' as string]: `${MONKEY_FEET[monkeyStage] - 8 - 54}cqh` } as React.CSSProperties}>
             <Sprite src={projectile.src} className="w-[6.5cqh] h-[6.5cqh]" />
           </span>
         )}
@@ -342,10 +346,20 @@ export default function GamePage() {
         )}
         {/* 장면 캐릭터와 겹치지 않게 반응 스프라이트만 얹습니다 */}
         {key === 'monkey_coconut' && (
-          <span className="absolute z-10" style={{ left: '76.6%', top: `${MONKEY_FEET[monkeyStage]}%`, transform: 'translate(-50%,-100%)', transition: 'top .7s ease-in-out' }}>
+          <span className="absolute z-10" style={{ left: `${MONKEY_X[monkeyStage]}%`, top: `${MONKEY_FEET[monkeyStage]}%`, transform: 'translate(-50%,-100%)', transition: 'top .7s ease-in-out, left .7s ease-in-out' }}>
             <span className={`block ${resolving ? (lastOk ? 'monkey-happy' : 'monkey-surprised') : 'monkey-idle'}`}>
-              <Sprite src={monkeySrc} className="w-[17cqh] h-[17cqh]" />
+              <Sprite src={monkeySrc} className="w-[14cqh] h-[14cqh]" />
             </span>
+          </span>
+        )}
+        {key === 'monkey_coconut' && (
+          <span className={`absolute ${resolving ? '' : 'monkey-idle'}`} style={{ left: '5%', bottom: '24%' }}>
+            <Frames key={`coco-${shot}-${resolving && lastOk}`} srcs={resolving && lastOk ? ACT.coco.slice(1) : ACT.coco.slice(0, 1)} ms={[110, 380]} once className="h-[27cqh]" />
+          </span>
+        )}
+        {key === 'archery' && (
+          <span className="absolute" style={{ left: '3.4%', bottom: '22.6%' }}>
+            <Sprite src={ACT.archer[!playing ? 0 : resolving ? 2 : 1]} className="h-[31cqh] w-auto max-w-none" />
           </span>
         )}
         {key === 'soccer' && (
@@ -356,13 +370,10 @@ export default function GamePage() {
                 style={{ left: '37.5%', top: '44.5%', width: '25%', height: '16.5%' }} aria-hidden />
             )}
             {/* 골키퍼: 골대 가운데 준비 자세, 슛 방향으로 다이빙 */}
-            <span className="absolute" style={{ left: '45.5%', top: '46%' }}>
-              {/* 막을 때만 공을 잡은 그림을 쓰고, 골인이면 반대쪽으로 몸을 날려 공을 놓칩니다 */}
-              {resolving && lastOk === false ? (
-                <Sprite key={`dive-${shot}`} src={SPRITE.keeperDiveLeft} className="h-[13cqh] w-auto keeper-dive-l" />
-              ) : (
-                <Sprite key={`ready-${shot}-${resolving}`} src={SPRITE.keeperReady} className={`h-[16cqh] w-auto ${resolving ? 'keeper-dive-l' : 'keeper-idle'}`} />
-              )}
+            <span className={`absolute ${resolving ? 'keeper-fly' : 'keeper-idle'}`} style={{ left: '50%', top: '46.5%', marginLeft: '-11.4cqh' }}>
+              {/* 골인이면 반대쪽으로 몸을 날린 뒤 아쉬워하고, 막으면 공 쪽으로 몸을 날립니다 */}
+              <Frames key={`keep-${shot}-${resolving}-${lastOk}`} once ms={560} className="h-[17cqh]"
+                srcs={!resolving ? [ACT.keeper[0]] : lastOk ? [ACT.keeper[1], ACT.keeper[3]] : [ACT.keeper[1]]} />
             </span>
             {/* 키커: 평소 서기, 슛 순간 킥 포즈 */}
             <span className="absolute" style={{ left: '17%', top: '56%' }}>
@@ -398,17 +409,19 @@ export default function GamePage() {
                 <span className="font-black text-[2.6cqh]">{frozenOk ? '✓' : `${freezeLeft.toFixed(1)}s`}</span>
               </div>
             )}
-            {/* 술래 인형: 배경 인형 자리에 겹쳐 앞/뒷모습이 rotateY로 돌아섭니다 */}
-            <span key={dollWatching ? 'front' : 'back'} className="doll-turn absolute z-20 pointer-events-none" style={{ left: '90.4%', top: '68.6%' }}>
-              <Sprite src={dollWatching ? SPRITE.dollFront : SPRITE.dollBack} className="h-[41cqh] w-auto max-w-none -translate-x-1/2 -translate-y-full" />
+            {/* 술래: 뒤돌아 있다가 옆모습을 거쳐 돌아섭니다 */}
+            <span className="absolute z-20 pointer-events-none" style={{ left: '90.4%', top: '69.4%', transform: 'translate(-50%,-100%)' }}>
+              <Frames key={dollWatching ? 'front' : 'back'} once ms={170} srcs={dollWatching ? [ACT.tagger[1], ACT.tagger[2]] : [ACT.tagger[1], ACT.tagger[0]]} className="h-[38cqh]" />
             </span>
-            {/* 배경 아이들 자리에 스프라이트 아이를 겹쳐 달리기/정지 모션 */}
-            {[4, 19, 34, 49].map((x, i) => (
-              <span key={x} className={`absolute pointer-events-none ${playing && !dollWatching ? 'kid-run-bob' : ''}`}
-                style={{ left: `${x + Math.min(correct * 1.2, 10)}%`, top: '48.6%', animationDelay: `${i * 0.09}s`, transition: 'left .7s ease' }}>
-                <Sprite src={`/sprites/kid/red-${i + 1}.webp`} className="h-[21cqh] w-auto max-w-none" />
-              </span>
-            ))}
+            {/* 달리는 아이들: 술래가 보면 깜짝 놀라 한 발로 멈춥니다 */}
+            {([['a', 3], ['b', 18], ['c', 33], ['d', 48]] as const).map(([kid, x], i) => {
+              const f = runFrames(kid); const moving = playing && !dollWatching;
+              return (
+                <span key={kid} className="absolute pointer-events-none" style={{ left: `${x + Math.min(correct * 1.2, 12)}%`, bottom: '28.6%', transition: 'left .7s ease' }}>
+                  <Frames key={moving ? 'run' : 'stop'} srcs={moving ? [f[0], f[1], f[2], f[1]] : [playing ? f[3] : f[1]]} ms={125 + i * 9} className="h-[23cqh]" />
+                </span>
+              );
+            })}
           </>
         )}
 
@@ -440,10 +453,10 @@ export default function GamePage() {
             {arrowShot && resolving && (
               <span key={arrowShot.n} aria-hidden className="arrow-to absolute z-30 pointer-events-none"
                 style={{
-                  left: '21%', top: '62%',
-                  ['--dx' as string]: `${arrowShot.x - 7 - 21}cqw`,
-                  ['--dy' as string]: `${arrowShot.y + 2 - 62}cqh`,
-                  ['--rot' as string]: `${Math.atan2((arrowShot.y + 2 - 62) * 9, (arrowShot.x - 7 - 21) * 16) * 180 / Math.PI}deg`,
+                  left: '16%', top: '55%',
+                  ['--dx' as string]: `${arrowShot.x - 7 - 16}cqw`,
+                  ['--dy' as string]: `${arrowShot.y + 2 - 55}cqh`,
+                  ['--rot' as string]: `${Math.atan2((arrowShot.y + 2 - 55) * 9, (arrowShot.x - 7 - 16) * 16) * 180 / Math.PI}deg`,
                 } as React.CSSProperties}>
                 <Sprite src={SPRITE.arrow} className="w-[11cqh] h-[11cqh]" style={{ rotate: '28deg' }} />
               </span>
