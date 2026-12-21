@@ -35,7 +35,7 @@ export default function HomePage() {
   ];
   return (
     <Stage bg={UI_ASSETS.mainMenu}>
-      <div className="h-full flex flex-col items-center justify-center gap-[2.2%] px-[14%] overflow-auto py-2">
+      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[2.2%] px-[14%] overflow-auto py-2">
         <div className="panel center-box gap-4 px-6 py-2 font-black text-[clamp(14px,1.9vw,22px)]">
           {student ? (
             <>

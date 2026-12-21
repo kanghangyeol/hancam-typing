@@ -16,7 +16,7 @@ const pick = (prev?: Word) => {
 
 const PROJECTILE: Partial<Record<GameKey, { emoji: string; straight?: boolean }>> = {
   monkey_coconut: { emoji: '🥥' },
-  archery: { emoji: '🏹', straight: true },
+  archery: { emoji: '➹', straight: true },
   soccer: { emoji: '⚽' },
   volleyball: { emoji: '🏐' },
 };
@@ -40,6 +40,8 @@ export default function GamePage() {
   const [shot, setShot] = useState(0);
   const [lastOk, setLastOk] = useState<boolean | null>(null);
   const [dollWatching, setDollWatching] = useState(false);
+  const [resolving, setResolving] = useState(false);
+  const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedRef = useRef(false);
   const stateRef = useRef({ score, correct, maxCombo, level });
   stateRef.current = { score, correct, maxCombo, level };
@@ -98,14 +100,18 @@ export default function GamePage() {
     return () => { alive = false; clearTimeout(timer); setDollWatching(false); };
   }, [playing, key]);
 
+  useEffect(() => () => { if (resolveTimer.current) clearTimeout(resolveTimer.current); }, []);
+
   const start = () => {
+    if (resolveTimer.current) clearTimeout(resolveTimer.current);
+    setResolving(false);
     setScore(0); setCombo(0); setMaxCombo(0); setCorrect(0); setLevel(1);
     setTime(DURATION); setInput(''); setWord(pick()); setFeedback(''); setSaveNote('');
     setLastOk(null); savedRef.current = false; setPlaying(true);
   };
 
   const hit = (ok: boolean) => {
-    if (!playing) return;
+    if (!playing || resolving) return;
     if (key === 'red_light_green_light' && dollWatching) {
       setCombo(0); setLastOk(false);
       setFeedback(`🚫 ${t.dollWatching}`);
@@ -127,10 +133,18 @@ export default function GamePage() {
       setLevel(nextLevel);
       setScore((s) => s + (100 + nextCombo * 10) * nextLevel);
       setShot((n) => n + 1);
-      setWord((w) => pick(w));
+      // 투사체가 목표에 닿은 뒤에야 다음 단어로 교체합니다.
+      setResolving(true);
+      resolveTimer.current = setTimeout(() => {
+        setWord((w) => pick(w));
+        setLastOk(null);
+        setResolving(false);
+      }, 850);
     } else {
       setCombo(0);
       setFeedback(key === 'soccer' ? `🧤 ${t.saved}` : `💦 ${t.wrong}`);
+      setResolving(true);
+      resolveTimer.current = setTimeout(() => { setLastOk(null); setResolving(false); }, 550);
     }
     setInput('');
   };
@@ -182,18 +196,20 @@ export default function GamePage() {
             </div>
           )}
           {key === 'soccer' && (
-            <div className="flex items-end gap-8 text-[clamp(36px,5.4vw,64px)] leading-none">
-              <span>🥅</span>
-              <span className={lastOk === false ? 'keeper-dive inline-block' : 'keeper-idle inline-block'}>🧤</span>
+            <div className="relative leading-none">
+              <span className="text-[clamp(64px,9vw,110px)]">🥅</span>
+              <span className={`absolute right-[8%] bottom-[6%] text-[clamp(28px,4vw,48px)] ${lastOk === false ? 'keeper-dive' : 'keeper-idle'}`}>🧤</span>
             </div>
           )}
           {key === 'volleyball' && (
             <div className="text-[clamp(34px,5vw,58px)] leading-none"><span className="ball-rally inline-block">🏐</span></div>
           )}
           {key === 'red_light_green_light' && playing && (
-            <div className={`panel center-box px-5 py-1 font-black ${dollWatching ? 'bg-red-300' : 'bg-green-300'}`}>
-              <span className={`inline-block text-3xl ${dollWatching ? 'doll-turn' : ''}`}>👧</span>
-              {dollWatching ? t.redLight : t.greenLight}
+            <div className={`panel center-box gap-3 px-5 py-1 font-black transition-colors duration-300 ${dollWatching ? '!bg-red-300' : '!bg-green-300'}`}>
+              <span key={String(dollWatching)} className="doll-flip inline-flex items-center justify-center w-14 h-14 rounded-full border-4 border-[#6b4a2b] bg-[#f7ead0] text-4xl leading-none" aria-hidden>
+                {dollWatching ? '👧' : '🎀'}
+              </span>
+              <span>{dollWatching ? '🔴' : '🟢'} {dollWatching ? t.redLight : t.greenLight}</span>
             </div>
           )}
 
@@ -211,17 +227,17 @@ export default function GamePage() {
                   <div className="center-box text-white font-bold title-shadow">{t.chooseWord}</div>
                   <div className="grid grid-cols-2 gap-2 w-full">
                     {choices.map((c) => (
-                      <button key={c.key} className="game-btn text-[clamp(17px,2.4vw,28px)]"
+                      <button key={c.key} disabled={resolving} className="game-btn text-[clamp(17px,2.4vw,28px)] disabled:opacity-70"
                         onClick={() => hit(c.key === word.key)}>{c[lang]}</button>
                     ))}
                   </div>
                 </>
               ) : (
                 <>
-                  <div className={`panel center-box px-8 py-3 text-[clamp(26px,4vw,48px)] font-black ${key === 'archery' ? 'target-move' : ''}`}>
+                  <div key={`${word.key}-${shot}`} className={`panel center-box px-8 py-3 text-[clamp(26px,4vw,48px)] font-black ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
                     {key === 'archery' ? '🎯 ' : ''}{word[lang]}
                   </div>
-                  <input autoFocus value={input} onChange={(e) => setInput(e.target.value)}
+                  <input autoFocus disabled={resolving} value={input} onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
                     placeholder={t.typeWord}
                     className="panel center-box w-full py-2 text-[clamp(19px,2.8vw,32px)] font-bold outline-none" />

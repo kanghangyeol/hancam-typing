@@ -102,7 +102,7 @@ function Hand({ side, active }: { side: 'left' | 'right'; active: Finger | null 
     : [{ id: 'ri', h: 46 }, { id: 'rm', h: 54 }, { id: 'rr', h: 48 }, { id: 'rp', h: 34 }];
   const thumbActive = active === 'thumb';
   return (
-    <svg viewBox="0 0 100 92" className="w-[clamp(64px,9vw,110px)]" aria-hidden>
+    <svg viewBox="0 0 100 92" className="w-[12.5cqh]" aria-hidden>
       {fingers.map((f, i) => (
         <rect key={f.id} x={8 + i * 19} y={58 - f.h} width="15" height={f.h + 14} rx="7.5"
           fill={active === f.id ? '#f59e0b' : 'rgba(255,255,255,.55)'}
@@ -136,12 +136,13 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
     };
   }, []);
 
-  const unit = 'clamp(26px,3.4vw,44px)';
+  const unitW = '3.9cqw';
+  const unitH = '5.1cqh';
   return (
-    <div className="flex flex-col items-center gap-1 select-none">
-      <div className="panel p-2">
+    <div className="flex flex-col items-center gap-[0.7cqh] select-none shrink-0">
+      <div className="panel p-[0.8cqh]">
         {ROWS.map((row, r) => (
-          <div key={r} className="flex gap-1 mb-1 last:mb-0" style={{ marginLeft: `calc(${unit} * ${row.offset})` }}>
+          <div key={r} className="flex gap-[0.35cqw] mb-[0.55cqh] last:mb-0" style={{ marginLeft: `calc(${unitW} * ${row.offset})` }}>
             {row.keys.map((k) => {
               const isNext = k.code === nextCode;
               const isPressed = k.code === pressed;
@@ -152,7 +153,7 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
                     isPressed ? 'bg-orange-400 border-orange-700 translate-y-[2px]'
                       : isNext ? 'bg-yellow-300 border-orange-600 scale-110 z-10'
                         : 'bg-white/90 border-gray-500'}`}
-                  style={{ width: `calc(${unit} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 4}px)`, height: unit, fontSize: 'clamp(10px,1.3vw,16px)' }}>
+                   style={{ width: `calc(${unitW} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 0.35}cqw)`, height: unitH, fontSize: '2cqh' }}>
                   <span className={k.label.length > 4 ? 'text-[.68em] whitespace-nowrap' : undefined}>{k.label}</span>
                   {sub && <span className="text-[.8em] leading-[1.15] opacity-70">{sub}</span>}
                   {(k.code === 'KeyF' || k.code === 'KeyJ') && (
@@ -167,7 +168,7 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
       {showHands && (
         <div className="flex items-end justify-center gap-[6%] w-full">
           <Hand side="left" active={activeFinger} />
-          <div className="center-box text-white font-bold title-shadow text-[clamp(12px,1.6vw,18px)] pb-2">
+          <div className="center-box text-white font-bold title-shadow text-[2.2cqh] pb-[0.8cqh]">
             {nextKey ? `${t.nextKey}: ${nextKey.label} · ${t.pressFinger}` : ''}
           </div>
           <Hand side="right" active={activeFinger} />

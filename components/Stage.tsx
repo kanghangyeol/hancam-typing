@@ -16,15 +16,15 @@ export function Stage({ bg, children, showTopBar = true }: {
         <img className="stage-bg" src={bg} alt="" />
         <div className="stage-ui">
           {showTopBar && (
-            <div className="flex items-center justify-between p-[1.2%]">
+            <div className="flex items-center justify-between px-[1.2%] py-[0.8cqh] shrink-0">
               <div className="flex gap-2">
-                <Link href="/home" className="game-btn" aria-label={t.home}>🏠</Link>
-                <Link href="/settings" className="game-btn" aria-label={t.settings}>⚙️</Link>
+                <Link href="/home" className="game-btn compact text-[2.4cqh]" aria-label={t.home}>🏠</Link>
+                <Link href="/settings" className="game-btn compact text-[2.4cqh]" aria-label={t.settings}>⚙️</Link>
               </div>
               <div className="flex gap-2">
                 {LANGS.map((l) => (
                   <button key={l.code} onClick={() => setLang(l.code)}
-                    className={`game-btn ${lang === l.code ? 'primary' : ''}`}>{l.label}</button>
+                    className={`game-btn compact text-[2.2cqh] ${lang === l.code ? 'primary' : ''}`}>{l.label}</button>
                 ))}
               </div>
             </div>

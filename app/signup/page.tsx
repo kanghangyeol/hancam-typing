@@ -46,12 +46,12 @@ export default function SignupPage() {
 
   return (
     <Stage bg={UI_ASSETS.characterSelection}>
-      <div className="h-full flex flex-col items-center justify-center gap-2 px-[20%] overflow-auto py-2">
+      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-2 px-[20%] overflow-auto py-2">
         <h2 className="center-box title-shadow text-white font-black text-[clamp(22px,3.4vw,40px)]">{t.firstTime}</h2>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name}
           className="panel center-box w-full py-2 text-2xl font-bold outline-none" />
         {classes.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap [justify-content:safe_center] gap-2">
             {classes.map((c) => (
               <button key={c.id} onClick={() => setClassId(c.id)}
                 className={`game-btn ${classId === c.id ? 'primary' : ''}`}>{c.name}</button>

@@ -72,23 +72,23 @@ export default function PracticePage() {
 
   return (
     <Stage bg={UI_ASSETS.typingPractice}>
-      <div className="h-full flex flex-col items-center justify-center gap-2 px-[7%] overflow-auto py-1">
-        <h2 className="center-box title-shadow text-white font-black text-[clamp(20px,3vw,36px)]">{t.practice}</h2>
-        <div className="flex flex-wrap justify-center gap-2">
+      <div className="h-full flex flex-col items-center justify-center gap-[0.9cqh] px-[7%] overflow-hidden py-[0.4cqh]">
+        <h2 className="center-box title-shadow text-white font-black text-[4.2cqh] leading-none shrink-0">{t.practice}</h2>
+        <div className="flex flex-wrap justify-center gap-[0.8cqw] shrink-0">
           {TYPING_MODES.map((m) => (
             <button key={m} onClick={() => reset(m)}
-              className={`game-btn ${mode === m ? 'primary' : ''} text-[clamp(12px,1.6vw,18px)]`}>
+              className={`game-btn compact ${mode === m ? 'primary' : ''} text-[2.3cqh]`}>
               {modeLabels[m]}
             </button>
           ))}
           {mode === 'anthem' && ANTHEMS.map((a) => (
             <button key={a.key} onClick={() => reset(undefined, a.key)}
-              className={`game-btn ${anthemKey === a.key ? 'primary' : ''} text-[clamp(12px,1.6vw,18px)]`}>
+              className={`game-btn compact ${anthemKey === a.key ? 'primary' : ''} text-[2.3cqh]`}>
               {a.key === 'cambodia' ? t.cambodiaAnthem : t.koreaAnthem}
             </button>
           ))}
         </div>
-        <div className="panel center-box w-full px-5 py-3 text-[clamp(17px,2.5vw,30px)] font-bold leading-relaxed">
+        <div className={`panel center-box w-full px-[2cqw] py-[1.2cqh] font-bold leading-[1.35] shrink-0 ${mode === 'long' ? 'text-[2.55cqh]' : 'text-[3.3cqh]'}`}>
           {targetChars.map((c, i) => (
             <span key={i} className={
               i < typedChars.length
@@ -99,23 +99,23 @@ export default function PracticePage() {
         </div>
         <input autoFocus value={typed} onChange={(e) => void onChange(e.target.value)}
           placeholder={t.practiceStartHint}
-          className="panel center-box w-full py-2 text-xl font-bold outline-none" />
-        <div className="center-box gap-5 text-white font-black title-shadow text-[clamp(13px,1.8vw,20px)]">
+          className="panel center-box w-full py-[0.7cqh] text-[2.7cqh] font-bold outline-none shrink-0" />
+        <div className="center-box gap-[2cqw] text-white font-black title-shadow text-[2.4cqh] leading-none shrink-0">
           <span>{t.accuracy} {stats.accuracy}%</span>
           <span>{t.typingSpeed} {stats.speed}</span>
           <span>{t.duration} {elapsed}{t.seconds}</span>
           <span>{typedChars.length}/{targetChars.length}</span>
         </div>
         {done && (
-          <div className="panel center-box gap-3 px-6 py-2 font-black text-[clamp(16px,2.2vw,26px)]">
+          <div className="panel center-box gap-[1cqw] px-[2cqw] py-[0.7cqh] font-black text-[2.8cqh] shrink-0">
             <span>🎉 {t.typingDone}</span>
             <span>{[0, 1, 2].map((i) => (
               <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.22}s` }}>
                 {i < starsForAccuracy(stats.accuracy) ? '⭐' : '☆'}
               </span>
             ))}</span>
-            <span className="text-[clamp(12px,1.6vw,18px)]">{saveNote}</span>
-            <button onClick={() => reset()} className="game-btn primary">{t.again}</button>
+            <span className="text-[2.1cqh]">{saveNote}</span>
+            <button onClick={() => reset()} className="game-btn compact primary text-[2.3cqh]">{t.again}</button>
           </div>
         )}
         <VirtualKeyboard nextChar={nextChar} showHands={showHands} />

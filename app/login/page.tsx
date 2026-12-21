@@ -57,9 +57,9 @@ export default function LoginPage() {
 
   return (
     <Stage bg={UI_ASSETS.pinEntry}>
-      <div className="h-full flex flex-col items-center justify-center gap-2 px-[14%] overflow-auto py-2">
+      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-2 px-[14%] overflow-auto py-2">
         <h2 className="center-box title-shadow text-white font-black text-[clamp(22px,3.4vw,40px)]">{t.returning}</h2>
-        <div className="flex flex-wrap items-center justify-center gap-2 w-full">
+        <div className="flex flex-wrap items-center [justify-content:safe_center] gap-2 w-full">
           <button onClick={() => setClassId('')} className={`game-btn ${!classId ? 'primary' : ''}`}>{t.allClasses}</button>
           {classes.map((c) => (
             <button key={c.id} onClick={() => setClassId(c.id)}
