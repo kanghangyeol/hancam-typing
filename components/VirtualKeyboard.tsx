@@ -36,7 +36,7 @@ const ROWS: { offset: number; keys: KeyDef[] }[] = [
     ],
   },
   {
-    offset: 0.5,
+    offset: 0,
     keys: [
       { code: 'Tab', label: 'Tab', width: 1.5, finger: 'lp' },
       letter('q', 'lp'), letter('w', 'lr'), letter('e', 'lm'), letter('r', 'li'), letter('t', 'li'),
@@ -46,18 +46,18 @@ const ROWS: { offset: number; keys: KeyDef[] }[] = [
     ],
   },
   {
-    offset: 0.75,
+    offset: 0,
     keys: [
-      { code: 'CapsLock', label: 'Caps', width: 1.75, finger: 'lp' },
+      { code: 'CapsLock', label: 'Caps Lock', width: 1.75, finger: 'lp' },
       letter('a', 'lp'), letter('s', 'lr'), letter('d', 'lm'), letter('f', 'li'), letter('g', 'li'),
       letter('h', 'ri'), letter('j', 'ri'), letter('k', 'rm'), letter('l', 'rr'),
-      { code: 'Semicolon', label: ';', sub: { ko: 'ㅏ' }, finger: 'rp' },
+      { code: 'Semicolon', label: ';', finger: 'rp' },
       { code: 'Quote', label: "'", finger: 'rp' },
       { code: 'Enter', label: 'Enter ↵', width: 2.25, finger: 'rp' },
     ],
   },
   {
-    offset: 1.25,
+    offset: 0,
     keys: [
       { code: 'ShiftLeft', label: 'Shift', width: 2.25, finger: 'lp' },
       letter('z', 'lp'), letter('x', 'lr'), letter('c', 'lm'), letter('v', 'li'), letter('b', 'li'),
@@ -71,9 +71,12 @@ const ROWS: { offset: number; keys: KeyDef[] }[] = [
     offset: 0,
     keys: [
       { code: 'ControlLeft', label: 'Ctrl', width: 1.5, finger: 'lp' },
-      { code: 'AltLeft', label: 'Alt', width: 1.5, finger: 'li' },
-      { code: 'Space', label: 'SPACE', width: 6.5, finger: 'thumb' },
-      { code: 'AltRight', label: 'Alt', width: 1.5, finger: 'ri' },
+      { code: 'MetaLeft', label: 'Win', width: 1.25, finger: 'lp' },
+      { code: 'AltLeft', label: 'Alt', width: 1.25, finger: 'li' },
+      { code: 'Space', label: 'SPACE', width: 5.75, finger: 'thumb' },
+      { code: 'AltRight', label: 'Alt', width: 1.25, finger: 'ri' },
+      { code: 'MetaRight', label: 'Win', width: 1.25, finger: 'rp' },
+      { code: 'ContextMenu', label: 'Menu', width: 1.25, finger: 'rp' },
       { code: 'ControlRight', label: 'Ctrl', width: 1.5, finger: 'rp' },
     ],
   },
@@ -149,9 +152,9 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
                     isPressed ? 'bg-orange-400 border-orange-700 translate-y-[2px]'
                       : isNext ? 'bg-yellow-300 border-orange-600 scale-110 z-10'
                         : 'bg-white/90 border-gray-500'}`}
-                  style={{ width: `calc(${unit} * ${k.width ?? 1})`, height: unit, fontSize: 'clamp(10px,1.3vw,16px)' }}>
-                  <span>{k.label}</span>
-                  {sub && <span className="text-[.72em] opacity-70">{sub}</span>}
+                  style={{ width: `calc(${unit} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 4}px)`, height: unit, fontSize: 'clamp(10px,1.3vw,16px)' }}>
+                  <span className={k.label.length > 4 ? 'text-[.68em] whitespace-nowrap' : undefined}>{k.label}</span>
+                  {sub && <span className="text-[.8em] leading-[1.15] opacity-70">{sub}</span>}
                   {(k.code === 'KeyF' || k.code === 'KeyJ') && (
                     <span className="absolute bottom-[3px] w-[38%] h-[3px] rounded bg-gray-700" aria-hidden />
                   )}
