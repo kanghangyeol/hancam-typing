@@ -6,7 +6,7 @@ import { apiError } from '@/lib/api';
 import { POLICY } from '@/lib/policy';
 import { FREE_AVATAR_IDS, findAvatar } from '@/lib/avatars';
 
-/** 학생 명단 (다시 왔어요 화면). PIN 해시는 절대 내려보내지 않습니다. */
+/** 학생 명단 (로그인 화면). PIN 해시는 절대 내려보내지 않습니다. */
 export async function GET(request: NextRequest) {
   try {
     const supabase = getServerSupabase();

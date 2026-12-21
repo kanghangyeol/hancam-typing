@@ -108,16 +108,23 @@ function LoginInner() {
             {t.autoLogoutNotice}
           </p>
         )}
-        <div className="panel absolute left-1/2 top-[65.8%] -translate-x-1/2 -translate-y-1/2 w-[46%] h-[29cqh] flex flex-col items-center gap-[1cqh] px-[1.6cqw] py-[1.4cqh] z-20">
-          <span className="center-box gap-[0.5cqw] w-full">
-            <Sprite src={SPRITE.search} className="w-[3.4cqh] h-[3.4cqh]" />
+        <div className="panel absolute left-1/2 top-[65.8%] -translate-x-1/2 -translate-y-1/2 w-[46%] h-[29cqh] flex flex-col items-center gap-[1cqh] px-[1.6cqw] pt-[2.9cqh] pb-[1.9cqh] z-20">
+          <label className="game-btn w-[74%] shrink-0 gap-[0.6cqw] cursor-text" style={{ height: '6.4cqh' }}>
+            <Sprite src={SPRITE.search} className="w-[4.2cqh] h-[4.2cqh] shrink-0" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchName} aria-label={t.searchName}
-              className="center-box bg-transparent font-bold outline-none w-[14cqw] text-[2.5cqh]" />
-          </span>
+              className="flex-1 min-w-0 bg-transparent font-black text-left text-[#3d2c17] placeholder:text-[#8a6b42] outline-none text-[2.6cqh]" />
+          </label>
           {students === null ? (
-            <p className="center-box flex-1 font-black text-[#5a4632] text-[2.6cqh]">{t.loading}</p>
+            <div className="center-box flex-1 flex-col gap-[1cqh]">
+              <Sprite src={SPRITE.loading} className="veil-spinner w-[6cqh] h-[6cqh]" />
+              <p className="font-black text-[#5a4632] text-[2.6cqh]">{t.loading}</p>
+            </div>
           ) : visible.length === 0 ? (
-            <p className="center-box flex-1 font-black text-[#5a4632] text-[2.6cqh]">{t.errNoStudents}</p>
+            <div className="center-box flex-1 flex-col gap-[0.8cqh]">
+              <Sprite src={SPRITE.kidStand} className="h-[9.5cqh]" />
+              <p className="font-black text-[#5a4632] text-[2.6cqh]">{t.errNoStudents}</p>
+              <Link href="/signup" className="game-btn primary w-[15cqw] text-[2.5cqh]">{t.signupButton}</Link>
+            </div>
           ) : (
             <div className="grid grid-cols-4 gap-[0.6cqw] w-full flex-1 overflow-auto content-start">
               {visible.map((s) => (
