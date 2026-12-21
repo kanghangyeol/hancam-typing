@@ -62,45 +62,37 @@ export default function RankingPage() {
 
   return (
     <Stage bg={UI_ASSETS.leaderboard}>
-      <div className="h-full flex flex-col items-center px-[11%] py-[0.5cqh] gap-[1.4cqh]">
-        <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">
-          <Sprite src={SPRITE.trophy} fallback="🏆" className="w-[5cqh] h-[5cqh] mr-2" />{t.ranking}
-          <span className="ml-3 panel px-3 py-1 text-[clamp(11px,1.4vw,16px)]">
-            {live === 'live' ? `🟢 ${t.liveRanking}` : live === 'polling' ? `🔄 ${t.pollingRanking}` : t.loading}
-          </span>
+      <div className="relative h-full">
+        <h2 className="absolute left-1/2 top-[7%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-white title-shadow text-[4.4cqh] whitespace-nowrap gap-2">
+          <Sprite src={SPRITE.trophy} fallback="🏆" className="w-[5cqh] h-[5cqh]" />{t.ranking}
+          <span className="text-[2cqh]">{live === 'live' ? `🟢 ${t.liveRanking}` : live === 'polling' ? `🔄 ${t.pollingRanking}` : t.loading}</span>
         </h2>
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="absolute left-1/2 top-[14.5%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.6cqw] w-[92%] z-20">
           {GAME_KEYS.map((key) => (
             <button key={key} onClick={() => setGame(key)}
-              className={`game-btn compact ${game === key ? 'primary' : ''} text-[2.2cqh]`}>
+              className={`game-btn compact ${game === key ? 'primary' : ''} text-[2.15cqh]`}>
               {GAMES[key].name[lang]}
             </button>
           ))}
         </div>
-        <div className="panel w-full flex-1 min-h-0 overflow-auto p-3">
-          {rows.length === 0 ? <p className="center-box py-8 font-bold">{loadError ? t.errGeneric : t.noRanking}</p> : (
-            <table className="w-full text-center font-bold">
-              <thead>
-                <tr className="border-b-2 border-black/20">
-                  <th className="py-1">{t.rank}</th>
-                  <th className="py-1 text-left">{t.student}</th>
-                  <th className="py-1">{t.combo}</th>
-                  <th className="py-1">{t.score}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, i) => (
-                  <tr key={`${row.student_name}-${i}`} className="border-b border-black/10">
-                    <td className="py-2 w-14">{i < 3 ? <Sprite src={[SPRITE.medalGold, SPRITE.medalSilver, SPRITE.medalBronze][i]} fallback={['🥇','🥈','🥉'][i]} className="w-8 h-8 inline-block" /> : i + 1}</td>
-                    <td className="py-2 text-left"><span className="flex items-center gap-2"><AvatarImage id={row.avatar_id} className="w-9 h-9" />{row.student_name}</span></td>
-                    <td className="py-2">×{row.max_combo}</td>
-                    <td className="py-2">{row.score}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+        {rows.length === 0 ? (
+          <p className="absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-[#5a4632] text-[3cqh] whitespace-nowrap">
+            {loadError ? t.errGeneric : t.noRanking}
+          </p>
+        ) : rows.slice(0, 5).map((row, i) => (
+          <div key={`${row.student_name}-${i}`} className="absolute flex items-center font-black text-[#4a3a26] text-[2.9cqh]"
+            style={{ left: '50%', top: `${30 + i * 11.5}%`, transform: 'translate(-50%,-50%)', width: '40%' }}>
+            <span className="w-[12%] center-box">
+              {i < 3
+                ? <Sprite src={[SPRITE.medalGold, SPRITE.medalSilver, SPRITE.medalBronze][i]} fallback={['🥇', '🥈', '🥉'][i]} className="w-[4.6cqh] h-[4.6cqh]" />
+                : i + 1}
+            </span>
+            <AvatarImage id={row.avatar_id} className="w-[5.4cqh] h-[5.4cqh] mx-[0.8cqw]" />
+            <span className="flex-1 truncate">{row.student_name}</span>
+            <span className="w-[18%] text-center">×{row.max_combo}</span>
+            <span className="w-[22%] text-right">{row.score}</span>
+          </div>
+        ))}
       </div>
     </Stage>
   );

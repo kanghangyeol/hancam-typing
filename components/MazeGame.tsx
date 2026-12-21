@@ -146,22 +146,12 @@ export function MazeGame({ onFinish }: {
   const scorePreview = finalScore;
 
   return (
-    <div className="h-full flex flex-col items-center justify-center gap-[1.3cqh] px-[10%] py-[0.5cqh]">
-      <div className="panel center-box gap-6 px-6 py-2 font-black text-[clamp(15px,2vw,24px)]">
-        <span className="flex items-center gap-1">{t.lives}
-          {Array.from({ length: Math.max(lives, 0) }).map((_, i) => (
-            <Sprite key={i} src={SPRITE.heart} fallback="❤️" className="w-6 h-6" />
-          ))}
-        </span>
-        <span className="flex items-center gap-1"><Sprite src={SPRITE.timer} fallback="⏰" className="w-6 h-6" />{time}</span>
-        <span className="flex items-center gap-1"><Sprite src={SPRITE.trophy} fallback="🏆" className="w-6 h-6" />{scorePreview}</span>
-        <span className="flex items-center gap-1">
-          <Sprite src={SPRITE.mouseRun} fallback="🐭" className="w-8 h-8" />→
-          <Sprite src={SPRITE.cheese} fallback="🧀" className="w-8 h-8" />
-        </span>
-      </div>
-      <p className="notice-pill center-box font-bold text-[2.3cqh] leading-tight">{t.mazeHelp}</p>
-      <div className="panel p-2" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: 'min(62cqw, 118cqh)' }}>
+    <div className="relative h-full">
+      <span className="hud-slot text-[2.9cqh]" style={{ left: '16%' }}>{'♥'.repeat(Math.max(lives, 0))}</span>
+      <span className="hud-slot text-[2.9cqh]" style={{ left: '61%' }}>{scorePreview}</span>
+      <span className="hud-slot text-[2.9cqh]" style={{ left: '84%' }}>{time}</span>
+      <p className="absolute left-1/2 top-[13%] -translate-x-1/2 center-box font-black text-white title-shadow text-[2.5cqh] whitespace-nowrap">{t.mazeHelp}</p>
+      <div className="absolute p-[0.6cqh]" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 'min(76cqw, 122cqh)' }}>
         {cells.map(({ x, y, wall }) => {
           const isMouse = mouse.x === x && mouse.y === y;
           const isCat = cat.x === x && cat.y === y;
@@ -183,9 +173,9 @@ export function MazeGame({ onFinish }: {
           );
         })}
       </div>
-      {message && <div className="notice-pill center-box font-black text-[2.6cqh]">{message}</div>}
+      {message && <div className="notice-pill center-box absolute left-1/2 top-[84%] -translate-x-1/2 font-black text-[2.6cqh] z-20 whitespace-nowrap">{message}</div>}
       {state !== 'playing' && (
-        <div className="flex flex-col items-center gap-2">
+        <div className="absolute left-1/2 top-[90.5%] -translate-x-1/2 -translate-y-1/2 flex items-center gap-[1.4cqw] z-20">
           {(state === 'won' || state === 'lost') && (
             <div className="panel center-box px-8 py-2 font-black text-[clamp(18px,2.6vw,30px)]">
               {t.result}: {scorePreview}

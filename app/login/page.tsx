@@ -83,7 +83,7 @@ export default function LoginPage() {
   }
 
   return (
-    <Stage bg={UI_ASSETS.pinEntry}>
+    <Stage bg={UI_ASSETS.pinEntry} hideLogin>
       <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[1.5cqh] px-[12%] overflow-hidden py-[0.5cqh]">
         <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.returning}</h2>
         <div className="flex flex-wrap items-center [justify-content:safe_center] gap-2 w-full">

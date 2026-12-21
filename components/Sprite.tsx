@@ -25,7 +25,7 @@ export function AvatarImage({ id, className }: { id: string | null | undefined; 
 }
 
 export const SPRITE = {
-  logo: '/sprites/logo-hancam.webp',
+  logo: '/sprites/logo-honeycambo.webp',
   logoHoneycambo: '/sprites/logo-honeycambo.webp',
   heart: '/sprites/hud-heart.webp',
   coin: '/sprites/hud-coin.webp',

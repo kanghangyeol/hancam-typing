@@ -50,7 +50,7 @@ export default function SignupPage() {
   };
 
   return (
-    <Stage bg={UI_ASSETS.characterSelection}>
+    <Stage bg={UI_ASSETS.characterSelection} hideLogin>
       <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[1.4cqh] px-[17%] overflow-hidden py-[0.5cqh]">
         <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.firstTime}</h2>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name}
