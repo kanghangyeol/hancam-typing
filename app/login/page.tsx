@@ -86,7 +86,10 @@ function LoginInner() {
 
   const classX = [35.6, 50, 64.4];
   // 배경 칸이 3개라, 반이 2개 이하면 첫 칸을 '모든 반'으로 채워 빈 칸을 남기지 않습니다.
-  const slots = classes.length <= 2 ? [{ id: '', name: t.allClasses }, ...classes] : classes.slice(0, 3);
+  // 반 목록을 받기 전에는 빈 칸 대신 누를 수 없는 자리 표시를 보여줍니다.
+  const slots: { id: string; name: string; pending?: boolean }[] = classes.length === 0
+    ? [{ id: '', name: t.allClasses }, ...[1, 2].map((n) => ({ id: `pending-${n}`, name: `${n}${t.className}`, pending: true }))]
+    : classes.length <= 2 ? [{ id: '', name: t.allClasses }, ...classes] : classes.slice(0, 3);
   return (
     <Stage bg={UI_ASSETS.start}>
       <div className="relative h-full">
@@ -98,7 +101,7 @@ function LoginInner() {
           {t.loginButton}
         </span>
         {slots.map((c, i) => (
-          <button key={c.id} aria-pressed={classId === c.id}
+          <button key={c.id} disabled={c.pending} aria-pressed={classId === c.id}
             onClick={() => setClassId(classId === c.id ? '' : c.id)}
             className={`slot-btn text-[2.7cqh] whitespace-nowrap ${classId === c.id ? 'text-[#8a4b00]' : 'text-[#5a4632]'}`}
             style={{ left: `${classX[i]}%`, top: '43.6%', width: '11.4%', height: '7%', opacity: classId === c.id || (!classId && classes.length > 2) ? 1 : 0.5 }}>

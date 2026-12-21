@@ -17,6 +17,7 @@ export default function RankingPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [live, setLive] = useState<'live' | 'polling' | 'off'>('off');
   const [loadError, setLoadError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const gameRef = useRef(game);
   gameRef.current = game;
 
@@ -25,9 +26,9 @@ export default function RankingPage() {
       const r = await fetch(`/api/rankings?game=${target}`);
       if (!r.ok) throw new Error('api');
       const data = (await r.json()) as { rankings: Row[] };
-      if (gameRef.current === target) { setRows(data.rankings); setLoadError(false); }
+      if (gameRef.current === target) { setRows(data.rankings); setLoadError(false); setLoaded(true); }
     } catch {
-      if (gameRef.current === target) setLoadError(true);
+      if (gameRef.current === target) { setLoadError(true); setLoaded(true); }
     }
   }, []);
 
@@ -81,7 +82,7 @@ export default function RankingPage() {
         </div>
         {rows.length === 0 && (
           <p className="notice-pill absolute left-1/2 top-[50.7%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.8cqh] whitespace-nowrap z-20">
-            {loadError ? t.errGeneric : t.noRanking}
+            {!loaded ? t.loading : loadError ? t.errGeneric : t.noRanking}
           </p>
         )}
         {rows.slice(0, 6).map((row, i) => {

@@ -26,6 +26,15 @@ const KM_SHIFT: Record<string, string> = {
   ឍ: 'z', ឃ: 'x', ជ: 'c', '\u17C8': 'v', ព: 'b', ណ: 'n', '\u17C6': 'm',
 };
 
+/** 기호·숫자 자리의 캄보디아 글자: [그냥, Shift]. */
+const KM_SYMBOL: Record<string, [string, string?]> = {
+  Digit1: ['\u17E1'], Digit2: ['\u17E2', '\u17D7'], Digit3: ['\u17E3'], Digit4: ['\u17E4', '\u17DB'], Digit5: ['\u17E5'],
+  Digit6: ['\u17E6', '\u17CD'], Digit7: ['\u17E7', '\u17D0'], Digit8: ['\u17E8', '\u17CF'], Digit9: ['\u17E9', '\u17B0'], Digit0: ['\u17E0', '\u17B3'],
+  Minus: ['\u17A5', '\u17CC'], Equal: ['\u17B2', '\u17CE'], BracketLeft: ['\u17C0', '\u17BF'], BracketRight: ['\u17AA', '\u17A7'], Backslash: ['\u17AD', '\u17AE'],
+  Semicolon: ['\u17BE', '\u17D6'], Quote: ['\u17CB', '\u17C9'], Comma: ['\u17A6', '\u17B1'], Period: ['\u17D4', '\u17D5'], Slash: ['\u17CA', '\u17AF'],
+};
+const kmSymbol = (ch: string) => Object.entries(KM_SYMBOL).find(([, v]) => v.includes(ch));
+
 function letter(ch: string, finger: Finger): KeyDef {
   return { code: `Key${ch.toUpperCase()}`, label: ch.toUpperCase(), sub: { ko: KO_SUB[ch], km: KM_SUB[ch] }, finger };
 }
@@ -103,12 +112,14 @@ export function codeForChar(ch: string | undefined): string | null {
   if (byLabel) return byLabel.code;
   const bySub = ALL_KEYS.find((k) => k.sub?.ko === ch || k.sub?.km === ch);
   if (bySub) return bySub.code;
+  const symbol = kmSymbol(ch);
+  if (symbol) return symbol[0];
   const shifted = KO_SHIFT[ch] ?? KM_SHIFT[ch];
   return shifted ? `Key${shifted.toUpperCase()}` : null;
 }
 
 function needsShift(ch: string | undefined): boolean {
-  return Boolean(ch && (KO_SHIFT[ch] || KM_SHIFT[ch] || /[A-Z]/.test(ch)));
+  return Boolean(ch && (KO_SHIFT[ch] || KM_SHIFT[ch] || kmSymbol(ch)?.[1][1] === ch || /[A-Z]/.test(ch)));
 }
 
 /** 손가락별 눌림 포즈: 다음 키의 손가락이 실제로 굽혀진 이미지로 교체됩니다. */
@@ -184,7 +195,7 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
       {ROWS.map((row, r) => (
         <div key={r} className="kb-row">
           {row.keys.map((k) => {
-            const sub = lang === 'en' ? undefined : k.sub?.[lang];
+            const sub = lang === 'en' ? undefined : k.sub?.[lang] ?? (lang === 'km' ? KM_SYMBOL[k.code]?.[0] : undefined);
             // 받침 글자(្)와 모음은 점선 동그라미에 붙여야 글자가 제대로 보입니다.
             const shownSub = sub && lang === 'km' && /[\u17B6-\u17D3]/.test(sub) ? `\u25CC${sub}` : sub;
             return (
