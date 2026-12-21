@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSupabase } from '@/lib/supabase/server';
-import { hashPin, isValidPin } from '@/lib/pin';
+import { hashPin, isValidPin, verifyPin } from '@/lib/pin';
 import { setSession } from '@/lib/session';
 import { apiError } from '@/lib/api';
 import { POLICY } from '@/lib/policy';
@@ -43,12 +43,23 @@ export async function POST(request: NextRequest) {
       }
       classId = cls.id;
     }
+    const avatarId = body.avatarId && findAvatar(body.avatarId)?.price === 0 ? body.avatarId : 'monkey';
+    // 가입은 됐는데 응답이 끊겨 다시 누른 경우: 방금 만든 계정으로 들어가게 해 두 개가 생기지 않게 합니다
+    let recent = supabase.from('students').select('id, class_id, name, avatar_id, level, coins, pin_hash')
+      .eq('name', name).eq('avatar_id', avatarId).eq('is_active', true).gte('created_at', new Date(Date.now() - 60_000).toISOString());
+    recent = classId ? recent.eq('class_id', classId) : recent.is('class_id', null);
+    const again = (await recent.limit(3)).data?.find((s) => verifyPin(body.pin!, s.pin_hash));
+    if (again) {
+      const { pin_hash: _hash, ...student } = again;
+      await setSession(student.id);
+      return NextResponse.json({ student }, { status: 201 });
+    }
     const { data, error } = await supabase
       .from('students')
       .insert({
         name,
         class_id: classId,
-        avatar_id: body.avatarId && findAvatar(body.avatarId)?.price === 0 ? body.avatarId : 'monkey',
+        avatar_id: avatarId,
         pin_hash: hashPin(body.pin),
         coins: POLICY.signupCoins,
       })

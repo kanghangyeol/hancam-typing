@@ -12,6 +12,7 @@ import { SPRITE, Sprite } from '@/components/Sprite';
 import { ResultScreen, typingValue } from '@/components/Ranking';
 import { secText } from '@/lib/goals';
 import { playSound } from '@/lib/sound';
+import { sendRecord } from '@/lib/net';
 
 type Lesson = Exclude<TypingMode, 'anthem'> | 'cambodia' | 'korea';
 
@@ -25,6 +26,7 @@ export default function PracticePage() {
   const [showHands, setShowHands] = useState(true);
   const [showLetters, setShowLetters] = useState(true);
   const startRef = useRef<number | null>(null);
+  const round = useRef(0);
 
   const anthem = ANTHEMS.find((a) => a.key === lesson);
   const target = anthem ? anthem.text : TYPING_TEXTS[lesson as Exclude<TypingMode, 'anthem'>][lang];
@@ -46,6 +48,7 @@ export default function PracticePage() {
   }, []);
 
   const clear = () => {
+    round.current += 1;
     typer.reset(); startRef.current = null;
     setStartedAt(null); setElapsed(0); setDone(false); setSaveNote('');
   };
@@ -62,11 +65,10 @@ export default function PracticePage() {
     const sec = Math.max(0.5, (Date.now() - (startRef.current ?? Date.now())) / 1000);
     setElapsed(sec); setDone(true); playSound('done');
     const final = typingStats(target, typer.strokes.length, typer.errors, sec);
-    const res = await fetch('/api/typing', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: anthem ? 'anthem' : lesson, language: layout, accuracy: final.accuracy, elapsedSec: sec }),
-    }).catch(() => null);
-    setSaveNote(res?.ok ? t.recordSaved : res?.status === 401 ? t.guestScoreShort : t.errServer);
+    const mine = round.current;
+    const { res, later } = await sendRecord('/api/typing', { mode: anthem ? 'anthem' : lesson, language: layout, accuracy: final.accuracy, elapsedSec: sec });
+    if (mine !== round.current) return;
+    setSaveNote(res?.ok ? t.recordSaved : res?.status === 401 ? t.guestScoreShort : later ? t.saveLater : t.errServer);
   };
 
   const progress = typer.strokes.length ? Math.round((typer.pos / typer.strokes.length) * 100) : 0;

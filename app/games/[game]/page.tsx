@@ -16,6 +16,7 @@ import { VolleyGame } from '@/components/VolleyGame';
 import { StrokeChips, TypedText, useKeyTyper } from '@/components/KeyTyper';
 import { ACT, Frames, runFrames } from '@/components/Frames';
 import { playSound } from '@/lib/sound';
+import { sendRecord } from '@/lib/net';
 
 /** 게임마다 이미 맞힌 단어. 다시 하거나 나갔다 와도, 모든 단어를 한 번씩 맞힐 때까지 또 나오지 않습니다. */
 const solved = new Map<string, Set<string>>();
@@ -87,6 +88,8 @@ export default function GamePage() {
   const [arrowShot, setArrowShot] = useState<{ x: number; y: number; n: number; ok: boolean } | null>(null);
   const resolveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedRef = useRef(false);
+  /** 몇 번째 판인지. 늦게 온 저장 결과가 다음 판에 뜨지 않게 합니다. */
+  const round = useRef(0);
   const stateRef = useRef({ correct, maxCombo, level });
   stateRef.current = { correct, maxCombo, level };
 
@@ -101,18 +104,17 @@ export default function GamePage() {
     if (savedRef.current) return;
     savedRef.current = true;
     if (done <= 0) return;
-    const res = await fetch('/api/scores', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ gameKey: key, language: lang, correctCount: done, elapsedSec: sec, maxCombo: comboMax, levelReached: reached }),
-    }).catch(() => null);
+    const mine = round.current;
+    const { res, later } = await sendRecord('/api/scores', { gameKey: key, language: lang, correctCount: done, elapsedSec: sec, maxCombo: comboMax, levelReached: reached });
+    if (res?.ok) setSaves((n) => n + 1);
+    if (mine !== round.current) return;
     if (res?.ok) {
-      setSaves((n) => n + 1);
       const data = (await res.json().catch(() => ({}))) as { rewardCoins?: number };
       setSaveNote(`${t.scoreSaved}${data.rewardCoins ? ` · +${data.rewardCoins} ${t.coins}` : ''}`);
     } else if (res?.status === 401) {
       setSaveNote(t.guestScoreShort);
     } else {
-      setSaveNote(t.errServer);
+      setSaveNote(later ? t.saveLater : t.errServer);
     }
   }, [key, lang, t]);
 
@@ -204,6 +206,7 @@ export default function GamePage() {
   useEffect(() => () => { if (resolveTimer.current) clearTimeout(resolveTimer.current); }, []);
 
   const start = () => {
+    round.current += 1;
     beganAt.current = performance.now(); wonRef.current = false; setEnded(null);
     if (resolveTimer.current) clearTimeout(resolveTimer.current);
     setResolving(false);
@@ -278,7 +281,7 @@ export default function GamePage() {
         value={cleared ? secText(ended.sec, t.seconds) : `${ended.correct}/${goal}`}
         sub={cleared ? t.goalDone : ended.caught ? t.goalCaught : t.goalTimeUp}
         stars={starsForScore(finalScore(key, ended.correct, ended.sec))} note={saveNote} saved={ended.correct === 0 || saveNote.startsWith(t.scoreSaved)}
-        onAgain={key === 'maze' ? () => { savedRef.current = false; setSaveNote(''); setEnded(null); } : start}
+        onAgain={key === 'maze' ? () => { round.current += 1; savedRef.current = false; setSaveNote(''); setEnded(null); } : start}
         next={{ label: t.games, href: '/games' }} valueOf={gameValue(key, t.seconds)} />
     );
   }

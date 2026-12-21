@@ -8,6 +8,7 @@ import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { LANGS } from '@/lib/i18n';
 import { UI_ASSETS } from '@/lib/games';
+import { call, settleLogout } from '@/lib/net';
 import { SPRITE, Sprite } from '@/components/Sprite';
 
 const FLAG: Record<string, string> = { km: SPRITE.flagKm, ko: SPRITE.flagKo, en: SPRITE.flagEn };
@@ -28,8 +29,9 @@ export default function RootPage() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('out')) return;
     let alive = true;
-    fetch('/api/auth/me')
-      .then((r) => r.json())
+    settleLogout()
+      .then((ok) => (ok ? call('/api/auth/me', {}, { tries: 2 }) : null))
+      .then((r) => (r?.ok ? r.json() : {}))
       .then((d: { student?: unknown }) => {
         if (alive && d.student) router.replace('/home');
       })

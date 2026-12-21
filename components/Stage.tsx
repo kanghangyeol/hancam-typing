@@ -48,10 +48,14 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', onBa
     void Promise.race([Promise.all([bgReady, fontReady]), timeout]).then(() => {
       if (alive) setReady(true);
     });
-    const idle = window.setTimeout(() => {
-      PRELOAD_SCENES.forEach((src) => { const i = new Image(); i.src = img(src); });
-    }, 600);
-    return () => { alive = false; window.clearTimeout(idle); };
+    // 다음 화면 그림은 지금 화면을 다 받은 뒤에 받아, 느린 인터넷에서 서로 막지 않게 합니다
+    let idle = 0;
+    const later = () => {
+      idle = window.setTimeout(() => PRELOAD_SCENES.forEach((src) => { const i = new Image(); i.src = img(src); }), 600);
+    };
+    if (document.readyState === 'complete') void bgReady.then(() => { if (alive) later(); });
+    else window.addEventListener('load', later, { once: true });
+    return () => { alive = false; window.clearTimeout(idle); window.removeEventListener('load', later); };
   }, [bg]);
 
   useEffect(() => {

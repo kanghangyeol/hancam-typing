@@ -13,7 +13,8 @@ import { findAvatar } from '@/lib/avatars';
 import { Sprite, FramedFace } from '@/components/Sprite';
 import { LevelBadge } from '@/components/Effects';
 import { recordText } from '@/lib/goals';
-import { rememberMe } from '@/lib/me';
+import { readMe, rememberMe } from '@/lib/me';
+import { call, settleLogout } from '@/lib/net';
 import { errorText } from '@/lib/i18n';
 
 type MeData = {
@@ -36,11 +37,13 @@ export default function RecordsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(() => {
-    fetch('/api/me')
-      .then((r) => (r.ok ? r.json() : { guest: true }))
+    settleLogout()
+      .then((ok) => (ok ? call('/api/me', {}, { tries: 3 }) : null))
+      .then((r) => { if (!r?.ok) throw new Error('api'); return r.json(); })
       .then((d: MeData) => { setData(d); if (d.student) rememberMe({ student: d.student }); })
-      .catch(() => setData({ guest: true }));
-  }, []);
+      // 연결이 안 될 때는 게스트로 바꾸지 않고, 보던 기록이나 기억해 둔 이름을 그대로 둡니다
+      .catch(() => { setData((old) => old ?? { guest: !readMe()?.student, student: readMe()?.student as MeData['student'] }); setMessage(t.errGeneric); });
+  }, [t]);
   useEffect(load, [load]);
 
   const pickAvatar = async (avatarId: string) => {

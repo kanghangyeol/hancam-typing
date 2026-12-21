@@ -2,6 +2,8 @@
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { readMe, rememberMe } from '@/lib/me';
+import type { Me } from '@/lib/me-store';
+import { call, flushRecords, serverLogout, settleLogout } from '@/lib/net';
 import { POLICY } from '@/lib/policy';
 
 /** 미사용 10분 자동 로그아웃. 로그인 상태일 때만 동작합니다. */
@@ -38,13 +40,30 @@ export function AuthWatcher() {
     };
   }, [router]);
 
+  // 인터넷이 끊겨 못 보낸 기록은 다시 이어지면 보냅니다
+  useEffect(() => {
+    // 새 탭이나 새로고침으로 바로 연 화면에서도 누구의 기록인지 알아 둡니다(첫 화면은 스스로 확인합니다)
+    const who = async () => {
+      if (readMe()?.student || /^\/($|admin|login|signup)/.test(window.location.pathname) || !(await settleLogout())) return;
+      const r = await call('/api/auth/me', { cache: 'no-store' }, { tries: 3 });
+      const d = (r?.ok ? await r.json().catch(() => null) : null) as { student?: Me | null } | null;
+      if (d?.student && !readMe()?.student && !localStorage.getItem('hancam-leaving')) rememberMe({ student: d.student });
+    };
+    void who();
+    const go = () => void flushRecords();
+    const first = setTimeout(go, 3000);
+    const id = setInterval(go, 20_000);
+    window.addEventListener('online', go);
+    return () => { clearTimeout(first); clearInterval(id); window.removeEventListener('online', go); };
+  }, []);
+
   return null;
 }
 
 async function logout() {
-  await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
   localStorage.removeItem('hancam-guest');
   rememberMe(null);
+  await serverLogout();
 }
 
 export async function logoutAndGo(router: { push: (href: string) => void }) {

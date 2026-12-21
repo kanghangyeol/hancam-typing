@@ -86,8 +86,8 @@ export function ResultScreen({ board, title, cleared, value, sub, stars, note, s
         ))}
         <span className="title-pill absolute left-[13%] top-[14.5%] -translate-y-1/2 font-black text-[2.8cqh] whitespace-nowrap">{title}</span>
         <div className="absolute left-1/2 top-[67.8%] -translate-x-1/2 -translate-y-1/2 center-box flex-col w-[40%] text-[#5a4632]">
-          <span className="font-black text-[4.8cqh] leading-tight whitespace-nowrap">{value}</span>
-          <span className="font-bold text-[2.1cqh] whitespace-nowrap" style={{ lineHeight: 'var(--lh)' }}>{[sub, note].filter(Boolean).join(' · ')}</span>
+          <span className={`font-black ${sub && note ? 'text-[4.2cqh]' : 'text-[4.8cqh]'} leading-tight whitespace-nowrap`}>{value}</span>
+          {[sub, note].filter(Boolean).map((line) => <span key={line} className="font-bold text-[2cqh] whitespace-nowrap" style={{ lineHeight: 'var(--lh)' }}>{line}</span>)}
         </div>
         <button onClick={onAgain} className="slot-btn text-cream text-[3.6cqh] whitespace-nowrap" style={{ ...place, left: '35%' }}>{t.again}</button>
         {next.href

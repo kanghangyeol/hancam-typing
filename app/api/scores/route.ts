@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSupabase } from '@/lib/supabase/server';
 import { getSessionStudentId } from '@/lib/session';
 import { GAME_KEYS, type GameKey } from '@/lib/games';
 import { GOALS, RANK_SINCE, finalScore } from '@/lib/goals';
-import { apiError } from '@/lib/api';
+import { apiError, isUuid } from '@/lib/api';
 import { gameRewardCoins } from '@/lib/policy';
 import { addCoins } from '@/lib/coins';
 import { advanceMissions } from '@/lib/missions';
@@ -17,8 +18,13 @@ export async function POST(request: NextRequest) {
     }
     const body = (await request.json()) as {
       gameKey?: string; language?: string;
-      correctCount?: number; maxCombo?: number; levelReached?: number; elapsedSec?: number;
+      correctCount?: number; maxCombo?: number; levelReached?: number; elapsedSec?: number; id?: string; student?: string;
     };
+    // 같은 기록을 다시 보내도 한 번만 저장되게, 화면에서 정한 번호를 그대로 씁니다
+    if (body.student && body.student !== studentId) {
+      return NextResponse.json({ error: '다른 학생의 기록입니다.', code: 'other_student' }, { status: 409 });
+    }
+    const id = isUuid(body.id) ? body.id : randomUUID();
     if (!body.gameKey || !(GAME_KEYS as readonly string[]).includes(body.gameKey)) {
       return NextResponse.json({ error: '알 수 없는 게임입니다.' }, { status: 400 });
     }
@@ -33,14 +39,11 @@ export async function POST(request: NextRequest) {
     const maxCombo = Math.max(0, Math.min(correctCount, Math.floor(Number(body.maxCombo) || 0)));
     const levelReached = Math.max(1, Math.min(1 + correctCount, Math.floor(Number(body.levelReached) || 1)));
     const score = finalScore(game, correctCount, elapsed);
-    // 같은 제출이 중복으로 들어오면 보상·미션을 다시 지급하지 않습니다.
-    if (isDuplicateSubmission(studentId, body.gameKey, score, correctCount, maxCombo)) {
-      return NextResponse.json({ saved: null, rewardCoins: 0, completedMissions: [], duplicate: true }, { status: 201 });
-    }
     const supabase = getServerSupabase();
     const { data, error } = await supabase
       .from('game_scores')
       .insert({
+        id,
         student_id: studentId,
         game_key: body.gameKey,
         language: ['ko', 'km', 'en'].includes(body.language ?? '') ? body.language : 'km',
@@ -52,6 +55,7 @@ export async function POST(request: NextRequest) {
       })
       .select('id, score, created_at')
       .single();
+    if (error?.code === '23505') return NextResponse.json({ saved: { id }, rewardCoins: 0, completedMissions: [], duplicate: true });
     if (error) throw error;
     // 게임 보상 코인 + 오늘의 미션 진행
     const reward = gameRewardCoins(score);
@@ -71,16 +75,4 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     return apiError(error);
   }
-}
-
-const recentSubmissions = new Map<string, number>();
-function isDuplicateSubmission(studentId: string, gameKey: string, score: number, correct: number, combo: number): boolean {
-  const key = `${studentId}|${gameKey}|${score}|${correct}|${combo}`;
-  const now = Date.now();
-  const last = recentSubmissions.get(key);
-  recentSubmissions.set(key, now);
-  if (recentSubmissions.size > 2000) {
-    for (const [k, v] of recentSubmissions) if (now - v > 60_000) recentSubmissions.delete(k);
-  }
-  return last !== undefined && now - last < 10_000;
 }

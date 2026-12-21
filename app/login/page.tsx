@@ -9,6 +9,7 @@ import { UI_ASSETS } from '@/lib/games';
 import { AvatarImage, SPRITE, Sprite } from '@/components/Sprite';
 import { PinPad } from '@/components/PinPad';
 import { rememberMe } from '@/lib/me';
+import { call, forgetLogout, post, settleLogout } from '@/lib/net';
 import { img } from '@/lib/img';
 import { errorText } from '@/lib/i18n';
 
@@ -31,13 +32,13 @@ function LoginInner() {
   useEffect(() => {
     // 이름을 누르자마자 비밀번호 화면이 뜨게 배경을 미리 받아 둡니다
     new Image().src = img(UI_ASSETS.pinEntry);
-    fetch('/api/classes')
-      .then((r) => (r.ok ? r.json() : null))
+    call('/api/classes', {}, { tries: 3 })
+      .then((r) => (r?.ok ? r.json() : null))
       .then((d: { classes?: ClassRow[] } | null) => { if (d?.classes) setClasses(d.classes); })
       .catch(() => {});
-    fetch('/api/students')
+    call('/api/students', {}, { tries: 3 })
       .then(async (r) => {
-        if (!r.ok) throw new Error('api');
+        if (!r?.ok) throw new Error('api');
         const data = (await r.json()) as { students: Student[] };
         setStudents(data.students);
       })
@@ -53,12 +54,12 @@ function LoginInner() {
     if (!selected) { setMessage(t.errSelectStudent); return; }
     if (!/^\d{4}$/.test(pin)) { setMessage(t.errPinFormat); return; }
     setSubmitting(true);
-    const res = await fetch('/api/auth/login', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ studentId: selected.id, pin }),
-    }).catch(() => null);
+    // 밀린 로그아웃이 새 로그인보다 늦게 도착해 지우지 않게 먼저 끝냅니다
+    await settleLogout();
+    const res = await post('/api/auth/login', { studentId: selected.id, pin }, { tries: 2 });
     if (res?.ok) {
       localStorage.removeItem('hancam-guest');
+      forgetLogout();
       rememberMe(null);
       rememberMe({ student: { id: selected.id, name: selected.name, avatar_id: selected.avatar_id, level: selected.level } });
       router.push('/home');

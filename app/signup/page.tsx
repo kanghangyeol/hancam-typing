@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
 import { rememberMe } from '@/lib/me';
+import { call, forgetLogout, post, settleLogout } from '@/lib/net';
 import { useLang } from '@/components/LanguageProvider';
 import { AvatarPicker } from '@/components/AvatarPicker';
 import { UI_ASSETS } from '@/lib/games';
@@ -24,8 +25,8 @@ export default function SignupPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    fetch('/api/classes')
-      .then((r) => (r.ok ? r.json() : null))
+    call('/api/classes', {}, { tries: 3 })
+      .then((r) => (r?.ok ? r.json() : null))
       .then((d: { classes?: ClassRow[] } | null) => {
         if (d?.classes?.length) { setClasses(d.classes); setClassId(d.classes[0].id); }
       })
@@ -37,12 +38,12 @@ export default function SignupPage() {
     if (!name.trim()) { setMessage(t.errName); return; }
     if (!/^\d{4}$/.test(pin)) { setMessage(t.errPinFormat); return; }
     setSubmitting(true);
-    const res = await fetch('/api/students', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, classId: classId || null, avatarId: avatar, pin }),
-    }).catch(() => null);
+    // 밀린 로그아웃이 새 로그인보다 늦게 도착해 지우지 않게 먼저 끝냅니다
+    await settleLogout();
+    const res = await post('/api/students', { name, classId: classId || null, avatarId: avatar, pin }, { tries: 2 });
     if (res?.ok) {
       localStorage.removeItem('hancam-guest');
+      forgetLogout();
       rememberMe(null);
       router.push('/home');
       return;
