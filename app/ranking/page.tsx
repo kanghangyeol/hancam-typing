@@ -67,7 +67,7 @@ export default function RankingPage() {
           <Sprite src={SPRITE.trophy} fallback="🏆" className="w-[5cqh] h-[5cqh]" />{t.ranking}
           <span className="text-[2cqh]">{live === 'live' ? `🟢 ${t.liveRanking}` : live === 'polling' ? `🔄 ${t.pollingRanking}` : t.loading}</span>
         </h2>
-        <div className="absolute left-1/2 top-[14.5%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.6cqw] w-[92%] z-20">
+        <div className="absolute left-1/2 top-[13.8%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.6cqw] w-[92%] z-20">
           {GAME_KEYS.map((key) => (
             <button key={key} onClick={() => setGame(key)}
               className={`game-btn compact ${game === key ? 'primary' : ''} text-[2.15cqh]`}>
@@ -81,7 +81,7 @@ export default function RankingPage() {
           </p>
         ) : rows.slice(0, 5).map((row, i) => (
           <div key={`${row.student_name}-${i}`} className="absolute flex items-center font-black text-[#4a3a26] text-[2.9cqh]"
-            style={{ left: '50%', top: `${30 + i * 11.5}%`, transform: 'translate(-50%,-50%)', width: '40%' }}>
+            style={{ left: '50%', top: `${30 + i * 11.5}%`, transform: 'translate(-50%,-50%)', width: '38%' }}>
             <span className="w-[12%] center-box">
               {i < 3
                 ? <Sprite src={[SPRITE.medalGold, SPRITE.medalSilver, SPRITE.medalBronze][i]} fallback={['🥇', '🥈', '🥉'][i]} className="w-[4.6cqh] h-[4.6cqh]" />

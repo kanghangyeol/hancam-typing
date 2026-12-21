@@ -44,7 +44,7 @@ export default function HomePage() {
     <Stage bg={UI_ASSETS.mainMenu} variant="game">
       <div className="relative h-full">
         <span className="absolute left-1/2 top-[11.5%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
-          <Sprite src={SPRITE.logo} fallback={t.title} className="w-[20cqw] max-h-[9cqh] object-contain" />
+          <Sprite src={SPRITE.logo} fallback={t.title} className="w-[24cqw] max-h-[10cqh] object-contain" />
         </span>
         {student && (
           <>
@@ -78,7 +78,7 @@ export default function HomePage() {
         {tiles.map((tile) => {
           const inner = (
             <span className="absolute left-1/2 center-box font-black text-[#fff8e1] text-[2.9cqh] whitespace-nowrap"
-              style={{ top: '78%', transform: 'translate(-50%,-50%)', textShadow: '2px 2px 0 rgba(0,0,0,.5)' }}>
+              style={{ top: '72%', transform: 'translate(-50%,-50%)', textShadow: '2px 2px 0 rgba(0,0,0,.5)' }}>
               {tile.label}
             </span>
           );

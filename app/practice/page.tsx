@@ -81,7 +81,7 @@ export default function PracticePage() {
         <span className="hud-slot text-[2.9cqh]" style={{ left: '61%' }}>{stats.accuracy}%</span>
         <span className="hud-slot text-[2.9cqh]" style={{ left: '84%' }}>{elapsed}{t.seconds}</span>
         {/* 모드 버튼: 진행 막대 자리 위 */}
-        <div className="absolute left-1/2 top-[15.5%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.7cqw] z-20 w-[86%]">
+        <div className="absolute left-1/2 top-[14.5%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.7cqw] z-20 w-[86%]">
           {TYPING_MODES.map((m) => (
             <button key={m} onClick={() => reset(m)}
               className={`game-btn compact min-h-[5.4cqh] ${mode === m ? 'primary' : ''} text-[2.35cqh] leading-tight`}>
@@ -96,7 +96,7 @@ export default function PracticePage() {
           ))}
         </div>
         {/* 연습 문장: 배경 두루마리 패널 슬롯 안 */}
-        <div className={`absolute left-1/2 top-[26%] -translate-x-1/2 -translate-y-1/2 w-[62%] center-box font-bold leading-[1.4] text-[#4a3a26] ${mode === 'long' ? 'text-[2.5cqh]' : 'text-[3.3cqh]'}`}>
+        <div className={`absolute left-1/2 top-[32.5%] -translate-x-1/2 -translate-y-1/2 w-[62%] center-box font-bold leading-[1.4] text-[#4a3a26] ${mode === 'long' ? 'text-[2.5cqh]' : 'text-[3.3cqh]'}`}>
           <span>
             {targetChars.map((c, i) => (
               <span key={i} className={
@@ -110,7 +110,7 @@ export default function PracticePage() {
         <input autoFocus value={typed} onChange={(e) => void onChange(e.target.value)}
           onPaste={(e) => e.preventDefault()} aria-label={t.practice}
           placeholder={t.practiceStartHint}
-          className="panel center-box absolute left-1/2 top-[37.5%] -translate-x-1/2 -translate-y-1/2 w-[52%] min-h-[6.4cqh] py-[0.7cqh] text-[2.8cqh] font-bold outline-none z-20" />
+          className="panel center-box absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 w-[52%] min-h-[6.4cqh] py-[0.7cqh] text-[2.8cqh] font-bold outline-none z-20" />
         <span className="notice-pill center-box absolute right-[3%] top-[37.5%] -translate-y-1/2 font-black text-[2.4cqh] z-20">
           {typedChars.length}/{targetChars.length}
         </span>
@@ -127,7 +127,7 @@ export default function PracticePage() {
           </div>
         )}
         {/* UI 키보드(스프라이트 키캡+손)를 배경 키보드 자리에 얹습니다 */}
-        <div className="absolute left-1/2 bottom-[1.5%] -translate-x-1/2 z-10">
+        <div className="absolute left-1/2 bottom-[4.5%] -translate-x-1/2 z-10">
           <VirtualKeyboard nextChar={nextChar} showHands={showHands} />
         </div>
       </div>

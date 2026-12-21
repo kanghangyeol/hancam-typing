@@ -32,11 +32,12 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
                   <button key={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}
                     className={`game-btn compact text-[2.2cqh] ${lang === l.code ? 'primary' : ''}`}>{l.label}</button>
                 ))}
-                {!hideLogin && (
-                  <Link href="/auth" className="game-btn compact primary text-[2.3cqh]">{t.loginButton}</Link>
-                )}
+
               </div>
             </div>
+          )}
+          {showTopBar && !hideLogin && (
+            <Link href="/auth" className="game-btn compact primary text-[2.3cqh] absolute right-[1%] top-[0.8cqh] z-40">{t.loginButton}</Link>
           )}
           <div className="flex-1 min-h-0 page-in">{children}</div>
         </div>

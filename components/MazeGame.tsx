@@ -151,7 +151,7 @@ export function MazeGame({ onFinish }: {
       <span className="hud-slot text-[2.9cqh]" style={{ left: '61%' }}>{scorePreview}</span>
       <span className="hud-slot text-[2.9cqh]" style={{ left: '84%' }}>{time}</span>
       <p className="absolute left-1/2 top-[13%] -translate-x-1/2 center-box font-black text-white title-shadow text-[2.5cqh] whitespace-nowrap">{t.mazeHelp}</p>
-      <div className="absolute p-[0.6cqh]" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 'min(76cqw, 122cqh)' }}>
+      <div className="absolute p-[0.6cqh]" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 'min(64cqw, 104cqh)' }}>
         {cells.map(({ x, y, wall }) => {
           const isMouse = mouse.x === x && mouse.y === y;
           const isCat = cat.x === x && cat.y === y;
@@ -164,7 +164,7 @@ export function MazeGame({ onFinish }: {
               onClick={() => {
                 if (Math.abs(x - mouse.x) + Math.abs(y - mouse.y) === 1) moveMouse(x, y);
               }}
-              className={`aspect-square center-box text-[clamp(13px,2vw,24px)] ${wall ? 'bg-[#5b7a4a]' : 'bg-[#f7ead0]'}`}>
+              className={`aspect-square center-box text-[clamp(13px,2vw,24px)] ${wall ? 'bg-[#7a8a5a]' : 'bg-[#f7ead0]/90'}`}>
               {isMouse ? <Sprite src={state === 'won' ? SPRITE.mouseCheer : SPRITE.mouseRun} fallback="🐭" className="w-[92%] h-[92%]" />
                 : isCat ? <Sprite src={state === 'won' ? SPRITE.catSurprised : SPRITE.catChase} fallback="🐱" className="w-[92%] h-[92%]" />
                 : isGoal ? <Sprite src={SPRITE.cheese} fallback="🧀" className="w-[88%] h-[88%]" />

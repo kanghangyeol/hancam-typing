@@ -27,7 +27,7 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-5 gap-2 max-h-[16.5cqh] overflow-auto pr-1">
+      <div className="grid grid-cols-5 gap-2 max-h-[12cqh] overflow-auto pr-1">
         {AVATARS.filter((a) => a.category === category).map((a) => {
           const unlocked = isUnlocked(a.id, a.price);
           return (

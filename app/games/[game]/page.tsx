@@ -50,6 +50,12 @@ export default function GamePage() {
   const [shot, setShot] = useState(0);
   const [lastOk, setLastOk] = useState<boolean | null>(null);
   const [dollWatching, setDollWatching] = useState(false);
+  const [freezeKey, setFreezeKey] = useState('F');
+  const [freezeLeft, setFreezeLeft] = useState(3);
+  const [holding, setHolding] = useState(false);
+  const [frozenOk, setFrozenOk] = useState(false);
+  const [lives, setLives] = useState(3);
+  const freezeRef = useRef({ key: 'F', ok: false, lives: 3 });
   const [rallyStage, setRallyStage] = useState(0); // 배구 랠리: 서브→리시브→스파이크 순환
   const [resolving, setResolving] = useState(false);
   const [coins, setCoins] = useState<number | null>(null);
@@ -107,19 +113,67 @@ export default function GamePage() {
     return () => clearTimeout(id);
   }, [playing, time, finish, key]);
 
-  // 무궁화꽃: 인형이 주기적으로 돌아봅니다.
+  // 무궁화꽃: 인형이 뒤돌면 전진(단어 입력), 돌아서면 제시된 키를 3초 안에 눌러 멈춰야 합니다.
   useEffect(() => {
     if (!playing || key !== 'red_light_green_light') return;
     let alive = true;
-    let timer: ReturnType<typeof setTimeout>;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const later = (fn: () => void, ms: number) => { timers.push(setTimeout(fn, ms)); };
+    const KEYS = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'];
     const cycle = (watching: boolean) => {
       if (!alive) return;
       setDollWatching(watching);
-      timer = setTimeout(() => cycle(!watching), watching ? 1800 : 2600 + Math.random() * 1600);
+      if (!watching) {
+        setHolding(false); setFrozenOk(false);
+        later(() => cycle(true), 2600 + Math.random() * 1600);
+        return;
+      }
+      const k = KEYS[Math.floor(Math.random() * KEYS.length)];
+      freezeRef.current = { key: k, ok: false, lives: freezeRef.current.lives };
+      setFreezeKey(k); setFreezeLeft(3); setHolding(false); setFrozenOk(false);
+      setInput('');
+      const started = Date.now();
+      const tick = () => {
+        if (!alive || freezeRef.current.ok) return;
+        const left = 3 - (Date.now() - started) / 1000;
+        setFreezeLeft(Math.max(left, 0));
+        if (left <= 0) {
+          freezeRef.current.lives -= 1;
+          setLives(freezeRef.current.lives);
+          setCombo(0); setLastOk(false); playSound('wrong');
+          setFeedback(`💔 ${t.movedCaught}`);
+          if (freezeRef.current.lives <= 0) { finish(); return; }
+          later(() => cycle(false), 900);
+          return;
+        }
+        later(tick, 100);
+      };
+      later(tick, 100);
+      later(() => { if (alive && freezeRef.current.ok) cycle(false); }, 4200);
     };
     cycle(false);
-    return () => { alive = false; clearTimeout(timer); setDollWatching(false); };
-  }, [playing, key]);
+    const down = (e: KeyboardEvent) => {
+      if (!alive || freezeRef.current.ok) return;
+      if (e.key.toUpperCase() === freezeRef.current.key) {
+        freezeRef.current.ok = true;
+        setHolding(true); setFrozenOk(true); setLastOk(true); playSound('correct');
+        setFeedback(`🧊 ${t.frozen}`);
+        setScore((v) => v + 50);
+      }
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key.toUpperCase() === freezeRef.current.key) setHolding(false);
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => {
+      alive = false;
+      timers.forEach(clearTimeout);
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      setDollWatching(false); setHolding(false);
+    };
+  }, [playing, key, t, finish]);
 
   // 배구: 플레이 중 서브→리시브→스파이크 포즈가 랠리처럼 순환합니다.
   useEffect(() => {
@@ -135,7 +189,7 @@ export default function GamePage() {
     setResolving(false);
     setScore(0); setCombo(0); setMaxCombo(0); setCorrect(0); setLevel(1);
     setTime(DURATION); setInput(''); setWord(pick()); setFeedback(''); setSaveNote('');
-    setLastOk(null); savedRef.current = false; setPlaying(true);
+    setLastOk(null); savedRef.current = false; setLives(3); freezeRef.current.lives = 3; setPlaying(true);
   };
 
   const hit = (ok: boolean) => {
@@ -215,7 +269,7 @@ export default function GamePage() {
           </span>
         )}
         {/* 배경 상단 HUD 슬롯 실제 수치: 코인 / 트로피=점수 / 시계=시간, 하트 자리=콤보 */}
-        <span className="hud-slot text-[2.9cqh]" style={{ left: '16%' }}>×{combo}{fever ? ` ${t.fever}` : ''}</span>
+        <span className="hud-slot text-[2.9cqh]" style={{ left: '16%' }}>{key === 'red_light_green_light' ? '♥'.repeat(Math.max(lives, 0)) : `×${combo}${fever ? ` ${t.fever}` : ''}`}</span>
         <span className="hud-slot text-[2.9cqh]" style={{ left: '37%' }}>{coins ?? ''}</span>
         <span className="hud-slot text-[2.9cqh]" style={{ left: '61%' }}>{score}</span>
         <span className="hud-slot text-[2.9cqh]" style={{ left: '84%' }}>{time}</span>
@@ -255,8 +309,15 @@ export default function GamePage() {
               <Sprite src={dollWatching ? SPRITE.flagRed : SPRITE.flagGreen} fallback={dollWatching ? '🔴' : '🟢'} className="w-[4cqh] h-[4cqh]" />
               {dollWatching ? t.redLight : t.greenLight}
             </span>
+            {dollWatching && (
+              <div className="panel center-box flex-col gap-[0.5cqh] px-[2.4cqw] py-[1cqh] absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 z-30">
+                <span className="font-black text-[2.5cqh]">{frozenOk ? `🧊 ${t.frozen}` : t.freezeKeyHint}</span>
+                <span className={`game-btn center-box min-w-[9cqw] min-h-[10cqh] text-[6cqh] leading-none ${holding ? 'primary' : ''}`}>{freezeKey}</span>
+                <span className="font-black text-[2.6cqh]">{frozenOk ? '✓' : `${freezeLeft.toFixed(1)}s`}</span>
+              </div>
+            )}
             <span className="absolute transition-all duration-700" style={{ left: `${14 + Math.min(correct * 5, 52)}%`, top: '58%' }}>
-              <Sprite src={dollWatching ? SPRITE.kidStand : SPRITE.kidRun} fallback="🧒" className="h-[14cqh] w-auto" />
+              <Sprite src={dollWatching || holding ? SPRITE.kidStand : SPRITE.kidRun} fallback="🧒" className="h-[14cqh] w-auto" />
             </span>
           </>
         )}
@@ -268,14 +329,14 @@ export default function GamePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={word.photo} alt="" className="absolute object-cover rounded-[1cqh]"
                 style={{ left: '55%', top: '43%', width: '23%', height: '40%', transform: 'translate(-50%,-50%)' }} />
-              <span className="absolute center-box text-[1.7cqh] font-bold text-white title-shadow whitespace-nowrap"
-                style={{ left: '55%', top: '66%', transform: 'translate(-50%,-50%)' }}>
+              <span className="absolute center-box text-[1.5cqh] font-bold text-white title-shadow truncate"
+                style={{ left: '42%', top: '66%', transform: 'translate(-50%,-50%)', maxWidth: '34%' }}>
                 {t.photoCredit}: {word.creditTitle.replace('File:', '')} · {word.license}
               </span>
               {choices.map((c, i) => (
                 <button key={c.key} disabled={resolving} onClick={() => hit(c.key === word.key)}
-                  className="slot-btn text-[#fff8e1] text-[3.2cqh] disabled:opacity-70"
-                  style={{ left: '84.5%', top: `${27 + i * 14.5}%`, width: '21%', height: '11%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
+                  className="slot-btn items-center justify-center text-center text-[#fff8e1] text-[3.2cqh] disabled:opacity-70"
+                  style={{ left: '74.5%', top: `${29 + i * 12.5}%`, width: '21%', height: '11%', textShadow: '2px 2px 0 rgba(0,0,0,.45)' }}>
                   {c[lang]}
                 </button>
               ))}
@@ -284,7 +345,7 @@ export default function GamePage() {
             <>
               {/* 단어 표시 */}
               <div key={`${word.key}-${shot}`}
-                className={`absolute left-1/2 top-[74%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-white title-shadow text-[5.2cqh] leading-tight whitespace-nowrap ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
+                className={`absolute left-1/2 top-[74%] -translate-x-1/2 -translate-y-1/2 title-pill center-box font-black text-[5cqh] px-[3cqw] leading-tight whitespace-nowrap ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
                 {word[lang]}
               </div>
               {/* 입력: 배경 하단 돌 슬롯 안 */}

@@ -41,7 +41,7 @@ button, input, select { font: inherit; }
 .game-btn.primary { background-color: #3d4a6b; border-image-source: url('/sprites/button-dark.webp'); color: #fff8e1; text-shadow: 2px 2px 0 rgba(0,0,0,.45); }
 .game-btn.compact { border-width: 8px 11px; border-image-width: 8px 11px; padding: .18em .55em; min-height: 4.6cqh; }
 /* 패널은 프레임 이미지를 늘리지 않고 단색+테두리로 그려 어떤 크기에서도 찌그러지지 않게 합니다. */
-.panel { background-color: #fff3d6; color: #2b2118; border: solid transparent; border-width: 20px 18px; border-image-source: url('/sprites/panel-big.webp'); border-image-slice: 105 78 68 78 fill; border-image-width: 20px 18px; border-image-repeat: stretch; }
+.panel { background-color: #fff3d6; color: #2b2118; border: solid transparent; border-width: 14px 12px; border-image-source: url('/sprites/panel-big.webp'); border-image-slice: 105 78 68 78 fill; border-image-width: 14px 12px; border-image-repeat: stretch; }
 .title-shadow { text-shadow: 3px 3px 0 rgba(0,0,0,.45); }
 
 /* 화면 전환 */

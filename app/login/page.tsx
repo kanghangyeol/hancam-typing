@@ -100,10 +100,10 @@ export default function LoginPage() {
         ) : students.length === 0 ? (
           <p className="panel center-box px-6 py-3 font-bold">{t.errNoStudents}</p>
         ) : (
-          <div className="grid grid-cols-4 gap-2 w-full max-h-[36cqh] overflow-auto pr-1">
+          <div className="panel grid grid-cols-4 gap-2 w-[72%] max-h-[38cqh] overflow-auto px-[1.4cqw] py-[1.2cqh]">
             {visible.map((s) => (
               <button key={s.id} onClick={() => setSelected(s)}
-                className={`game-btn flex-col gap-[0.4cqh] min-h-[13cqh] py-2 text-[2.4cqh] leading-tight ${false ? 'primary' : ''}`}>
+                className={`game-btn flex-col gap-[0.4cqh] min-h-[11cqh] py-2 text-[2.4cqh] leading-tight ${false ? 'primary' : ''}`}>
                 <AvatarImage id={s.avatar_id} className="w-12 h-12 text-3xl" />{s.name}
               </button>
             ))}

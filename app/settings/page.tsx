@@ -31,9 +31,9 @@ export default function SettingsPage() {
   const Row = ({ label, y, children }: { label: string; y: number; children: React.ReactNode }) => (
     <>
       <span className="absolute font-black text-[#5a4632] text-[2.8cqh] whitespace-nowrap"
-        style={{ left: '34%', top: `${y}%`, transform: 'translate(-50%,-50%)' }}>{label}</span>
+        style={{ left: '31%', top: `${y}%`, transform: 'translate(-50%,-50%)' }}>{label}</span>
       <span className="absolute flex gap-[0.6cqw] items-center"
-        style={{ left: '63%', top: `${y}%`, transform: 'translate(-50%,-50%)' }}>{children}</span>
+        style={{ left: '64%', top: `${y}%`, transform: 'translate(-50%,-50%)' }}>{children}</span>
     </>
   );
   return (

@@ -69,7 +69,7 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, variant = 'pane
     <div className="panel px-[1.6cqw] py-[1.2cqh] flex flex-col items-center gap-[0.9cqh]" role="group" aria-label="PIN">
       <div className="flex gap-[1.2cqw]" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={`center-box w-[4.6cqh] h-[4.6cqh] rounded-full border-[3px] font-black text-[2.6cqh] leading-none
+          <span key={i} className={`center-box w-[3.8cqh] h-[3.8cqh] rounded-full border-[3px] font-black text-[2.6cqh] leading-none
             ${i < value.length ? 'bg-[#3d4a6b] border-[#263f55] text-white' : 'bg-white/70 border-[#6b4a2b]'}`}>
             {i < value.length ? '●' : ''}
           </span>
@@ -79,7 +79,7 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, variant = 'pane
         {keys.map((k) => (
           <button key={k} type="button" onClick={() => press(k)}
             aria-label={k === 'back' ? 'backspace' : k === 'submit' ? submitLabel : k}
-            className={`game-btn compact w-[7.2cqw] min-h-[5.2cqh] text-[2.8cqh] ${k === 'submit' && value.length === 4 ? 'primary' : ''}`}>
+            className={`game-btn compact w-[6.4cqw] min-h-[4.4cqh] text-[2.5cqh] ${k === 'submit' && value.length === 4 ? 'primary' : ''}`}>
             {label(k)}
           </button>
         ))}

@@ -51,25 +51,29 @@ export default function SignupPage() {
 
   return (
     <Stage bg={UI_ASSETS.characterSelection} hideLogin>
-      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[1.4cqh] px-[17%] overflow-hidden py-[0.5cqh]">
+      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[0.9cqh] px-[17%] overflow-hidden py-[0.5cqh]">
         <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.firstTime}</h2>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name}
-          className="panel center-box w-full min-h-[6.4cqh] py-2 text-[2.8cqh] font-bold outline-none" />
-        {classes.length > 0 && (
-          <div className="flex flex-wrap [justify-content:safe_center] gap-2">
-            {classes.map((c) => (
-              <button key={c.id} onClick={() => setClassId(c.id)}
-                aria-pressed={classId === c.id} className={`game-btn ${classId === c.id ? 'primary' : ''}`}>{c.name}</button>
-            ))}
+        <div className="flex items-start justify-center gap-[2.5cqw] w-full">
+          <div className="flex flex-col items-center gap-[1cqh] w-[52%]">
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name}
+              className="panel center-box w-full min-h-[6.4cqh] py-2 text-[2.8cqh] font-bold outline-none" />
+            {classes.length > 0 && (
+              <div className="flex flex-wrap [justify-content:safe_center] gap-2">
+                {classes.map((c) => (
+                  <button key={c.id} onClick={() => setClassId(c.id)}
+                    aria-pressed={classId === c.id} className={`game-btn compact ${classId === c.id ? 'primary' : ''} text-[2.4cqh]`}>{c.name}</button>
+                ))}
+              </div>
+            )}
+            <AvatarPicker value={avatar} onPick={setAvatar} />
           </div>
-        )}
-        <AvatarPicker value={avatar} onPick={setAvatar} />
-        <div className="center-box flex-col gap-[0.6cqh]">
-          <span className="notice-pill center-box font-black text-[2.3cqh]">{t.pin}</span>
-          <PinPad value={pin} onChange={setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
+          <div className="center-box flex-col gap-[0.8cqh]">
+            <span className="notice-pill center-box font-black text-[2.3cqh]">{t.pin}</span>
+            <PinPad value={pin} onChange={setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
+          </div>
         </div>
         {message && <p className="center-box panel px-4 py-1 font-bold">{message}</p>}
-        <button onClick={submit} disabled={submitting} className="game-btn primary w-full min-h-[7.4cqh] text-[3cqh] disabled:opacity-60">{t.signup}</button>
+        <button onClick={submit} disabled={submitting} className="game-btn primary w-[46%] min-h-[7cqh] text-[3cqh] disabled:opacity-60">{t.signup}</button>
       </div>
     </Stage>
   );
