@@ -27,7 +27,7 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-5 gap-2 max-h-[26vh] overflow-auto">
+      <div className="grid grid-cols-5 gap-2 max-h-[25cqh] overflow-auto pr-1">
         {AVATARS.filter((a) => a.category === category).map((a) => {
           const unlocked = isUnlocked(a.id, a.price);
           return (
@@ -37,7 +37,7 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
               {unlocked
                 ? <AvatarImage id={a.id} className="w-[clamp(34px,4.4vw,54px)] h-[clamp(34px,4.4vw,54px)] text-[clamp(20px,2.6vw,32px)] leading-none" />
                 : <Sprite src={SPRITE.lock} fallback="🔒" className="w-[clamp(30px,4vw,48px)] h-[clamp(30px,4vw,48px)]" />}
-              <span className="text-[11px] font-bold flex items-center gap-1">
+              <span className="min-h-[2.2cqh] text-[1.9cqh] leading-tight font-bold flex items-center gap-1">
                 {!unlocked && <><Sprite src={SPRITE.coin} fallback="🪙" className="w-4 h-4" />{a.price}</>}
               </span>
             </button>

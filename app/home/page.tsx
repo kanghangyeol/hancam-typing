@@ -35,8 +35,8 @@ export default function HomePage() {
   ];
   return (
     <Stage bg={UI_ASSETS.mainMenu}>
-      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[2.2%] px-[14%] overflow-auto py-2">
-        <div className="panel center-box gap-4 px-6 py-2 font-black text-[clamp(14px,1.9vw,22px)]">
+      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[2.2cqh] px-[12%] overflow-hidden py-[1cqh]">
+        <div className="panel center-box flex-wrap gap-x-4 gap-y-1 px-6 py-2 font-black text-[2.6cqh] max-w-full">
           {student ? (
             <>
               {student.profile_photo_url ? (
@@ -57,9 +57,9 @@ export default function HomePage() {
           </button>
         </div>
         {!guest && student && <MissionList missions={missions} />}
-        <div className="grid grid-cols-3 gap-4 w-full">
+        <div className="flex flex-wrap justify-center gap-[1.6cqw] w-full">
           {menus.map((m) => (
-            <Link key={m.href} href={m.href} className="game-btn flex-col gap-1 py-[7%] text-[clamp(16px,2.2vw,28px)]">
+            <Link key={m.href} href={m.href} className="game-btn flex-col gap-[0.6cqh] w-[31%] min-h-[17cqh] py-[1.6cqh] text-[3cqh]">
               <Sprite src={m.icon} fallback={m.fallback} className="w-[clamp(36px,5vw,64px)] h-[clamp(36px,5vw,64px)]" />{m.label}
             </Link>
           ))}

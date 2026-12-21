@@ -50,10 +50,10 @@ export default function SignupPage() {
 
   return (
     <Stage bg={UI_ASSETS.characterSelection}>
-      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-2 px-[20%] overflow-auto py-2">
-        <h2 className="center-box title-shadow text-white font-black text-[clamp(22px,3.4vw,40px)]">{t.firstTime}</h2>
+      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[1.4cqh] px-[17%] overflow-hidden py-[0.5cqh]">
+        <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.firstTime}</h2>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name}
-          className="panel center-box w-full py-2 text-2xl font-bold outline-none" />
+          className="panel center-box w-full min-h-[6.4cqh] py-2 text-[2.8cqh] font-bold outline-none" />
         {classes.length > 0 && (
           <div className="flex flex-wrap [justify-content:safe_center] gap-2">
             {classes.map((c) => (
@@ -65,9 +65,9 @@ export default function SignupPage() {
         <AvatarPicker value={avatar} onPick={setAvatar} />
         <input value={pin} inputMode="numeric" maxLength={4} placeholder={t.pin} aria-label={t.pin} type="password" autoComplete="off"
           onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-          className="panel center-box w-full py-2 text-2xl font-bold outline-none tracking-[.5em]" />
+          className="panel center-box w-full min-h-[6.4cqh] py-2 text-[2.8cqh] font-bold outline-none tracking-[.5em]" />
         {message && <p className="center-box panel px-4 py-1 font-bold">{message}</p>}
-        <button onClick={submit} disabled={submitting} className="game-btn primary w-full text-2xl disabled:opacity-60">{t.signup}</button>
+        <button onClick={submit} disabled={submitting} className="game-btn primary w-full min-h-[7.4cqh] text-[3cqh] disabled:opacity-60">{t.signup}</button>
       </div>
     </Stage>
   );

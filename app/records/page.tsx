@@ -76,8 +76,8 @@ export default function RecordsPage() {
 
   return (
     <Stage bg={UI_ASSETS.profileRecords}>
-      <div className="h-full flex flex-col items-center gap-2 px-[10%] overflow-auto py-2">
-        <h2 className="center-box title-shadow text-white font-black text-[clamp(20px,3vw,36px)]">{t.records}</h2>
+      <div className="h-full flex flex-col items-center gap-[1.4cqh] px-[9%] overflow-auto py-[0.5cqh]">
+        <h2 className="title-pill center-box font-black text-[4cqh] leading-tight">{t.records}</h2>
         {!data ? (
           <p className="panel center-box px-6 py-3 font-bold">{t.loading}</p>
         ) : data.guest || !student ? (

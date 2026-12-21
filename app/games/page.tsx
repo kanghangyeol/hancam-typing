@@ -8,14 +8,14 @@ export default function GamesPage() {
   const { lang, t } = useLang();
   return (
     <Stage bg={UI_ASSETS.gameSelection}>
-      <div className="h-full flex flex-col items-center justify-center gap-[2%] px-[6%]">
-        <h2 className="center-box title-shadow text-white font-black text-[clamp(24px,3.6vw,44px)]">{t.chooseGame}</h2>
-        <div className="grid grid-cols-4 gap-3 w-full">
+      <div className="h-full flex flex-col items-center justify-start gap-[2.4cqh] px-[5%] pt-[0.5cqh] pb-[2.5cqh]">
+        <h2 className="title-pill center-box font-black text-[4.4cqh] leading-tight">{t.chooseGame}</h2>
+        <div className="flex flex-wrap justify-center gap-[1.4cqw] w-full">
           {GAME_KEYS.map((key) => (
-            <Link key={key} href={`/games/${key}`} className="panel overflow-hidden block">
+            <Link key={key} href={`/games/${key}`} className="panel overflow-hidden block w-[23%] shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={GAMES[key].bg} alt="" className="w-full aspect-video object-cover" />
-              <div className="center-box font-bold py-2 text-[clamp(13px,1.6vw,20px)]">{GAMES[key].name[lang]}</div>
+              <span className="block overflow-hidden aspect-[16/8.2]"><img src={GAMES[key].bg} alt="" className="w-full h-[152%] max-w-none object-cover -translate-y-[17%]" /></span>
+              <div className="center-box font-black min-h-[6.8cqh] px-2 py-[0.6cqh] text-[2.45cqh] leading-tight">{GAMES[key].name[lang]}</div>
             </Link>
           ))}
         </div>

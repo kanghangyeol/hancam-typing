@@ -74,24 +74,24 @@ export default function PracticePage() {
   };
 
   return (
-    <Stage bg={UI_ASSETS.typingPractice}>
-      <div className="h-full flex flex-col items-center justify-center gap-[0.9cqh] px-[7%] overflow-hidden py-[0.4cqh]">
-        <h2 className="center-box title-shadow text-white font-black text-[4.2cqh] leading-none shrink-0">{t.practice}</h2>
+    <Stage bg={UI_ASSETS.typingPractice} variant="practice">
+      <div className="h-full flex flex-col items-center justify-center gap-[1.1cqh] px-[8%] overflow-hidden py-[0.2cqh]">
+        <h2 className="title-pill center-box font-black text-[4cqh] leading-tight shrink-0">{t.practice}</h2>
         <div className="flex flex-wrap justify-center gap-[0.8cqw] shrink-0">
           {TYPING_MODES.map((m) => (
             <button key={m} onClick={() => reset(m)}
-              className={`game-btn compact ${mode === m ? 'primary' : ''} text-[2.3cqh]`}>
+              className={`game-btn compact min-h-[5.6cqh] ${mode === m ? 'primary' : ''} text-[2.4cqh] leading-tight`}>
               {modeLabels[m]}
             </button>
           ))}
           {mode === 'anthem' && ANTHEMS.map((a) => (
             <button key={a.key} onClick={() => reset(undefined, a.key)}
-              className={`game-btn compact ${anthemKey === a.key ? 'primary' : ''} text-[2.3cqh]`}>
+              className={`game-btn compact min-h-[5.6cqh] ${anthemKey === a.key ? 'primary' : ''} text-[2.4cqh] leading-tight`}>
               {a.key === 'cambodia' ? t.cambodiaAnthem : t.koreaAnthem}
             </button>
           ))}
         </div>
-        <div className={`panel center-box w-full px-[2cqw] py-[1.2cqh] font-bold leading-[1.35] shrink-0 ${mode === 'long' ? 'text-[2.55cqh]' : 'text-[3.3cqh]'}`}>
+        <div className={`panel center-box w-full min-h-[8.6cqh] px-[2.4cqw] py-[1.2cqh] font-bold leading-[1.4] shrink-0 ${mode === 'long' ? 'text-[2.55cqh]' : 'text-[3.3cqh]'}`}>
           {targetChars.map((c, i) => (
             <span key={i} className={
               i < typedChars.length
@@ -103,8 +103,8 @@ export default function PracticePage() {
         <input autoFocus value={typed} onChange={(e) => void onChange(e.target.value)}
           onPaste={(e) => e.preventDefault()} aria-label={t.practice}
           placeholder={t.practiceStartHint}
-          className="panel center-box w-full py-[0.7cqh] text-[2.7cqh] font-bold outline-none shrink-0" />
-        <div className="center-box hud gap-[2cqw] text-white font-black title-shadow text-[2.4cqh] leading-none shrink-0">
+          className="panel center-box w-full min-h-[6.2cqh] py-[0.7cqh] text-[2.8cqh] font-bold outline-none shrink-0" />
+        <div className="notice-pill center-box hud gap-[2cqw] font-black text-[2.5cqh] leading-tight shrink-0">
           <span>{t.accuracy} {stats.accuracy}%</span>
           <span>{t.typingSpeed} {stats.speed}</span>
           <span>{t.duration} {elapsed}{t.seconds}</span>

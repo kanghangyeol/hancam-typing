@@ -172,7 +172,7 @@ export default function GamePage() {
 
   if (key === 'maze') {
     return (
-      <Stage bg={game.bg}>
+      <Stage bg={game.bg} variant="game">
         <MazeGame onFinish={(s, c, comboMax) => void saveScore(s, c, comboMax, 1)} />
         {saveNote && (
           <div className="absolute bottom-[2%] left-0 right-0 center-box">
@@ -199,14 +199,14 @@ export default function GamePage() {
   const keeperDiveSrc = shot % 2 === 0 ? SPRITE.keeperDiveLeft : SPRITE.keeperDiveRight;
 
   return (
-    <Stage bg={game.bg}>
-      <div className={`h-full flex flex-col items-center justify-between px-[14%] py-[1.5%] relative ${fever ? 'fever-stage' : ''}`}>
+    <Stage bg={game.bg} variant="game">
+      <div className={`h-full flex flex-col items-center justify-between px-[13%] py-[1cqh] relative ${fever ? 'fever-stage' : ''}`}>
         {shot > 0 && projectile && (
           <span key={shot} className={`projectile ${projectile.straight ? 'projectile-straight' : ''}`} aria-hidden>
             <Sprite src={projectile.src} fallback={projectile.emoji} className="w-[7cqh] h-[7cqh]" />
           </span>
         )}
-        <div className={`panel center-box hud gap-5 px-6 py-2 font-black text-[clamp(15px,2vw,24px)] ${fever ? 'fever' : ''}`}>
+        <div className={`panel center-box hud gap-x-5 gap-y-1 flex-wrap px-6 py-2 font-black text-[2.7cqh] leading-tight max-w-full ${fever ? 'fever' : ''}`}>
           <span className="flex items-center gap-1"><Sprite src={SPRITE.star} fallback="⭐" className="w-[3.2cqh] h-[3.2cqh]" />{t.score} {score}</span>
           <span className="flex items-center gap-1">{fever && <Sprite src={SPRITE.flame} fallback="🔥" className="w-[3.2cqh] h-[3.2cqh]" />}{t.combo} ×{combo}{fever ? ` ${t.fever}` : ''}</span>
           <span>{t.level} {level}</span>
@@ -214,7 +214,7 @@ export default function GamePage() {
         </div>
 
         <div className="flex flex-col items-center gap-2 w-full min-h-0">
-          <div className="center-box title-shadow text-white font-black text-[clamp(20px,3vw,36px)]">
+          <div className="title-pill center-box font-black text-[3.8cqh] leading-tight">
             {game.name[lang]}
           </div>
 
@@ -275,36 +275,36 @@ export default function GamePage() {
                 <>
                   <div className="panel p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={word.photo} alt="" className="h-[26vh] w-auto max-w-[60vw] object-cover rounded-lg" />
+                    <img src={word.photo} alt="" className="h-[24cqh] w-auto max-w-[56cqw] object-cover rounded-lg" />
                     <div className="center-box text-[11px] opacity-70 pt-1">
                       {t.photoCredit}: {word.creditTitle.replace('File:', '')} · {word.license}
                     </div>
                   </div>
-                  <div className="center-box text-white font-bold title-shadow">{t.chooseWord}</div>
+                  <div className="notice-pill center-box font-black text-[2.5cqh]">{t.chooseWord}</div>
                   <div className="grid grid-cols-2 gap-2 w-full">
                     {choices.map((c) => (
-                      <button key={c.key} disabled={resolving} className="game-btn text-[clamp(17px,2.4vw,28px)] disabled:opacity-70"
+                      <button key={c.key} disabled={resolving} className="game-btn min-h-[7.6cqh] text-[3cqh] leading-tight disabled:opacity-70"
                         onClick={() => hit(c.key === word.key)}>{c[lang]}</button>
                     ))}
                   </div>
                 </>
               ) : (
                 <>
-                  <div key={`${word.key}-${shot}`} className={`panel center-box px-8 py-3 text-[clamp(26px,4vw,48px)] font-black ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
+                  <div key={`${word.key}-${shot}`} className={`panel center-box min-w-[34cqw] min-h-[11cqh] px-8 py-3 text-[5cqh] leading-tight font-black ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
                     {word[lang]}
                   </div>
                   <input autoFocus disabled={resolving} value={input} onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
                     placeholder={t.typeWord}
-                    className="panel center-box w-full py-2 text-[clamp(19px,2.8vw,32px)] font-bold outline-none" />
+                    className="panel center-box w-full min-h-[7.2cqh] py-2 text-[3.2cqh] font-bold outline-none" />
                 </>
               )}
-              <div className="center-box text-white font-black title-shadow h-7 gap-2">{feedback && lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} fallback={lastOk ? '✅' : '❌'} className="w-7 h-7" />}{feedback}</div>
+              <div className="notice-pill center-box font-black min-h-[5.4cqh] text-[2.6cqh] gap-2">{feedback && lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} fallback={lastOk ? '✅' : '❌'} className="w-7 h-7" />}{feedback}</div>
             </>
           ) : (
             <div className="flex flex-col items-center gap-2">
               {time <= 0 && (
-                <div className="panel center-box flex-col px-8 py-3 font-black text-[clamp(19px,2.8vw,32px)]">
+                <div className="panel center-box flex-col gap-[0.8cqh] px-8 py-3 font-black text-[3.4cqh] leading-tight">
                   <span>{t.result}: {score}</span>
                   <span>
                     {[0, 1, 2].map((i) => (
@@ -316,7 +316,7 @@ export default function GamePage() {
                   {saveNote && <span className="text-[clamp(13px,1.7vw,19px)]">{saveNote}</span>}
                 </div>
               )}
-              <button onClick={start} className="game-btn primary text-[clamp(19px,2.8vw,32px)]">
+              <button onClick={start} className="game-btn primary min-h-[8cqh] px-[3cqw] text-[3.4cqh]">
                 {time <= 0 ? t.again : t.start}
               </button>
             </div>

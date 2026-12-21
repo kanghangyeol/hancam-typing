@@ -62,8 +62,8 @@ export default function RankingPage() {
 
   return (
     <Stage bg={UI_ASSETS.leaderboard}>
-      <div className="h-full flex flex-col items-center px-[12%] py-[1%] gap-2">
-        <h2 className="center-box title-shadow text-white font-black text-[clamp(22px,3.4vw,40px)]">
+      <div className="h-full flex flex-col items-center px-[11%] py-[0.5cqh] gap-[1.4cqh]">
+        <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">
           <Sprite src={SPRITE.trophy} fallback="🏆" className="w-[5cqh] h-[5cqh] mr-2" />{t.ranking}
           <span className="ml-3 panel px-3 py-1 text-[clamp(11px,1.4vw,16px)]">
             {live === 'live' ? `🟢 ${t.liveRanking}` : live === 'polling' ? `🔄 ${t.pollingRanking}` : t.loading}
@@ -72,7 +72,7 @@ export default function RankingPage() {
         <div className="flex flex-wrap justify-center gap-2">
           {GAME_KEYS.map((key) => (
             <button key={key} onClick={() => setGame(key)}
-              className={`game-btn ${game === key ? 'primary' : ''} text-[clamp(12px,1.5vw,18px)]`}>
+              className={`game-btn compact ${game === key ? 'primary' : ''} text-[2.2cqh]`}>
               {GAMES[key].name[lang]}
             </button>
           ))}

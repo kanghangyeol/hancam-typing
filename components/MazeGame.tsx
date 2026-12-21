@@ -146,7 +146,7 @@ export function MazeGame({ onFinish }: {
   const scorePreview = finalScore;
 
   return (
-    <div className="h-full flex flex-col items-center justify-center gap-2 px-[10%]">
+    <div className="h-full flex flex-col items-center justify-center gap-[1.3cqh] px-[10%] py-[0.5cqh]">
       <div className="panel center-box gap-6 px-6 py-2 font-black text-[clamp(15px,2vw,24px)]">
         <span className="flex items-center gap-1">{t.lives}
           {Array.from({ length: Math.max(lives, 0) }).map((_, i) => (
@@ -159,8 +159,8 @@ export function MazeGame({ onFinish }: {
           <Sprite src={SPRITE.cheese} fallback="🧀" className="w-8 h-8" />
         </span>
       </div>
-      <p className="center-box text-white font-bold title-shadow text-[clamp(13px,1.7vw,19px)]">{t.mazeHelp}</p>
-      <div className="panel p-2" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: 'min(72%, 640px)' }}>
+      <p className="notice-pill center-box font-bold text-[2.3cqh] leading-tight">{t.mazeHelp}</p>
+      <div className="panel p-2" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: 'min(62cqw, 118cqh)' }}>
         {cells.map(({ x, y, wall }) => {
           const isMouse = mouse.x === x && mouse.y === y;
           const isCat = cat.x === x && cat.y === y;
@@ -182,7 +182,7 @@ export function MazeGame({ onFinish }: {
           );
         })}
       </div>
-      {message && <div className="center-box text-white font-black title-shadow">{message}</div>}
+      {message && <div className="notice-pill center-box font-black text-[2.6cqh]">{message}</div>}
       {state !== 'playing' && (
         <div className="flex flex-col items-center gap-2">
           {(state === 'won' || state === 'lost') && (
@@ -193,7 +193,7 @@ export function MazeGame({ onFinish }: {
               ))}
             </div>
           )}
-          <button onClick={start} className="game-btn primary text-[clamp(18px,2.6vw,30px)]">
+          <button onClick={start} className="game-btn primary min-h-[7.6cqh] px-[3cqw] text-[3.2cqh]">
             {state === 'ready' ? t.start : t.again}
           </button>
         </div>

@@ -35,9 +35,9 @@ export default function SettingsPage() {
   );
   return (
     <Stage bg={UI_ASSETS.settings}>
-      <div className="h-full flex flex-col items-center justify-center gap-3 px-[22%]">
-        <h2 className="center-box title-shadow text-white font-black text-[clamp(22px,3.4vw,40px)]">{t.settings}</h2>
-        <div className="panel w-full p-5">
+      <div className="h-full flex flex-col items-center justify-center gap-[2.2cqh] px-[20%]">
+        <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.settings}</h2>
+        <div className="panel w-full px-[2.2cqw] py-[1.6cqh]">
           <Row label={t.language}>
             <span className="flex gap-2">
               {LANGS.map((l) => (

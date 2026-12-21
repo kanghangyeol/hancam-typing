@@ -96,29 +96,6 @@ export function codeForChar(ch: string | undefined): string | null {
   return bySub?.code ?? null;
 }
 
-/** 양손 실루엣: 손가락 5개를 캡슐로 그리고 눌러야 할 손가락 하나만 강조합니다(색깔표 없음). */
-function Hand({ side, active }: { side: 'left' | 'right'; active: Finger | null }) {
-  const fingers: { id: Finger; h: number }[] = side === 'left'
-    ? [{ id: 'lp', h: 34 }, { id: 'lr', h: 48 }, { id: 'lm', h: 54 }, { id: 'li', h: 46 }]
-    : [{ id: 'ri', h: 46 }, { id: 'rm', h: 54 }, { id: 'rr', h: 48 }, { id: 'rp', h: 34 }];
-  const thumbActive = active === 'thumb';
-  return (
-    <svg viewBox="0 0 100 92" className="w-[12.5cqh]" aria-hidden>
-      {fingers.map((f, i) => (
-        <rect key={f.id} x={8 + i * 19} y={58 - f.h} width="15" height={f.h + 14} rx="7.5"
-          fill={active === f.id ? '#f59e0b' : 'rgba(255,255,255,.55)'}
-          stroke={active === f.id ? '#b45309' : 'rgba(38,63,85,.6)'} strokeWidth="2" />
-      ))}
-      <rect x={side === 'left' ? 76 : 2} y="44" width="14" height="34" rx="7"
-        transform={`rotate(${side === 'left' ? -28 : 28} ${side === 'left' ? 83 : 9} 61)`}
-        fill={thumbActive ? '#f59e0b' : 'rgba(255,255,255,.55)'}
-        stroke={thumbActive ? '#b45309' : 'rgba(38,63,85,.6)'} strokeWidth="2" />
-      <rect x="6" y="56" width="82" height="32" rx="14"
-        fill="rgba(255,255,255,.45)" stroke="rgba(38,63,85,.6)" strokeWidth="2" />
-    </svg>
-  );
-}
-
 const FINGER_X: Record<Finger, number> = { lp: -26, lr: -14, lm: -4, li: 8, ri: -8, rm: 4, rr: 14, rp: 26, thumb: 0 };
 /** 손가락별 눌림 포즈: 다음 키의 손가락이 실제로 굽혀진 이미지로 교체됩니다. */
 const FINGER_POSE: Record<Finger, { side: 'left' | 'right'; src: string }> = {
@@ -151,11 +128,11 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
     const shift = isActive && finger ? FINGER_X[finger] : 0;
     const dip = pressedFinger && pose?.side === side ? 7 : 0;
     return (
-      <div className="absolute bottom-[-16%] w-[21%] pointer-events-none transition-transform duration-300 z-20"
+      <div className="absolute bottom-[-5%] w-[14.5%] pointer-events-none transition-transform duration-300 z-20"
         style={{
-          [side]: '13%',
+          [side]: '17.5%',
           transform: `translate(${shift}px, ${dip}px)`,
-          opacity: isActive ? 0.95 : 0.62,
+          opacity: isActive ? 0.88 : 0.5,
         } as React.CSSProperties}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img key={src} src={src} alt="" aria-hidden draggable={false}
@@ -187,8 +164,8 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
 
   const pressedKey = ALL_KEYS.find((k) => k.code === pressed);
   const pressedFinger = pressedKey?.finger ?? null;
-  const unitW = '3.9cqw';
-  const unitH = '5.1cqh';
+  const unitW = '4.05cqw';
+  const unitH = '5.35cqh';
   return (
     <div className="flex flex-col items-center gap-[0.7cqh] select-none shrink-0">
       <div className="panel p-[0.8cqh] relative">
@@ -222,13 +199,9 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
           </div>
         ))}
       </div>
-      {showHands && (
-        <div className="flex items-end justify-center gap-[6%] w-full">
-          <Hand side="left" active={activeFinger} />
-          <div className="center-box text-white font-bold title-shadow text-[2.2cqh] pb-[0.8cqh]">
-            {nextKey ? `${t.nextKey}: ${nextKey.label} · ${t.pressFinger}` : ''}
-          </div>
-          <Hand side="right" active={activeFinger} />
+      {showHands && nextKey && (
+        <div className="notice-pill center-box font-black text-[2.3cqh] leading-tight">
+          {`${t.nextKey}: ${nextKey.label} · ${t.pressFinger}`}
         </div>
       )}
     </div>
