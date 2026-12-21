@@ -1,6 +1,6 @@
 /** 아바타 40종. price 0은 무료, 그 외는 코인으로 해금합니다(가격은 가안, lib/policy.ts 참고). */
 export type AvatarCategory = 'people' | 'animal' | 'cambodia' | 'adventure';
-export type Avatar = { id: string; emoji: string; category: AvatarCategory; price: number };
+export type Avatar = { id: string; emoji: string; category: AvatarCategory; price: number; img?: string };
 
 const make = (category: AvatarCategory, rows: [string, string, number][]): Avatar[] =>
   rows.map(([id, emoji, price]) => ({ id, emoji, category, price }));
@@ -29,6 +29,19 @@ export const AVATARS: Avatar[] = [
     ['airplane', '✈️', 50], ['crown', '👑', 80], ['gem', '💎', 100], ['dragon', '🐉', 100],
   ]),
 ];
+
+// GPT 스프라이트 아바타 24종을 기존 id에 연결합니다. 나머지는 이모지 유지.
+const AVATAR_IMG: Record<string, number> = {
+  'kid-boy': 1, 'kid-girl': 2, student: 3, teacher: 4, artist: 5, singer: 6,
+  athlete: 11, superhero: 7, ninja: 8, wizard: 9,
+  monkey: 13, elephant: 14, cat: 15, dog: 16, rabbit: 17, panda: 18,
+  lotus: 19, coconut: 20, 'tuk-tuk': 21, temple: 22,
+  soccer: 24, volleyball: 23, crown: 12, palm: 10,
+};
+for (const a of AVATARS) {
+  const n = AVATAR_IMG[a.id];
+  if (n) a.img = `/sprites/avatars/avatar-${String(n).padStart(2, '0')}.webp`;
+}
 
 export const FREE_AVATAR_IDS = AVATARS.filter((a) => a.price === 0).map((a) => a.id);
 

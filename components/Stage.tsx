@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useLang } from './LanguageProvider';
 import { LANGS } from '@/lib/i18n';
+import { SPRITE, Sprite } from './Sprite';
 
 /** 16:9 스테이지: 배경 장면 이미지 위에 글자와 버튼을 얹는 공통 구조 */
 export function Stage({ bg, children, showTopBar = true }: {
@@ -18,8 +19,8 @@ export function Stage({ bg, children, showTopBar = true }: {
           {showTopBar && (
             <div className="flex items-center justify-between px-[1.2%] py-[0.8cqh] shrink-0">
               <div className="flex gap-2">
-                <Link href="/home" className="game-btn compact text-[2.4cqh]" aria-label={t.home}>🏠</Link>
-                <Link href="/settings" className="game-btn compact text-[2.4cqh]" aria-label={t.settings}>⚙️</Link>
+                <Link href="/home" className="game-btn compact text-[2.4cqh]" aria-label={t.home}><Sprite src={SPRITE.home} fallback="🏠" className="w-[3.4cqh] h-[3.4cqh]" /></Link>
+                <Link href="/settings" className="game-btn compact text-[2.4cqh]" aria-label={t.settings}><Sprite src={SPRITE.gear} fallback="⚙️" className="w-[3.4cqh] h-[3.4cqh]" /></Link>
               </div>
               <div className="flex gap-2">
                 {LANGS.map((l) => (

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { useLang } from './LanguageProvider';
+import { SPRITE } from './Sprite';
 
 type KeyDef = { code: string; label: string; sub?: Partial<Record<'ko' | 'km', string>>; width?: number; finger?: Finger };
 type Finger = 'lp' | 'lr' | 'lm' | 'li' | 'ri' | 'rm' | 'rr' | 'rp' | 'thumb';
@@ -118,6 +119,44 @@ function Hand({ side, active }: { side: 'left' | 'right'; active: Finger | null 
   );
 }
 
+const FINGER_X: Record<Finger, number> = { lp: -26, lr: -14, lm: -4, li: 8, ri: -8, rm: 4, rr: 14, rp: 26, thumb: 0 };
+const FINGER_DOT: Record<string, { left: string; top: string }> = {
+  lp: { left: '16%', top: '30%' }, lr: { left: '33%', top: '16%' }, lm: { left: '50%', top: '10%' },
+  li: { left: '67%', top: '20%' }, thumb: { left: '86%', top: '48%' },
+  ri: { left: '33%', top: '20%' }, rm: { left: '50%', top: '10%' }, rr: { left: '67%', top: '16%' }, rp: { left: '84%', top: '30%' },
+};
+
+/** 반투명 양손 스프라이트: 다음 키 쪽으로 이동하고, 실제 키 입력 시 눌리는 모션 */
+function SpriteHands({ active, pressedSide }: { active: Finger | null; pressedSide: 'left' | 'right' | null }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  const leftActive = active && ['lp', 'lr', 'lm', 'li', 'thumb'].includes(active);
+  const rightActive = active && ['ri', 'rm', 'rr', 'rp', 'thumb'].includes(active);
+  const hand = (side: 'left' | 'right') => {
+    const isActive = side === 'left' ? leftActive : rightActive;
+    const shift = isActive && active ? FINGER_X[active] : 0;
+    const dip = pressedSide === side ? 7 : 0;
+    const dot = isActive && active ? FINGER_DOT[active] : null;
+    return (
+      <div className="absolute bottom-[-16%] w-[21%] pointer-events-none transition-transform duration-300 z-20"
+        style={{
+          [side]: '13%',
+          transform: `translate(${shift}px, ${dip}px)`,
+          opacity: isActive ? 0.92 : 0.62,
+        } as React.CSSProperties}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={side === 'left' ? SPRITE.handLeft : SPRITE.handRight} alt="" aria-hidden draggable={false}
+          onError={() => setFailed(true)} className="w-full h-auto" />
+        {dot && (
+          <span className="absolute w-[16%] aspect-square rounded-full border-[3px] border-orange-500 bg-yellow-300/70 -translate-x-1/2 -translate-y-1/2 animate-pulse"
+            style={{ left: dot.left, top: dot.top }} aria-hidden />
+        )}
+      </div>
+    );
+  };
+  return <>{hand('left')}{hand('right')}</>;
+}
+
 export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: string; showHands?: boolean }) {
   const { lang, t } = useLang();
   const [pressed, setPressed] = useState<string | null>(null);
@@ -136,11 +175,16 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
     };
   }, []);
 
+  const pressedKey = ALL_KEYS.find((k) => k.code === pressed);
+  const pressedSide = pressedKey?.finger
+    ? (['lp', 'lr', 'lm', 'li', 'thumb'].includes(pressedKey.finger) ? 'left' as const : 'right' as const)
+    : null;
   const unitW = '3.9cqw';
   const unitH = '5.1cqh';
   return (
     <div className="flex flex-col items-center gap-[0.7cqh] select-none shrink-0">
-      <div className="panel p-[0.8cqh]">
+      <div className="panel p-[0.8cqh] relative">
+        {showHands && <SpriteHands active={activeFinger} pressedSide={pressedSide} />}
         {ROWS.map((row, r) => (
           <div key={r} className="flex gap-[0.35cqw] mb-[0.55cqh] last:mb-0" style={{ marginLeft: `calc(${unitW} * ${row.offset})` }}>
             {row.keys.map((k) => {
@@ -150,10 +194,15 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
               return (
                 <span key={k.code}
                   className={`relative center-box flex-col rounded-md border-2 font-bold leading-none transition-transform ${
-                    isPressed ? 'bg-orange-400 border-orange-700 translate-y-[2px]'
-                      : isNext ? 'bg-yellow-300 border-orange-600 scale-110 z-10'
-                        : 'bg-white/90 border-gray-500'}`}
-                   style={{ width: `calc(${unitW} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 0.35}cqw)`, height: unitH, fontSize: '2cqh' }}>
+                    isPressed ? 'border-orange-700 translate-y-[2px] text-white'
+                      : isNext ? 'border-orange-600 scale-110 z-10 shadow-[inset_0_0_0_999px_rgba(253,224,71,.55)]'
+                        : 'border-gray-500'}`}
+                   style={{
+                    width: `calc(${unitW} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 0.35}cqw)`, height: unitH, fontSize: '2cqh',
+                    backgroundColor: isPressed ? '#3d4a6b' : '#dfe3ee',
+                    backgroundImage: `url('${isPressed ? SPRITE.keycapDark : SPRITE.keycap}')`,
+                    backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat',
+                  }}>
                   <span className={`keycap-label ${k.label.length > 4 ? 'text-[.58em] whitespace-nowrap' : 'text-[.82em]'}`}>{k.label}</span>
                   {sub && <span className="keycap-sub text-[.85em] leading-[1.2] opacity-70">{sub}</span>}
                   {(k.code === 'KeyF' || k.code === 'KeyJ') && (

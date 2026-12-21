@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from './LanguageProvider';
 import { POLICY, starsForScore } from '@/lib/policy';
+import { SPRITE, Sprite } from './Sprite';
 
 /** 미로: 1=벽. 쥐는 왼쪽 위, 치즈는 오른쪽 아래. */
 const MAP = [
@@ -143,9 +144,16 @@ export function MazeGame({ onFinish }: {
   return (
     <div className="h-full flex flex-col items-center justify-center gap-2 px-[10%]">
       <div className="panel center-box gap-6 px-6 py-2 font-black text-[clamp(15px,2vw,24px)]">
-        <span>{t.lives} {'❤️'.repeat(Math.max(lives, 0))}</span>
-        <span>⏰ {time}</span>
-        <span>🐭 → 🧀</span>
+        <span className="flex items-center gap-1">{t.lives}
+          {Array.from({ length: Math.max(lives, 0) }).map((_, i) => (
+            <Sprite key={i} src={SPRITE.heart} fallback="❤️" className="w-6 h-6" />
+          ))}
+        </span>
+        <span className="flex items-center gap-1"><Sprite src={SPRITE.timer} fallback="⏰" className="w-6 h-6" />{time}</span>
+        <span className="flex items-center gap-1">
+          <Sprite src={SPRITE.mouseRun} fallback="🐭" className="w-8 h-8" />→
+          <Sprite src={SPRITE.cheese} fallback="🧀" className="w-8 h-8" />
+        </span>
       </div>
       <p className="center-box text-white font-bold title-shadow text-[clamp(13px,1.7vw,19px)]">{t.mazeHelp}</p>
       <div className="panel p-2" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: 'min(72%, 640px)' }}>
@@ -162,7 +170,10 @@ export function MazeGame({ onFinish }: {
                 if (Math.abs(x - mouse.x) + Math.abs(y - mouse.y) === 1) moveMouse(x, y);
               }}
               className={`aspect-square center-box text-[clamp(13px,2vw,24px)] ${wall ? 'bg-[#5b7a4a]' : 'bg-[#f7ead0]'}`}>
-              {isMouse ? '🐭' : isCat ? '🐱' : isGoal ? '🧀' : wall ? '🌿' : ''}
+              {isMouse ? <Sprite src={state === 'won' ? SPRITE.mouseCheer : SPRITE.mouseRun} fallback="🐭" className="w-[92%] h-[92%]" />
+                : isCat ? <Sprite src={state === 'won' ? SPRITE.catSurprised : SPRITE.catChase} fallback="🐱" className="w-[92%] h-[92%]" />
+                : isGoal ? <Sprite src={SPRITE.cheese} fallback="🧀" className="w-[88%] h-[88%]" />
+                : wall ? <Sprite src={SPRITE.palm} fallback="🌿" className="w-[80%] h-[80%] opacity-70" /> : ''}
             </button>
           );
         })}
@@ -172,7 +183,10 @@ export function MazeGame({ onFinish }: {
         <div className="flex flex-col items-center gap-2">
           {(state === 'won' || state === 'lost') && (
             <div className="panel center-box px-8 py-2 font-black text-[clamp(18px,2.6vw,30px)]">
-              {t.result}: {scorePreview} {'⭐'.repeat(starsForScore(scorePreview))}
+              {t.result}: {scorePreview}
+              {Array.from({ length: starsForScore(scorePreview) }).map((_, i) => (
+                <Sprite key={i} src={SPRITE.star} fallback="⭐" className="w-8 h-8 inline-block" />
+              ))}
             </div>
           )}
           <button onClick={start} className="game-btn primary text-[clamp(18px,2.6vw,30px)]">

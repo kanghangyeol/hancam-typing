@@ -7,7 +7,8 @@ import { AvatarPicker } from '@/components/AvatarPicker';
 import { MissionList, type MissionState } from '@/components/MissionList';
 import { logoutAndGo } from '@/components/AuthWatcher';
 import { GAME_KEYS, GAMES, UI_ASSETS } from '@/lib/games';
-import { avatarEmoji, findAvatar } from '@/lib/avatars';
+import { findAvatar } from '@/lib/avatars';
+import { SPRITE, Sprite, AvatarImage } from '@/components/Sprite';
 import { errorText } from '@/lib/i18n';
 
 type MeData = {
@@ -88,12 +89,12 @@ export default function RecordsPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={student.profile_photo_url} alt="" className="w-11 h-11 rounded-full object-cover" />
                 ) : (
-                  <span className="text-4xl">{avatarEmoji(student.avatar_id)}</span>
+                  <AvatarImage id={student.avatar_id} className="w-12 h-12 text-4xl" />
                 )}
                 {student.name}
               </span>
               <span>{t.level} {student.level}</span>
-              <span>🪙 {student.coins}</span>
+              <span className="flex items-center gap-1"><Sprite src={SPRITE.coin} fallback="🪙" className="w-6 h-6" />{student.coins}</span>
               <span>{t.totalGames} {games?.totalGames ?? 0}</span>
               <button onClick={() => setShowPicker((v) => !v)} className="game-btn">{t.changeAvatar}</button>
               <button onClick={() => fileRef.current?.click()} className="game-btn">{t.uploadPhoto}</button>
@@ -120,7 +121,7 @@ export default function RecordsPage() {
                 ) : <p className="center-box">{t.noRecords}</p>}
               </div>
               <div className="panel p-3 font-bold">
-                <div className="center-box font-black pb-1">🏆 {t.gameBests}</div>
+                <div className="center-box font-black pb-1 gap-2"><Sprite src={SPRITE.trophy} fallback="🏆" className="w-7 h-7" />{t.gameBests}</div>
                 <ul className="space-y-1 text-[clamp(12px,1.6vw,18px)]">
                   {GAME_KEYS.map((key) => (
                     <li key={key} className="flex justify-between">

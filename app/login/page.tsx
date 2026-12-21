@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { UI_ASSETS } from '@/lib/games';
-import { avatarEmoji } from '@/lib/avatars';
+import { AvatarImage } from '@/components/Sprite';
 import { errorText } from '@/lib/i18n';
 
 type Student = { id: string; class_id: string | null; name: string; avatar_id: string; level: number };
@@ -77,7 +77,7 @@ export default function LoginPage() {
             {visible.map((s) => (
               <button key={s.id} onClick={() => setSelected(s)}
                 className={`game-btn flex-col py-2 ${selected?.id === s.id ? 'primary' : ''}`}>
-                <span className="text-3xl">{avatarEmoji(s.avatar_id)}</span>{s.name}
+                <AvatarImage id={s.avatar_id} className="w-12 h-12 text-3xl" />{s.name}
               </button>
             ))}
           </div>

@@ -6,6 +6,7 @@ import { useLang } from '@/components/LanguageProvider';
 import { MazeGame } from '@/components/MazeGame';
 import { GAMES, WORDS, type GameKey, type Word } from '@/lib/games';
 import { POLICY, starsForScore } from '@/lib/policy';
+import { SPRITE, Sprite } from '@/components/Sprite';
 
 const DURATION = POLICY.gameDurationSec;
 const pick = (prev?: Word) => {
@@ -14,11 +15,20 @@ const pick = (prev?: Word) => {
   return next;
 };
 
-const PROJECTILE: Partial<Record<GameKey, { emoji: string; straight?: boolean }>> = {
-  monkey_coconut: { emoji: '🥥' },
-  archery: { emoji: '➹', straight: true },
-  soccer: { emoji: '⚽' },
-  volleyball: { emoji: '🏐' },
+const PROJECTILE: Partial<Record<GameKey, { src: string; emoji: string; straight?: boolean }>> = {
+  monkey_coconut: { src: SPRITE.coconut, emoji: '🥥' },
+  archery: { src: SPRITE.arrow, emoji: '➹', straight: true },
+  soccer: { src: SPRITE.soccer, emoji: '⚽' },
+  volleyball: { src: SPRITE.volleyball, emoji: '🏐' },
+};
+/** 게임별 아이들/액션 포즈: 정답 순간 액션 포즈로 교체됩니다. */
+const KID_POSE: Partial<Record<GameKey, { idle: string; action: string; fallback: string }>> = {
+  monkey_coconut: { idle: SPRITE.kidStand, action: SPRITE.kidThrow, fallback: '🧒' },
+  soccer: { idle: SPRITE.kidStand, action: SPRITE.kidKick, fallback: '🧒' },
+  volleyball: { idle: SPRITE.kidVolleyball, action: SPRITE.kidJump, fallback: '🧒' },
+  archery: { idle: SPRITE.kidArchery, action: SPRITE.kidArchery, fallback: '🏹' },
+  red_light_green_light: { idle: SPRITE.kidStand, action: SPRITE.kidRun, fallback: '🧒' },
+  photo_quiz: { idle: SPRITE.kidStand, action: SPRITE.kidJump, fallback: '🧒' },
 };
 
 export default function GamePage() {
@@ -127,9 +137,9 @@ export default function GamePage() {
       setMaxCombo((m) => Math.max(m, nextCombo));
       setCorrect(nextCorrect);
       if (nextLevel > level) setFeedback(`🎉 ${t.levelUp} ${nextLevel}`);
-      else if (key === 'monkey_coconut') setFeedback(`🐵 ${t.monkeyHappy}`);
-      else if (key === 'soccer') setFeedback(`⚽ ${t.goal}`);
-      else setFeedback(`⭐ ${t.correct}`);
+      else if (key === 'monkey_coconut') setFeedback(t.monkeyHappy);
+      else if (key === 'soccer') setFeedback(t.goal);
+      else setFeedback(t.correct);
       setLevel(nextLevel);
       setScore((s) => s + (100 + nextCombo * 10) * nextLevel);
       setShot((n) => n + 1);
@@ -164,7 +174,11 @@ export default function GamePage() {
 
   const fever = combo >= POLICY.feverCombo;
   const projectile = PROJECTILE[key];
-  const monkeyFace = lastOk === null ? '🐵' : lastOk ? (fever ? '🤩' : '😄') : '😮';
+  const monkeySrc = lastOk === null ? SPRITE.monkeyHang
+    : lastOk ? (fever ? SPRITE.monkeyCelebrate : SPRITE.monkeyFall) : SPRITE.monkeySurprised;
+  const monkeyFallback = lastOk === null ? '🐵' : lastOk ? (fever ? '🤩' : '😄') : '😮';
+  const kidPose = KID_POSE[key];
+  const kidSrc = kidPose ? (resolving && lastOk ? kidPose.action : kidPose.idle) : null;
   const monkeyDrop = Math.min(correct, 8) * 14; // 맞힐수록 원숭이가 한 칸씩 내려옵니다
 
   return (
@@ -172,14 +186,14 @@ export default function GamePage() {
       <div className={`h-full flex flex-col items-center justify-between px-[14%] py-[1.5%] relative ${fever ? 'fever-stage' : ''}`}>
         {shot > 0 && projectile && (
           <span key={shot} className={`projectile ${projectile.straight ? 'projectile-straight' : ''}`} aria-hidden>
-            {projectile.emoji}
+            <Sprite src={projectile.src} fallback={projectile.emoji} className="w-[7cqh] h-[7cqh]" />
           </span>
         )}
         <div className={`panel center-box hud gap-5 px-6 py-2 font-black text-[clamp(15px,2vw,24px)] ${fever ? 'fever' : ''}`}>
-          <span>{t.score} {score}</span>
-          <span>{t.combo} ×{combo}{fever ? ` 🔥 ${t.fever}` : ''}</span>
+          <span className="flex items-center gap-1"><Sprite src={SPRITE.star} fallback="⭐" className="w-[3.2cqh] h-[3.2cqh]" />{t.score} {score}</span>
+          <span className="flex items-center gap-1">{fever && <Sprite src={SPRITE.flame} fallback="🔥" className="w-[3.2cqh] h-[3.2cqh]" />}{t.combo} ×{combo}{fever ? ` ${t.fever}` : ''}</span>
           <span>{t.level} {level}</span>
-          <span>⏰ {time}</span>
+          <span className="flex items-center gap-1"><Sprite src={SPRITE.timer} fallback="⏰" className="w-[3.2cqh] h-[3.2cqh]" />{time}</span>
         </div>
 
         <div className="flex flex-col items-center gap-2 w-full min-h-0">
@@ -187,31 +201,52 @@ export default function GamePage() {
             {game.name[lang]}
           </div>
 
-          {key === 'monkey_coconut' && (
-            <div className="monkey-wrap text-[clamp(40px,6vw,72px)] leading-none"
-              style={{ transform: `translateY(${monkeyDrop}px)` }}>
-              <span className={lastOk === null ? '' : lastOk ? 'monkey-happy inline-block' : 'monkey-surprised inline-block'}>
-                {monkeyFace}
+          <div className="relative flex items-end justify-center gap-[4cqw] min-h-[15cqh]">
+            {kidSrc && kidPose && key !== 'red_light_green_light' && (
+              <Sprite key={kidSrc} src={kidSrc} fallback={kidPose.fallback}
+                className={`h-[15cqh] w-auto ${resolving && lastOk ? 'kid-action' : ''}`} />
+            )}
+            {key === 'monkey_coconut' && (
+              <div className="monkey-wrap" style={{ transform: `translateY(${monkeyDrop}px)` }}>
+                <span className={lastOk === null ? '' : lastOk ? 'monkey-happy inline-block' : 'monkey-surprised inline-block'}>
+                  <Sprite key={monkeySrc} src={monkeySrc} fallback={monkeyFallback} className="h-[15cqh] w-auto text-[clamp(40px,6vw,72px)]" />
+                </span>
+              </div>
+            )}
+            {key === 'soccer' && (
+              resolving && lastOk === false ? (
+                <Sprite src={SPRITE.kidKeeper} fallback="🧤" className="h-[15cqh] w-auto keeper-dive" />
+              ) : (
+                <div className="relative leading-none">
+                  <span className="text-[clamp(64px,9vw,110px)]">🥅</span>
+                  <span className="absolute right-[8%] bottom-[6%] text-[clamp(28px,4vw,48px)] keeper-idle">🧤</span>
+                </div>
+              )
+            )}
+            {key === 'volleyball' && (
+              <span className="ball-rally inline-block">
+                <Sprite src={SPRITE.volleyball} fallback="🏐" className="h-[9cqh] w-[9cqh] text-[clamp(34px,5vw,58px)]" />
               </span>
-            </div>
-          )}
-          {key === 'soccer' && (
-            <div className="relative leading-none">
-              <span className="text-[clamp(64px,9vw,110px)]">🥅</span>
-              <span className={`absolute right-[8%] bottom-[6%] text-[clamp(28px,4vw,48px)] ${lastOk === false ? 'keeper-dive' : 'keeper-idle'}`}>🧤</span>
-            </div>
-          )}
-          {key === 'volleyball' && (
-            <div className="text-[clamp(34px,5vw,58px)] leading-none"><span className="ball-rally inline-block">🏐</span></div>
-          )}
-          {key === 'red_light_green_light' && playing && (
-            <div className={`panel center-box gap-3 px-5 py-1 font-black transition-colors duration-300 ${dollWatching ? '!bg-red-300' : '!bg-green-300'}`}>
-              <span key={String(dollWatching)} className="doll-flip inline-flex items-center justify-center w-14 h-14 rounded-full border-4 border-[#6b4a2b] bg-[#f7ead0] text-4xl leading-none" aria-hidden>
-                {dollWatching ? '👧' : '🎀'}
-              </span>
-              <span>{dollWatching ? '🔴' : '🟢'} {dollWatching ? t.redLight : t.greenLight}</span>
-            </div>
-          )}
+            )}
+            {key === 'archery' && (
+              <Sprite src={SPRITE.target} fallback="🎯" className={`h-[13cqh] w-auto ${resolving && lastOk ? 'target-hit' : ''}`} />
+            )}
+            {key === 'red_light_green_light' && playing && (
+              <>
+                <div className="relative w-[34cqw] h-[15cqh]">
+                  <Sprite src={dollWatching ? SPRITE.dollFront : SPRITE.dollBack} fallback={dollWatching ? '👧' : '🎀'}
+                    className="absolute right-0 bottom-0 h-[15cqh] w-auto doll-flip" />
+                  <Sprite src={dollWatching ? SPRITE.kidStand : SPRITE.kidRun} fallback="🧒"
+                    className="absolute bottom-0 h-[12cqh] w-auto transition-all duration-700"
+                    style={{ left: `${Math.min(correct * 6, 62)}%` }} />
+                </div>
+                <div className={`panel center-box gap-3 px-5 py-1 font-black transition-colors duration-300 ${dollWatching ? '!bg-red-300' : '!bg-green-300'}`}>
+                  <Sprite src={dollWatching ? SPRITE.flagRed : SPRITE.flagGreen} fallback={dollWatching ? '🔴' : '🟢'} className="w-[4cqh] h-[4cqh]" />
+                  <span>{dollWatching ? t.redLight : t.greenLight}</span>
+                </div>
+              </>
+            )}
+          </div>
 
           {playing ? (
             <>
@@ -235,7 +270,7 @@ export default function GamePage() {
               ) : (
                 <>
                   <div key={`${word.key}-${shot}`} className={`panel center-box px-8 py-3 text-[clamp(26px,4vw,48px)] font-black ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
-                    {key === 'archery' ? '🎯 ' : ''}{word[lang]}
+                    {word[lang]}
                   </div>
                   <input autoFocus disabled={resolving} value={input} onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') hit(input.trim() === word[lang]); }}
@@ -243,7 +278,7 @@ export default function GamePage() {
                     className="panel center-box w-full py-2 text-[clamp(19px,2.8vw,32px)] font-bold outline-none" />
                 </>
               )}
-              <div className="center-box text-white font-black title-shadow h-7">{feedback}</div>
+              <div className="center-box text-white font-black title-shadow h-7 gap-2">{feedback && lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} fallback={lastOk ? '✅' : '❌'} className="w-7 h-7" />}{feedback}</div>
             </>
           ) : (
             <div className="flex flex-col items-center gap-2">
@@ -253,7 +288,7 @@ export default function GamePage() {
                   <span>
                     {[0, 1, 2].map((i) => (
                       <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.22}s` }}>
-                        {i < starsForScore(score) ? '⭐' : '☆'}
+                        <Sprite src={i < starsForScore(score) ? SPRITE.star : SPRITE.starEmpty} fallback={i < starsForScore(score) ? '⭐' : '☆'} className="w-[4.5cqh] h-[4.5cqh] inline-block" />
                       </span>
                     ))}
                   </span>

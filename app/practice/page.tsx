@@ -6,6 +6,7 @@ import { VirtualKeyboard } from '@/components/VirtualKeyboard';
 import { UI_ASSETS } from '@/lib/games';
 import { ANTHEMS, TYPING_MODES, TYPING_TEXTS, graphemes, typingStats, type TypingMode } from '@/lib/typing';
 import { starsForAccuracy } from '@/lib/policy';
+import { SPRITE, Sprite } from '@/components/Sprite';
 
 export default function PracticePage() {
   const { lang, t } = useLang();
@@ -111,7 +112,7 @@ export default function PracticePage() {
             <span>🎉 {t.typingDone}</span>
             <span>{[0, 1, 2].map((i) => (
               <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.22}s` }}>
-                {i < starsForAccuracy(stats.accuracy) ? '⭐' : '☆'}
+                <Sprite src={i < starsForAccuracy(stats.accuracy) ? SPRITE.star : SPRITE.starEmpty} fallback={i < starsForAccuracy(stats.accuracy) ? '⭐' : '☆'} className="w-[4cqh] h-[4cqh] inline-block" />
               </span>
             ))}</span>
             <span className="text-[2.1cqh]">{saveNote}</span>

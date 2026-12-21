@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { AVATARS, AVATAR_CATEGORIES, type AvatarCategory } from '@/lib/avatars';
 import { useLang } from './LanguageProvider';
+import { SPRITE, Sprite, AvatarImage } from './Sprite';
 
 /** 아바타 40종 카테고리 탭 선택기. unlockedIds가 없으면 무료만 선택 가능(가입 화면). */
 export function AvatarPicker({ value, unlockedIds, onPick }: {
@@ -32,8 +33,12 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
           return (
             <button key={a.id} type="button" onClick={() => onPick(a.id)}
               className={`center-box flex-col rounded-xl border-4 py-1 ${value === a.id ? 'border-orange-500 bg-yellow-200' : 'border-transparent bg-white/70'} ${unlocked ? '' : 'opacity-70'}`}>
-              <span className="text-[clamp(20px,2.6vw,32px)] leading-none">{unlocked ? a.emoji : '🔒'}</span>
-              <span className="text-[11px] font-bold">{unlocked ? a.emoji && '' : `🪙${a.price}`}</span>
+              {unlocked
+                ? <AvatarImage id={a.id} className="w-[clamp(34px,4.4vw,54px)] h-[clamp(34px,4.4vw,54px)] text-[clamp(20px,2.6vw,32px)] leading-none" />
+                : <Sprite src={SPRITE.lock} fallback="🔒" className="w-[clamp(30px,4vw,48px)] h-[clamp(30px,4vw,48px)]" />}
+              <span className="text-[11px] font-bold flex items-center gap-1">
+                {!unlocked && <><Sprite src={SPRITE.coin} fallback="🪙" className="w-4 h-4" />{a.price}</>}
+              </span>
             </button>
           );
         })}

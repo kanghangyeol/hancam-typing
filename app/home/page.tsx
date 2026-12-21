@@ -7,7 +7,7 @@ import { useLang } from '@/components/LanguageProvider';
 import { MissionList, useMissions } from '@/components/MissionList';
 import { logoutAndGo } from '@/components/AuthWatcher';
 import { UI_ASSETS } from '@/lib/games';
-import { avatarEmoji } from '@/lib/avatars';
+import { SPRITE, Sprite, AvatarImage } from '@/components/Sprite';
 
 type Student = { name: string; avatar_id: string; level: number; coins: number; profile_photo_url?: string | null };
 
@@ -27,11 +27,11 @@ export default function HomePage() {
   }, []);
 
   const menus = [
-    { href: '/practice', label: t.practice, icon: '⌨️' },
-    { href: '/games', label: t.games, icon: '🎮' },
-    { href: '/ranking', label: t.ranking, icon: '🏆' },
-    { href: '/records', label: t.records, icon: '📈' },
-    { href: '/settings', label: t.settings, icon: '⚙️' },
+    { href: '/practice', label: t.practice, icon: SPRITE.keycap, fallback: '⌨️' },
+    { href: '/games', label: t.games, icon: SPRITE.soccer, fallback: '🎮' },
+    { href: '/ranking', label: t.ranking, icon: SPRITE.trophy, fallback: '🏆' },
+    { href: '/records', label: t.records, icon: SPRITE.crown, fallback: '📈' },
+    { href: '/settings', label: t.settings, icon: SPRITE.gear, fallback: '⚙️' },
   ];
   return (
     <Stage bg={UI_ASSETS.mainMenu}>
@@ -43,11 +43,11 @@ export default function HomePage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={student.profile_photo_url} alt="" className="w-9 h-9 rounded-full object-cover" />
               ) : (
-                <span className="text-3xl">{avatarEmoji(student.avatar_id)}</span>
+                <AvatarImage id={student.avatar_id} className="w-11 h-11 text-3xl" />
               )}
               <span>{t.hello}, {student.name}</span>
               <span>{t.level} {student.level}</span>
-              <span>🪙 {student.coins}</span>
+              <span className="flex items-center gap-1"><Sprite src={SPRITE.coin} fallback="🪙" className="w-6 h-6" />{student.coins}</span>
             </>
           ) : (
             <span>👤 {t.guestNotice}</span>
@@ -60,7 +60,7 @@ export default function HomePage() {
         <div className="grid grid-cols-3 gap-4 w-full">
           {menus.map((m) => (
             <Link key={m.href} href={m.href} className="game-btn flex-col gap-1 py-[7%] text-[clamp(16px,2.2vw,28px)]">
-              <span className="text-[clamp(24px,3.4vw,44px)]">{m.icon}</span>{m.label}
+              <Sprite src={m.icon} fallback={m.fallback} className="w-[clamp(36px,5vw,64px)] h-[clamp(36px,5vw,64px)]" />{m.label}
             </Link>
           ))}
         </div>

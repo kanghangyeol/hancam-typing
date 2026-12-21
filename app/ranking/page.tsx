@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
 import { GAME_KEYS, GAMES, UI_ASSETS, type GameKey } from '@/lib/games';
-import { avatarEmoji } from '@/lib/avatars';
+import { SPRITE, Sprite, AvatarImage } from '@/components/Sprite';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 
 type Row = { student_name: string; avatar_id: string; score: number; max_combo: number };
@@ -63,7 +63,7 @@ export default function RankingPage() {
     <Stage bg={UI_ASSETS.leaderboard}>
       <div className="h-full flex flex-col items-center px-[12%] py-[1%] gap-2">
         <h2 className="center-box title-shadow text-white font-black text-[clamp(22px,3.4vw,40px)]">
-          {t.ranking}
+          <Sprite src={SPRITE.trophy} fallback="🏆" className="w-[5cqh] h-[5cqh] mr-2" />{t.ranking}
           <span className="ml-3 panel px-3 py-1 text-[clamp(11px,1.4vw,16px)]">
             {live === 'live' ? `🟢 ${t.liveRanking}` : live === 'polling' ? `🔄 ${t.pollingRanking}` : t.loading}
           </span>
@@ -90,8 +90,8 @@ export default function RankingPage() {
               <tbody>
                 {rows.map((row, i) => (
                   <tr key={`${row.student_name}-${i}`} className="border-b border-black/10">
-                    <td className="py-2 w-14">{['🥇', '🥈', '🥉'][i] ?? i + 1}</td>
-                    <td className="py-2 text-left">{avatarEmoji(row.avatar_id)} {row.student_name}</td>
+                    <td className="py-2 w-14">{i < 3 ? <Sprite src={[SPRITE.medalGold, SPRITE.medalSilver, SPRITE.medalBronze][i]} fallback={['🥇','🥈','🥉'][i]} className="w-8 h-8 inline-block" /> : i + 1}</td>
+                    <td className="py-2 text-left"><span className="flex items-center gap-2"><AvatarImage id={row.avatar_id} className="w-9 h-9" />{row.student_name}</span></td>
                     <td className="py-2">×{row.max_combo}</td>
                     <td className="py-2">{row.score}</td>
                   </tr>
