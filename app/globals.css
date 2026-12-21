@@ -82,7 +82,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .veil-spinner { animation: veilSpin 1s linear infinite; }
 .sprite-img { transition: opacity .18s ease; }
 /* 연습 진행바: 배경 막대 위에 실제 진행률을 덮어 그립니다 */
-.progress-track { position: absolute; left: 31.1%; top: 62.8%; width: 43.1%; height: 4.2%; transform: translateY(-50%); background: #2c3e57; border-radius: 999px; overflow: hidden; z-index: 15; box-shadow: inset 0 .28cqh .55cqh rgba(0,0,0,.55); }
+.progress-track { position: absolute; left: 29.3%; top: 64.5%; width: 43.9%; height: 4.3%; transform: translateY(-50%); background: #2c3e57; border-radius: 999px; overflow: hidden; z-index: 15; box-shadow: inset 0 .28cqh .55cqh rgba(0,0,0,.55); }
 .progress-fill { height: 100%; background: linear-gradient(180deg,#8ee63f,#4caf1d); border-radius: 999px; transition: width .25s ease; }
 .slot-btn { position: absolute; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; cursor: pointer; background: transparent; border: none; }
 
@@ -312,3 +312,6 @@ html[data-lang="ko"] .practice-text { word-break: keep-all; }
 .rank-row.mine { background: #ffe08a; box-shadow: inset 0 0 0 .4cqh #e39a1b; }
 .live-dot { display: inline-block; width: 1.3cqh; height: 1.3cqh; margin-left: .5cqw; border-radius: 50%; background: #e5392f; animation: liveDot 1.4s ease-in-out infinite; }
 @keyframes liveDot { 50% { opacity: .25; } }
+
+/* 쥐를 계속 따라다니는 고양이: 다른 고양이와 구별되게 주황색으로 */
+.cat-hunter img { filter: sepia(1) saturate(3.2) hue-rotate(-14deg); }

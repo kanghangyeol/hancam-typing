@@ -173,7 +173,7 @@ export function MazeGame({ initialStage = 0, onFinish }: {
           );
         })}
         {cats.map((c, i) => (
-          <span key={i} className="maze-actor" style={{ ...cell(c), transition: `left ${def.catMs * 0.9}ms linear, top ${def.catMs * 0.9}ms linear` }}>
+          <span key={i} className={`maze-actor ${c.hunter ? 'cat-hunter' : ''}`} style={{ ...cell(c), transition: `left ${def.catMs * 0.9}ms linear, top ${def.catMs * 0.9}ms linear` }}>
             {walker(ACT.cat, c.from ? c.x - c.from.x : 0, c.from ? c.y - c.from.y : 0, over ? 5 : c.rest > 0 ? 4 : -1)}
             {c.rest > 0 && !over && <span className="cat-zzz">z z</span>}
           </span>

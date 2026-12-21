@@ -1,6 +1,6 @@
 /** 쥐·고양이 미로 규칙. 화면과 분리해 두어 이길 수 있는지 자동으로 시험할 수 있습니다. */
 export type Pos = { x: number; y: number };
-export type Cat = Pos & { chase: number; rest: number; from: Pos | null };
+export type Cat = Pos & { chase: number; rest: number; from: Pos | null; hunter: boolean };
 /** sight: 이 칸 수 안에 들어오면 쫓아옴, chase: 쫓는 최대 걸음, rest: 지쳐서 쉬는 걸음 */
 type StageDef = { map: string[]; catMs: number; cats: number; timeSec: number; sight: number; chase: number; rest: number };
 
@@ -64,6 +64,9 @@ export const STAGES: StageDef[] = [
   ] },
 ];
 
+/** 이 단계부터 첫 번째 고양이는 멀리서도 쥐를 계속 따라다닙니다. 몇 걸음마다 잠깐 숨을 고릅니다. */
+const HUNT_FROM = 4; const HUNT_STEPS = 5; const HUNT_REST = 4;
+
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 const open = (map: string[], x: number, y: number) => map[y]?.[x] === '0';
 
@@ -91,11 +94,11 @@ export function catStarts(def: StageDef): Cat[] {
     const d = Math.abs(x - (w - 1) / 2) + Math.abs(y - (h - 1) / 2);
     if (c === '0' && d < best) { best = d; mid = { x, y }; }
   }));
-  return [{ x: w - 2, y: 1 }, { x: 1, y: h - 2 }, mid].slice(0, def.cats).map((p) => ({ ...p, chase: 0, rest: 3, from: null }));
+  return [{ x: w - 2, y: 1 }, { x: 1, y: h - 2 }, mid].slice(0, def.cats).map((p, i) => ({ ...p, chase: 0, rest: 3, from: null, hunter: i === 0 && STAGES.indexOf(def) >= HUNT_FROM }));
 }
 
 /**
- * 고양이 한 걸음. 멀리 있으면 돌아다니고, 가까우면 쫓아오다가 지치면 잠시 쉽니다.
+ * 고양이 한 걸음. 따라다니는 고양이(hunter)가 아니면, 멀리 있으면 돌아다니고, 가까우면 쫓아오다가 지치면 잠시 쉽니다.
  * 끝없이 쫓아오면 외길에서 피할 방법이 없으므로 반드시 쉬는 때를 둡니다.
  */
 export function stepCat(def: StageDef, cat: Cat, mouse: Pos, random: () => number = Math.random): Cat {
@@ -105,12 +108,12 @@ export function stepCat(def: StageDef, cat: Cat, mouse: Pos, random: () => numbe
   const next = DIRS.map(([dx, dy]) => ({ x: cat.x + dx, y: cat.y + dy })).filter((p) => open(def.map, p.x, p.y));
   if (!next.length || at(cat) === 0) return cat;
   const here = { x: cat.x, y: cat.y };
-  if (cat.chase > 0 || at(cat) <= def.sight) {
-    const chase = (cat.chase || def.chase + 1) - 1;
+  if (cat.hunter || cat.chase > 0 || at(cat) <= def.sight) {
+    const chase = (cat.chase || (cat.hunter ? HUNT_STEPS : def.chase) + 1) - 1;
     const best = next.reduce((a, b) => (at(b) < at(a) ? b : a));
-    return { ...best, chase, rest: chase === 0 ? def.rest : 0, from: here };
+    return { ...cat, ...best, chase, rest: chase > 0 ? 0 : cat.hunter ? HUNT_REST : def.rest, from: here };
   }
   const forward = next.filter((p) => p.x !== cat.from?.x || p.y !== cat.from?.y);
   const pool = forward.length ? forward : next;
-  return { ...pool[Math.floor(random() * pool.length)], chase: 0, rest: 0, from: here };
+  return { ...cat, ...pool[Math.floor(random() * pool.length)], chase: 0, rest: 0, from: here };
 }
