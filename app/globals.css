@@ -160,7 +160,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @keyframes volleyDropLeft { 0% { transform: translate(45cqw,-1cqh); } 45% { transform: translate(21cqw,-24cqh) rotate(-220deg); } 78% { transform: translate(2cqw,14cqh) rotate(-420deg); } 90% { transform: translate(0,10.5cqh) rotate(-460deg); } 100% { transform: translate(-1cqw,15cqh) rotate(-490deg); } }
 .volley-drop-left { animation: volleyDropLeft .85s ease-in both; }
 /* 코코넛: 배경 점선 궤적을 따라 아이 손에서 원숭이에게 */
-@keyframes coconutArc { 0% { transform: translate(-50%,-50%) rotate(0); opacity: 1; } 50% { transform: translate(27cqw,-33cqh) rotate(240deg); opacity: 1; } 100% { transform: translate(55cqw,-26cqh) rotate(460deg); opacity: 0; } }
+@keyframes coconutArc { 0% { transform: translate(-50%,-50%) rotate(0); opacity: 1; } 50% { transform: translate(27cqw,-36cqh) rotate(240deg); opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(53cqw,var(--dy)) rotate(460deg); opacity: 0; } }
 .coconut-arc { animation: coconutArc .8s ease-out both; }
 /* 화살: 활에서 가운데 표지판 과녁으로 직선 비행 */
 @keyframes arrowFly { 0% { transform: translate(-50%,-50%) rotate(-14deg); opacity: 1; } 100% { transform: translate(39cqw,-13cqh) rotate(-8deg); opacity: 1; } }
@@ -248,8 +248,8 @@ html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill { padding-bo
 
 /* 미로 */
 .maze-field { position: absolute; left: 11.6%; top: 18.4%; width: 74%; height: 61%; display: flex; align-items: center; justify-content: center; background: #5f9a34; border: .5cqh solid #2f4a1d; border-radius: 1.2cqh; box-shadow: inset 0 0 0 .5cqh rgba(255,255,255,.12); }
-.maze-wall { background: #b4a894; box-shadow: inset 0 .45cqh 0 #d8cdb8, inset 0 -.55cqh 0 #7d7261; }
-.maze-path { background: #f3e2b4; }
+.maze-wall { background: url('/sprites/maze/wall.webp') center/100.5% 100.5%; image-rendering: pixelated; }
+.maze-path { background: url('/sprites/maze/path.webp') center/100.5% 100.5%; image-rendering: pixelated; }
 
 /* 원숭이 대기 동작: 발판 위에서 살짝 들썩임 */
 @keyframes monkeyIdle { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.965); } }

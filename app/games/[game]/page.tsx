@@ -34,6 +34,11 @@ const KID_POSE: Partial<Record<GameKey, { idle: string; action: string; fallback
   photo_quiz: { idle: SPRITE.kidStand, action: SPRITE.kidJump, fallback: '🧒' },
 };
 
+/** 정답 반짝이가 터지는 자리(%): 실제로 공이나 코코넛이 닿는 곳 */
+const SPARK_AT: Partial<Record<GameKey, [number, number]>> = {
+  monkey_coconut: [74, 40], soccer: [59, 50], volleyball: [76, 74], photo_quiz: [35.8, 48],
+};
+
 export default function GamePage() {
   const params = useParams<{ game: string }>();
   const key = (params.game in GAMES ? params.game : 'monkey_coconut') as GameKey;
@@ -251,7 +256,7 @@ export default function GamePage() {
   const monkeyStage = Math.min(3, Math.floor(correct / 3));
   const monkeySrc = resolving ? (lastOk ? SPRITE.monkeyCelebrate : SPRITE.monkeySurprised) : SPRITE.monkeyHappy;
   const kidPose = KID_POSE[key];
-  const kidSrc = kidPose ? (resolving && lastOk ? kidPose.action : kidPose.idle) : null;
+  const kidSrc = kidPose ? (resolving && (lastOk || key === 'soccer') ? kidPose.action : kidPose.idle) : null;
   // 게임 종료: victory 장면의 명패·버튼 칸에 결과와 다시 하기/게임 선택을 얹습니다.
   if (!playing && time <= 0) {
     return (
@@ -284,8 +289,8 @@ export default function GamePage() {
     <Stage bg={game.bg} variant="game">
       <div className={`relative h-full ${fever ? 'fever-stage' : ''}`}>
         {shot > 0 && resolving && lastOk && key === 'monkey_coconut' && projectile && (
-          <span key={shot} aria-hidden className={`absolute z-20 pointer-events-none ${key === 'monkey_coconut' ? 'coconut-arc' : 'arrow-fly'}`}
-            style={key === 'monkey_coconut' ? { left: '20%', top: '62%' } : { left: '21%', top: '62%' }}>
+          <span key={shot} aria-hidden className="absolute z-20 pointer-events-none coconut-arc"
+            style={{ left: '20%', top: '62%', ['--dy' as string]: `${MONKEY_FEET[monkeyStage] - 9 - 62}cqh` } as React.CSSProperties}>
             <Sprite src={projectile.src} className="w-[6.5cqh] h-[6.5cqh]" />
           </span>
         )}
@@ -313,11 +318,12 @@ export default function GamePage() {
           </>
         )}
         {gain && playing && (
-          <span key={gain.n} className="score-float absolute left-[66.2%] top-[19%] z-30 font-black text-[3.4cqh] text-[#ffe082] pointer-events-none"
-            style={{ textShadow: '0.28cqh 0.28cqh 0 rgba(0,0,0,.55)' }}>+{gain.pts}</span>
+          <span key={gain.n} className="score-float absolute z-30 font-black text-[4.6cqh] text-[#ffe082] pointer-events-none"
+            style={{ left: key === 'archery' ? '12%' : '62%', top: key === 'archery' ? '50%' : '30%', WebkitTextStroke: '0.9cqh #5b3a1a', paintOrder: 'stroke fill' }}>+{gain.pts}</span>
         )}
-        {resolving && lastOk && (
-          <span key={`spark-${shot}`} className="sparkle-burst absolute left-1/2 top-[62%] z-30 pointer-events-none">
+        {resolving && lastOk && SPARK_AT[key] && (
+          <span key={`spark-${shot}`} className="sparkle-burst absolute z-30 pointer-events-none"
+            style={{ left: `${SPARK_AT[key]![0]}%`, top: key === 'monkey_coconut' ? `${MONKEY_FEET[monkeyStage] - 8}%` : `${SPARK_AT[key]![1]}%` }}>
             <Sprite src={SPRITE.sparkle} className="w-[11cqh] h-[11cqh]" />
           </span>
         )}
@@ -411,22 +417,23 @@ export default function GamePage() {
         {playing && key === 'archery' ? (
           <>
             {/* 제시 단어: 상단 배너 슬롯 */}
-            <div className="absolute left-1/2 top-[24.6%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-[#5a4632] text-[4.6cqh] whitespace-nowrap z-20">
+            <div className="absolute left-1/2 top-[25%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-[#5a4632] text-[4.6cqh] whitespace-nowrap z-20">
               {word[lang]}
             </div>
-            {/* 움직이는 단어 박스: 배경 표지판 자리에서 흔들리고, 레벨이 오르면 빨라집니다 */}
+            {/* 움직이는 단어 박스: 표지판째로 흔들리고, 레벨이 오르면 빨라집니다 */}
             {choices.map((c, i) => {
-              const spots = [{ x: 32.7, y: 42.8, r: -5 }, { x: 60.3, y: 50.4, r: 5 }, { x: 82.6, y: 38.2, r: 5 }, { x: 39.7, y: 63.8, r: -5 }, { x: 81.8, y: 66, r: -4 }];
+              const spots = [{ x: 33, y: 42, flip: false }, { x: 58, y: 47, flip: true }, { x: 81.5, y: 41, flip: true }, { x: 43, y: 66, flip: false }, { x: 75, y: 66.5, flip: false }];
               const spot = spots[i];
               const isTarget = arrowShot && arrowShot.n === shot + 1 && Math.abs(arrowShot.x - spot.x) < 1;
               return (
                 <button key={c.key} disabled={resolving} aria-label={c[lang]}
                   onClick={() => { setArrowShot({ x: spot.x, y: spot.y, n: shot + 1, ok: c.key === word.key }); hit(c.key === word.key); }}
-                  className={`slot-btn ${i % 2 ? 'box-bob' : 'box-sway'} ${resolving && isTarget && !arrowShot.ok ? 'box-shake' : ''} text-[#5a4632] text-[3.2cqh] whitespace-nowrap`}
-                  style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: '14.6%', height: '11%', rotate: `${spot.r}deg`, animationDuration: `${Math.max(1.1, 2.6 - level * 0.35)}s`, animationDelay: `${i * 0.3}s` }}>
-                  {c[lang]}
+                  className={`slot-btn ${i % 2 ? 'box-bob' : 'box-sway'} ${resolving && isTarget && !arrowShot.ok ? 'box-shake' : ''} board-btn text-[#5a4632] text-[3.8cqh] whitespace-nowrap`}
+                  style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: '19.4%', height: '19.4%', animationDuration: `${Math.max(1.1, 2.6 - level * 0.35)}s`, animationDelay: `${i * 0.3}s` }}>
+                  <Sprite src={SPRITE.board} className={`absolute inset-0 w-full h-full ${spot.flip ? '-scale-x-100' : ''}`} />
+                  <span className="relative" style={{ rotate: `${spot.flip ? 5 : -5}deg`, translate: '0 2.1cqh' }}>{c[lang]}</span>
                   {resolving && isTarget && (
-                    <Sprite src={arrowShot.ok ? SPRITE.check : SPRITE.cross} className="feedback-pop absolute -right-[1cqw] -top-[2cqh] w-[5cqh] h-[5cqh]" />
+                    <Sprite src={arrowShot.ok ? SPRITE.check : SPRITE.cross} className="feedback-pop absolute right-0 top-0 w-[6cqh] h-[6cqh]" />
                   )}
                 </button>
               );
@@ -436,9 +443,9 @@ export default function GamePage() {
               <span key={arrowShot.n} aria-hidden className="arrow-to absolute z-30 pointer-events-none"
                 style={{
                   left: '21%', top: '62%',
-                  ['--dx' as string]: `${arrowShot.x - 21}cqw`,
-                  ['--dy' as string]: `${arrowShot.y - 62}cqh`,
-                  ['--rot' as string]: `${Math.atan2((arrowShot.y - 62) * 9, (arrowShot.x - 21) * 16) * 180 / Math.PI}deg`,
+                  ['--dx' as string]: `${arrowShot.x - 7 - 21}cqw`,
+                  ['--dy' as string]: `${arrowShot.y + 2 - 62}cqh`,
+                  ['--rot' as string]: `${Math.atan2((arrowShot.y + 2 - 62) * 9, (arrowShot.x - 7 - 21) * 16) * 180 / Math.PI}deg`,
                 } as React.CSSProperties}>
                 <Sprite src={SPRITE.arrow} className="w-[11cqh] h-[11cqh]" style={{ rotate: '28deg' }} />
               </span>
@@ -468,7 +475,7 @@ export default function GamePage() {
             <>
               {/* 단어 표시 */}
               <div key={`${word.key}-${shot}`}
-                className={`absolute ${key === 'archery' ? 'left-[61%] top-[49%]' : 'left-1/2 top-[72.6%]'} -translate-x-1/2 -translate-y-1/2 title-pill center-box font-black text-[5cqh] px-[3cqw] leading-tight whitespace-nowrap ${key === 'archery' ? (resolving && lastOk ? 'target-hit' : 'target-move') : ''}`}>
+                className={`absolute left-1/2 ${key === 'red_light_green_light' ? 'top-[28.5%]' : 'top-[72.6%]'} -translate-x-1/2 -translate-y-1/2 title-pill center-box font-black text-[5cqh] px-[3cqw] leading-tight whitespace-nowrap ${key === 'red_light_green_light' && dollWatching ? 'invisible' : ''}`}>
                 {word[lang]}
               </div>
               {/* 입력: 배경 하단 돌 슬롯 안 */}
@@ -488,7 +495,7 @@ export default function GamePage() {
         )}
         {playing && feedback && (
           <div className="notice-pill absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black text-[2.7cqh] z-30 whitespace-nowrap"
-            style={{ top: key === 'archery' || key === 'photo_quiz' ? '88.6%' : '24%' }}>
+            style={{ top: key === 'archery' || key === 'photo_quiz' ? '88.6%' : key === 'red_light_green_light' ? (dollWatching ? '23.2%' : '40%') : '24%' }}>
             {lastOk !== null && <Sprite src={lastOk ? SPRITE.check : SPRITE.cross} fallback={lastOk ? '✅' : '❌'} className="feedback-pop w-[3.6cqh] h-[3.6cqh]" />}
             {feedback}
           </div>

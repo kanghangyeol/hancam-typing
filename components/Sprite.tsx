@@ -117,6 +117,7 @@ export const SPRITE = {
   lanterns: '/sprites/decorations/09.webp',
   lotusOrnament: '/sprites/decorations/02.webp',
   photoIcon: '/sprites/objects/photo.webp',
+  board: '/sprites/objects/board.webp',
   sign: '/sprites/objects/sign.webp',
   chest: '/sprites/objects/chest.webp',
   finish: '/sprites/objects/finish.webp',
