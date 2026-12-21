@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Stage } from '@/components/Stage';
 import { useLang } from '@/components/LanguageProvider';
@@ -74,85 +75,95 @@ export default function RecordsPage() {
   const typing = data?.typingSummary;
   const games = data?.gameSummary;
 
+  const stat = (label: string, value: string | number) => (
+    <div className="rounded-[1.2cqh] bg-white/70 px-[0.8cqw] py-[0.7cqh] flex flex-col items-center justify-center font-black text-[#5a4632]">
+      <span className="text-[1.9cqh] opacity-80 whitespace-nowrap" style={{ lineHeight: 'var(--lh)' }}>{label}</span>
+      <span className="text-[3.2cqh] leading-none tabular-nums">{value}</span>
+    </div>
+  );
+  const small = 'game-btn compact w-full h-[5.4cqh] text-[2cqh]';
+
   return (
     <Stage bg={UI_ASSETS.profileRecords}>
-      <div className="h-full flex flex-col items-center gap-[1.4cqh] px-[13%] overflow-auto pt-[0.5cqh] pb-[8.5cqh]">
-        <h2 className="title-pill center-box font-black text-[4cqh] leading-tight">{t.records}</h2>
-        {!data ? (
-          <p className="panel center-box px-6 py-3 font-bold">{t.loading}</p>
-        ) : data.guest || !student ? (
-          <div className="panel center-box flex-col gap-2 px-8 py-5 font-bold">
-            <span>👤 {t.guestNotice}</span>
-            <span>{t.noRecords}</span>
-          </div>
-        ) : (
-          <>
-            <div className="panel w-full p-3 flex items-center justify-between gap-3 font-black text-[1.9cqw]">
-              <span className="flex items-center gap-2">
-                {student.profile_photo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={student.profile_photo_url} alt="" className="w-11 h-11 rounded-full object-cover" />
-                ) : (
-                  <AvatarImage id={student.avatar_id} className="w-12 h-12 text-4xl" />
-                )}
-                {student.name}
-              </span>
-              <span>{t.level} {student.level}</span>
-              <span className="flex items-center gap-1"><Sprite src={SPRITE.coin} fallback="🪙" className="w-6 h-6" />{student.coins}</span>
-              <span>{t.totalGames} {games?.totalGames ?? 0}</span>
-              <button onClick={() => setShowPicker((v) => !v)} className="game-btn w-[13cqw]">{t.changeAvatar}</button>
-              <button onClick={() => fileRef.current?.click()} className="game-btn w-[13cqw]">{t.uploadPhoto}</button>
-              <button onClick={() => logoutAndGo(router)} className="game-btn w-[13cqw]">{t.logout}</button>
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); }} />
-            </div>
-            {message && <p className="panel center-box px-4 py-1 font-bold">{message}</p>}
-            {showPicker && (
-              <AvatarPicker value={student.avatar_id} unlockedIds={data.unlockedAvatars ?? []}
-                onPick={(id) => void pickAvatar(id)} />
-            )}
-            <MissionList missions={data.missions ?? []} />
-            <div className="grid grid-cols-2 gap-2 w-full">
-              <div className="panel p-3 font-bold">
-                <div className="center-box font-black pb-1">⌨️ {t.practice}</div>
-                {typing && typing.count > 0 ? (
-                  <ul className="space-y-1 text-[1.6cqw]">
-                    <li>{t.practiceCount}: {typing.count}</li>
-                    <li>{t.avgSpeed}: {typing.avgSpeed}</li>
-                    <li>{t.bestSpeed}: {typing.bestSpeed}</li>
-                    <li>{t.avgAccuracy}: {typing.avgAccuracy}%</li>
-                  </ul>
-                ) : <p className="center-box">{t.noRecords}</p>}
-              </div>
-              <div className="panel p-3 font-bold">
-                <div className="center-box font-black pb-1 gap-2"><Sprite src={SPRITE.trophy} fallback="🏆" className="w-7 h-7" />{t.gameBests}</div>
-                <ul className="space-y-1 text-[1.6cqw]">
-                  {GAME_KEYS.map((key) => (
-                    <li key={key} className="flex justify-between">
-                      <span>{GAMES[key].name[lang]}</span>
-                      <span>{games?.bestByGame[key] ?? 0}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            {(data.recentTyping?.length ?? 0) > 0 && (
-              <div className="panel w-full p-3 font-bold">
-                <div className="center-box font-black pb-1">{t.recentRecords}</div>
-                <ul className="text-[1.6cqw] space-y-1">
-                  {data.recentTyping!.map((r, i) => (
-                    <li key={i} className="flex justify-between">
-                      <span>{new Date(r.created_at).toLocaleDateString()}</span>
-                      <span>{t.typingSpeed} {r.wpm}</span>
-                      <span>{t.accuracy} {r.accuracy}%</span>
-                      <span>{r.duration_sec}{t.seconds}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </>
+      <div className="relative h-full">
+        {/* 왼쪽 프로필 카드: 그려진 칸(이름 / 레벨 / 코인)에 그대로 얹습니다 */}
+        {student && (
+          <span className="absolute center-box w-[18.4cqw] h-[18.4cqw] rounded-full bg-[#8fd0f5]" style={{ left: '22.7%', top: '33.4%', transform: 'translate(-50%,-50%)' }}>
+            {student.profile_photo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={student.profile_photo_url} alt="" className="w-full h-full rounded-full object-cover" />
+            ) : <AvatarImage id={student.avatar_id} className="w-[15.6cqw] h-[15.6cqw]" />}
+          </span>
         )}
+        <span className="absolute center-box text-cream font-black text-[2.7cqh]" style={{ left: '22.7%', top: '59%', width: '14.5%', transform: 'translate(-50%,-50%)' }}>
+          <span className="fit">{student?.name ?? t.guestName}</span>
+        </span>
+        <span className="absolute center-box font-black text-[#5a4632] text-[2.8cqh] whitespace-nowrap" style={{ left: '22.6%', top: '71%', transform: 'translate(-50%,-50%)' }}>
+          {t.level} {student?.level ?? 1}
+        </span>
+        <span className="absolute center-box text-cream font-black text-[2.8cqh]" style={{ left: '24.6%', top: '83.4%', transform: 'translate(-50%,-50%)' }}>
+          {student?.coins ?? 0}
+        </span>
+        {/* 오른쪽 판: 배경의 예시 그래프를 덮고 실제 기록만 보여줍니다 */}
+        <div className="absolute left-[36%] top-[9.4%] w-[54.6%] h-[80.4%] rounded-[1.4cqh] bg-[#fee8c7] border-[0.5cqh] border-[#e0a02c] px-[1.4cqw] py-[1.4cqh] flex flex-col gap-[1.2cqh] overflow-auto">
+          <h2 className="center-box font-black text-[#5a4632] text-[3.6cqh]">{t.records}</h2>
+          {!data || data.guest || !student ? (
+            <div className="flex-1 center-box flex-col gap-[2cqh] font-black text-[#5a4632] text-[2.7cqh]">
+              {!data ? <span>{t.loading}</span> : (
+                <>
+                  <Sprite src={SPRITE.monkeyThinking} className="w-[22cqh] h-[22cqh]" />
+                  <span>{t.guestNotice}</span>
+                  <Link href="/login" className="game-btn primary w-[16cqw] h-[7.4cqh] text-[2.8cqh]">{t.loginButton}</Link>
+                </>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-3 gap-[0.5cqw]">
+                <button onClick={() => setShowPicker((v) => !v)} className={small}><span className="fit">{t.changeAvatar}</span></button>
+                <button onClick={() => fileRef.current?.click()} className={small}><span className="fit">{t.uploadPhoto}</span></button>
+                <button onClick={() => logoutAndGo(router)} className={small}><span className="fit">{t.logout}</span></button>
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadPhoto(f); }} />
+              </div>
+              {message && <p className="center-box font-bold text-[#8a4b00] text-[2.2cqh]">{message}</p>}
+              {showPicker ? (
+                <AvatarPicker value={student.avatar_id} unlockedIds={data.unlockedAvatars ?? []} onPick={(id) => void pickAvatar(id)} />
+              ) : (
+                <>
+                  <div className="grid grid-cols-5 gap-[0.5cqw]">
+                    {stat(t.totalGames, games?.totalGames ?? 0)}
+                    {stat(t.practiceCount, typing?.count ?? 0)}
+                    {stat(t.avgSpeed, Math.round(typing?.avgSpeed ?? 0))}
+                    {stat(t.bestSpeed, Math.round(typing?.bestSpeed ?? 0))}
+                    {stat(t.avgAccuracy, `${Math.round(typing?.avgAccuracy ?? 0)}%`)}
+                  </div>
+                  <MissionList missions={data.missions ?? []} />
+                  <div className="grid grid-cols-2 gap-[0.8cqw] font-bold text-[#5a4632] text-[2.1cqh]" style={{ lineHeight: 'var(--lh)' }}>
+                    <div>
+                      <div className="font-black text-center pb-[0.6cqh]">{t.gameBests}</div>
+                      {GAME_KEYS.map((key) => (
+                        <div key={key} className="flex justify-between gap-[0.6cqw] border-b border-[#e6c894] py-[0.3cqh]">
+                          <span className="fit">{GAMES[key].name[lang]}</span><span className="tabular-nums">{games?.bestByGame[key] ?? 0}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div>
+                      <div className="font-black text-center pb-[0.6cqh]">{t.recentRecords}</div>
+                      {(data.recentTyping ?? []).slice(0, 7).map((r, i) => (
+                        <div key={i} className="flex justify-between gap-[0.6cqw] border-b border-[#e6c894] py-[0.3cqh] tabular-nums">
+                          <span>{new Date(r.created_at).toLocaleDateString()}</span>
+                          <span>{Math.round(r.wpm)}</span><span>{Math.round(r.accuracy)}%</span><span>{r.duration_sec}{t.seconds}</span>
+                        </div>
+                      ))}
+                      {!data.recentTyping?.length && <p className="text-center py-[2cqh] opacity-80">{t.noRecords}</p>}
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </Stage>
   );

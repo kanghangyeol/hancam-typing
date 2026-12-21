@@ -6,11 +6,12 @@ import { useEffect } from 'react';
  * overlay: pin_entry 배경 장면의 돌 패드 슬롯 위치에 정확히 맞춰 얹습니다.
  * panel: 가입 화면처럼 배경 패드가 없는 곳에서 돌 패널 하나로 보여줍니다.
  */
-export function PinPad({ value, onChange, onSubmit, submitLabel, variant = 'panel' }: {
+export function PinPad({ value, onChange, onSubmit, submitLabel, title, variant = 'panel' }: {
   value: string;
   onChange: (v: string) => void;
   onSubmit?: () => void;
   submitLabel: string;
+  title?: string;
   variant?: 'overlay' | 'panel';
 }) {
   const press = (key: string) => {
@@ -35,17 +36,15 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, variant = 'pane
 
   if (variant === 'overlay') {
     // 배경 pin_entry.webp(1280x721)의 슬롯 중심 좌표(%)에 맞춘 위치
-    const dotX = [41, 47.2, 53.5, 59.7];
-    const colX = [38, 50, 62];
-    const rowY = [34, 49.2, 64.5, 79.8];
+    const dotX = [41.8, 47.4, 53, 58.6];
+    const colX = [38.4, 50.2, 61.9];
+    const rowY = [38.6, 51.8, 65.2, 78.8];
     return (
       <div className="absolute inset-0" role="group" aria-label="PIN">
         {dotX.map((x, i) => (
           <span key={i} aria-hidden
-            className="absolute center-box font-black text-[#6b4a2b] text-[4.6cqh] leading-none"
-            style={{ left: `${x}%`, top: '15.8%', transform: 'translate(-50%,-50%)' }}>
-            {i < value.length ? '●' : ''}
-          </span>
+            className={`absolute w-[4.6cqh] h-[4.6cqh] rounded-full ${i < value.length ? 'bg-[#6b4a2b]' : ''}`}
+            style={{ left: `${x}%`, top: '23.1%', transform: 'translate(-50%,-50%)' }} />
         ))}
         {keys.map((k, i) => (
           <button key={k} type="button" onClick={() => press(k)}
@@ -56,7 +55,7 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, variant = 'pane
                 : 'text-[#4a3a26] hover:bg-white/35 active:bg-white/55'}`}
             style={{
               left: `${colX[i % 3]}%`, top: `${rowY[Math.floor(i / 3)]}%`,
-              width: '11.4%', height: '11.6%', transform: 'translate(-50%,-50%)',
+              width: '9.6%', height: '10%', transform: 'translate(-50%,-50%)',
             }}>
             {label(k)}
           </button>
@@ -66,20 +65,18 @@ export function PinPad({ value, onChange, onSubmit, submitLabel, variant = 'pane
   }
 
   return (
-    <div className="panel px-[1.6cqw] py-[1.2cqh] flex flex-col items-center gap-[0.9cqh]" role="group" aria-label="PIN">
-      <div className="flex gap-[1.2cqw]" aria-hidden>
+    <div className="panel px-[1.2cqw] py-[0.8cqh] flex flex-col items-center justify-between gap-[0.8cqh]" role="group" aria-label="PIN">
+      {title && <span className="center-box font-black text-[#5a4632] text-[2.3cqh] whitespace-nowrap">{title}</span>}
+      <div className="flex gap-[1cqw]" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={`center-box w-[3.8cqh] h-[3.8cqh] rounded-full border-[3px] font-black text-[2.6cqh] leading-none
-            ${i < value.length ? 'bg-[#3d4a6b] border-[#263f55] text-white' : 'bg-white/70 border-[#6b4a2b]'}`}>
-            {i < value.length ? '●' : ''}
-          </span>
+          <span key={i} className={`w-[3.4cqh] h-[3.4cqh] rounded-full border-[0.4cqh] border-[#6b4a2b] ${i < value.length ? 'bg-[#3d4a6b]' : 'bg-white/70'}`} />
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-[0.7cqw]">
+      <div className="grid grid-cols-3 gap-x-[0.5cqw] gap-y-[0.8cqh]">
         {keys.map((k) => (
           <button key={k} type="button" onClick={() => press(k)}
             aria-label={k === 'back' ? 'backspace' : k === 'submit' ? submitLabel : k}
-            className={`game-btn compact w-[6.4cqw] min-h-[4.4cqh] text-[2.5cqh] ${k === 'submit' && value.length === 4 ? 'primary' : ''}`}>
+            className={`game-btn compact w-[5.8cqw] h-[6.6cqh] text-[2.9cqh] ${k === 'submit' && value.length === 4 ? 'primary' : ''}`}>
             {label(k)}
           </button>
         ))}

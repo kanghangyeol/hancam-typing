@@ -8,6 +8,9 @@ import { getBrowserSupabase } from '@/lib/supabase/client';
 
 type Row = { student_name: string; avatar_id: string; score: number; max_combo: number };
 
+/** 배경 명단 6줄의 세로 중심(%) */
+const ROW_Y = [28.3, 39.9, 50.7, 61, 70.3, 79.2];
+
 export default function RankingPage() {
   const { lang, t } = useLang();
   const [game, setGame] = useState<GameKey>('monkey_coconut');
@@ -63,36 +66,40 @@ export default function RankingPage() {
   return (
     <Stage bg={UI_ASSETS.leaderboard}>
       <div className="relative h-full">
-        <h2 className="absolute left-1/2 top-[7%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-white title-shadow text-[4.4cqh] whitespace-nowrap gap-2">
-          <Sprite src={SPRITE.trophy} fallback="🏆" className="w-[5cqh] h-[5cqh]" />{t.ranking}
-          <span className="text-[2cqh] flex items-center gap-1"><Sprite src={live === 'live' ? SPRITE.check : SPRITE.loading} className={`w-[2.6cqh] h-[2.6cqh] ${live === 'live' ? '' : 'veil-spinner'}`} />{live === 'live' ? t.liveRanking : live === 'polling' ? t.pollingRanking : t.loading}</span>
+        <h2 className="title-pill absolute left-1/2 top-[5.2%] -translate-x-1/2 -translate-y-1/2 font-black text-[3.6cqh] whitespace-nowrap z-20">
+          <Sprite src={SPRITE.trophy} className="w-[4.4cqh] h-[4.4cqh]" />{t.ranking}
+          <span className="text-[2cqh] font-bold opacity-80">{live === 'live' ? t.liveRanking : live === 'polling' ? t.pollingRanking : t.loading}</span>
         </h2>
-        <div className="absolute left-1/2 top-[13.8%] -translate-x-1/2 -translate-y-1/2 flex flex-wrap justify-center gap-[0.6cqw] w-[92%] z-20">
+        {/* 게임 7개 탭: 배경에 그려진 탭 3칸 자리를 덮어 두 줄로 놓습니다 */}
+        <div className="absolute left-1/2 top-[15.2%] -translate-x-1/2 -translate-y-1/2 w-[50.5%] h-[10.4%] flex flex-wrap content-center justify-center gap-x-[0.4cqw] gap-y-[0.5cqh] rounded-[1cqh] bg-[#6f6573] z-10">
           {GAME_KEYS.map((key) => (
-            <button key={key} onClick={() => setGame(key)}
-              className={`game-btn compact w-[12.4cqw] ${game === key ? 'primary' : ''} text-[2.05cqh]`}>
-              {GAMES[key].name[lang]}
+            <button key={key} aria-pressed={game === key} onClick={() => setGame(key)}
+              className={`game-btn compact w-[12.1cqw] h-[4.6cqh] ${game === key ? 'primary' : ''} text-[1.95cqh]`}>
+              <span className="fit">{GAMES[key].name[lang]}</span>
             </button>
           ))}
         </div>
-        {rows.length === 0 ? (
-          <p className="absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 center-box font-black text-[#5a4632] text-[3cqh] whitespace-nowrap">
+        {rows.length === 0 && (
+          <p className="notice-pill absolute left-1/2 top-[50.7%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.8cqh] whitespace-nowrap z-20">
             {loadError ? t.errGeneric : t.noRanking}
           </p>
-        ) : rows.slice(0, 5).map((row, i) => (
-          <div key={`${row.student_name}-${i}`} className="absolute flex items-center font-black text-[#4a3a26] text-[2.9cqh]"
-            style={{ left: '50%', top: `${30 + i * 11.5}%`, transform: 'translate(-50%,-50%)', width: '38%' }}>
-            <span className="w-[12%] center-box">
-              {i < 3
-                ? <Sprite src={[SPRITE.medalGold, SPRITE.medalSilver, SPRITE.medalBronze][i]} fallback={['🥇', '🥈', '🥉'][i]} className="w-[4.6cqh] h-[4.6cqh]" />
-                : i + 1}
-            </span>
-            <AvatarImage id={row.avatar_id} className="w-[5.4cqh] h-[5.4cqh] mx-[0.8cqw]" />
-            <span className="flex-1 truncate">{row.student_name}</span>
-            <span className="w-[18%] text-center">×{row.max_combo}</span>
-            <span className="w-[22%] text-right">{row.score}</span>
-          </div>
-        ))}
+        )}
+        {rows.slice(0, 6).map((row, i) => {
+          const at = (x: number, w?: string) => ({ left: `${x}%`, top: `${ROW_Y[i]}%`, transform: 'translate(-50%,-50%)', width: w });
+          return (
+            <div key={`${row.student_name}-${i}`} className="font-black text-[#4a3a26]">
+              {i >= 3 && <span className="absolute center-box text-[3cqh]" style={at(29.8)}>{i + 1}</span>}
+              <span className="absolute center-box" style={at(38)}>
+                <AvatarImage id={row.avatar_id} className={i < 3 ? 'w-[8.4cqh] h-[8.4cqh]' : 'w-[7cqh] h-[7cqh]'} />
+              </span>
+              <span className="absolute flex items-center justify-between gap-[1cqw] text-[2.6cqh]" style={{ ...at(54.6, '21%'), lineHeight: 'var(--lh)' }}>
+                <span className="fit">{row.student_name}</span>
+                <span className="text-[2.1cqh] text-[#8a6a45] shrink-0">{t.combo} {row.max_combo}</span>
+              </span>
+              <span className="absolute center-box text-[3cqh] tabular-nums" style={at(70.4, '7%')}>{row.score}</span>
+            </div>
+          );
+        })}
       </div>
     </Stage>
   );

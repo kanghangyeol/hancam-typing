@@ -58,3 +58,26 @@ export function typingStats(target: string, typed: string, elapsedSec: number) {
   const speed = Math.round((correct / minutes) * 10) / 10; // 타수: 분당 맞힌 글자 수
   return { correct, total: t.length, typedCount: y.length, accuracy, speed };
 }
+
+/* ---------- 다음에 누를 키 계산 ---------- */
+const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const JUNG = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅗㅏ', 'ㅗㅐ', 'ㅗㅣ', 'ㅛ', 'ㅜ', 'ㅜㅓ', 'ㅜㅔ', 'ㅜㅣ', 'ㅠ', 'ㅡ', 'ㅡㅣ', 'ㅣ'];
+const JONG = ['', 'ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+const JAMO: Record<string, string> = { ㅘ: 'ㅗㅏ', ㅙ: 'ㅗㅐ', ㅚ: 'ㅗㅣ', ㅝ: 'ㅜㅓ', ㅞ: 'ㅜㅔ', ㅟ: 'ㅜㅣ', ㅢ: 'ㅡㅣ' };
+
+/** 글을 실제로 누르는 키 순서로 풉니다. 한글은 자모로, 캄보디아어는 코드 포인트로 나눕니다. */
+export function keystrokes(text: string): string[] {
+  return [...text].flatMap((ch) => {
+    const n = ch.charCodeAt(0) - 0xac00;
+    if (n >= 0 && n < 11172) return [CHO[Math.floor(n / 588)], ...JUNG[Math.floor((n % 588) / 28)], ...JONG[n % 28]];
+    return JAMO[ch] ? [...JAMO[ch]] : [ch];
+  });
+}
+
+/** 다음에 누를 키의 글자. 틀린 글자가 있으면 글자 수 기준으로 이어서 안내합니다. */
+export function nextKeystroke(target: string, typed: string): string | undefined {
+  const t = keystrokes(target);
+  const y = keystrokes(typed);
+  if (y.every((k, i) => k === t[i])) return t[y.length];
+  return keystrokes(graphemes(target)[graphemes(typed).length] ?? '')[0];
+}

@@ -52,3 +52,27 @@ export function Hearts({ lives, max = 3 }: { lives: number; max?: number }) {
     </span>
   );
 }
+
+/** 배경 상단 HUD 칸 4개의 실측 좌표(%). open=아이콘 오른쪽 빈 곳의 중심 */
+const HUD_SLOTS = {
+  1: { left: 8.4, width: 19.2, open: 24.6 },
+  2: { left: 29.5, width: 19.6, open: 42 },
+  3: { left: 51, width: 23.2, open: 66.2 },
+  4: { left: 76.3, width: 15.3, open: 86.8 },
+} as const;
+
+/** HUD 칸 하나. cover면 배경 아이콘을 덮고 '이름 값'을 칸 한가운데에, 아니면 아이콘 옆에 값만 보여줍니다. */
+export function HudCell({ slot, cover = false, label, children, className = '' }: {
+  slot: 1 | 2 | 3 | 4; cover?: boolean; label?: string; children: React.ReactNode; className?: string;
+}) {
+  const s = HUD_SLOTS[slot];
+  return (
+    <>
+      {cover && <span aria-hidden className="hud-cover" style={{ left: `${s.left}%`, width: `${s.width}%` }} />}
+      <span className={`hud-slot text-[3cqh] ${className}`} style={{ left: `${cover ? s.left + s.width / 2 : s.open}%` }}>
+        {label && <span className="hud-label">{label}</span>}
+        <span>{children}</span>
+      </span>
+    </>
+  );
+}

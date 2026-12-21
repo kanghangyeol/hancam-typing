@@ -12,6 +12,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem('hancam-lang') as Lang | null;
     if (saved && saved in DICTS) setLangState(saved);
+    // 설정에서 고른 글자 크기를 모든 화면에 적용합니다.
+    document.documentElement.style.setProperty('--fs', localStorage.getItem('hancam-font') ?? '1');
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;

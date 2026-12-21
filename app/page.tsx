@@ -33,7 +33,7 @@ export default function RootPage() {
     return () => { alive = false; };
   }, [router]);
 
-  const langX = [35.5, 50, 64.4];
+  const langX = [35.6, 50, 64.4];
   return (
     <Stage bg={UI_ASSETS.start} showTopBar={false}>
       <div className="relative h-full">
@@ -43,21 +43,21 @@ export default function RootPage() {
         {LANGS.map((l, i) => (
           <button key={l.code} aria-label={l.label} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}
             className="slot-btn gap-[0.5cqw] text-[#5a4632] text-[2.7cqh] whitespace-nowrap"
-            style={{ left: `${langX[i]}%`, top: '43.5%', width: '12%', height: '8%', opacity: lang === l.code ? 1 : 0.5 }}>
+            style={{ left: `${langX[i]}%`, top: '43.6%', width: '11.4%', height: '7%', opacity: lang === l.code ? 1 : 0.5 }}>
             <Sprite src={FLAG[l.code]} className="w-[5.2cqh] h-[3.8cqh] shrink-0" />
             {l.label}
           </button>
         ))}
-        <Link href="/home" className="game-btn primary absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[5.2cqh]"
-          style={{ top: '57.9%', width: '38cqw', height: '12.5cqh' }}>
+        <Link href="/home" className="slot-btn text-cream text-[5.4cqh] whitespace-nowrap"
+          style={{ left: '50%', top: '57.6%', width: '32%', height: '12%' }}>
           {t.enterButton}
         </Link>
-        <Link href="/login" className="game-btn absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[4.4cqh]"
-          style={{ top: '73.8%', width: '38cqw', height: '12.5cqh' }}>
+        <Link href="/login" className="slot-btn text-cream text-[4.4cqh] whitespace-nowrap"
+          style={{ left: '50%', top: '73.2%', width: '32%', height: '12%' }}>
           {t.loginButton}
         </Link>
-        <span className="absolute center-box font-black text-[#5a4632] text-[2.3cqh] whitespace-nowrap pointer-events-none"
-          style={{ left: '50%', top: '89.4%', transform: 'translate(-50%,-50%)', width: '17%' }}>
+        <span className="absolute center-box font-black text-[#5a4632] text-[2.2cqh] whitespace-nowrap pointer-events-none"
+          style={{ left: '50%', top: '89.8%', transform: 'translate(-50%,-50%)', width: '17%' }}>
           {t.guestScoreShort}
         </span>
       </div>

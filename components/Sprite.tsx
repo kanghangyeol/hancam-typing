@@ -1,22 +1,27 @@
 "use client";
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { findAvatar } from '@/lib/avatars';
 
 /**
- * 스프라이트 이미지. 로딩 중에는 자리를 예약한 채 투명하게 두고,
- * 실패해도 이모지나 깨진 아이콘 없이 빈 자리만 남깁니다.
+ * 스프라이트 이미지. 이미지는 항상 보이게 두고, 실패했을 때만 빈 자리로 바꿉니다.
+ * (onLoad를 기다려 보여주면, 하이드레이션 전에 로딩이 끝난 이미지는 onLoad가 오지 않아 계속 투명했습니다.)
  */
 export function Sprite({ src, className, style }: {
   src: string; fallback?: string; className?: string; style?: CSSProperties;
 }) {
-  const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading');
-  if (state === 'failed') return <span className={className} style={style} aria-hidden />;
+  const ref = useRef<HTMLImageElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const img = ref.current;
+    setFailed(Boolean(img && img.complete && img.naturalWidth === 0));
+  }, [src]);
+  if (failed) return <span className={className} style={style} aria-hidden />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" aria-hidden draggable={false} decoding="async"
-      onLoad={() => setState('ok')} onError={() => setState('failed')}
+    <img ref={ref} src={src} alt="" aria-hidden draggable={false} decoding="async"
+      onError={() => setFailed(true)}
       className={`sprite-img ${className ?? ''}`}
-      style={{ objectFit: 'contain', opacity: state === 'ok' ? 1 : 0, ...style }} />
+      style={{ objectFit: 'contain', ...style }} />
   );
 }
 

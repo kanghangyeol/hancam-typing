@@ -67,9 +67,9 @@ function LoginInner() {
     return (
       <Stage bg={UI_ASSETS.pinEntry} variant="pin" showTopBar={false}>
         <div className="relative h-full">
-          <div className="absolute left-[2%] top-[3%] z-30 flex items-center gap-2">
+          <div className="absolute left-[2%] top-[3%] z-30 flex items-center gap-[0.8cqw]">
             <button onClick={() => { setSelected(null); setPin(''); setMessage(''); }}
-              className="game-btn compact text-[2.4cqh]">← {t.back}</button>
+              className="game-btn compact h-[6cqh] text-[2.4cqh]">{t.back}</button>
             <span className="notice-pill center-box gap-2 font-black text-[2.6cqh]">
               <AvatarImage id={selected.avatar_id} className="w-[4.6cqh] h-[4.6cqh]" />{selected.name}
             </span>
@@ -84,22 +84,24 @@ function LoginInner() {
     );
   }
 
-  const classX = [35.5, 50, 64.4];
+  const classX = [35.6, 50, 64.4];
+  // 배경 칸이 3개라, 반이 2개 이하면 첫 칸을 '모든 반'으로 채워 빈 칸을 남기지 않습니다.
+  const slots = classes.length <= 2 ? [{ id: '', name: t.allClasses }, ...classes] : classes.slice(0, 3);
   return (
-    <Stage bg={UI_ASSETS.start} showTopBar={false}>
+    <Stage bg={UI_ASSETS.start}>
       <div className="relative h-full">
         {/* 첫 화면과 같은 로고·슬롯 구성: 베이지 칸 3개=반 선택, 돌 막대 자리=명단 패널, 아래 알약=회원가입 */}
-        <h1 className="absolute left-1/2 top-[17.5%] -translate-x-1/2 -translate-y-1/2 center-box">
+        <h1 className="absolute left-1/2 top-[16%] -translate-x-1/2 -translate-y-1/2 center-box">
           <Sprite src={SPRITE.logo} fallback={t.title} className="w-[42cqw] max-h-[25cqh] object-contain" />
         </h1>
-        <span className="title-pill center-box absolute left-1/2 top-[33%] -translate-x-1/2 -translate-y-1/2 font-black text-[3.4cqh] whitespace-nowrap z-20">
+        <span className="title-pill center-box absolute left-1/2 top-[34.6%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.8cqh] whitespace-nowrap z-20">
           {t.loginButton}
         </span>
-        {classes.slice(0, 3).map((c, i) => (
+        {slots.map((c, i) => (
           <button key={c.id} aria-pressed={classId === c.id}
             onClick={() => setClassId(classId === c.id ? '' : c.id)}
             className={`slot-btn text-[2.7cqh] whitespace-nowrap ${classId === c.id ? 'text-[#8a4b00]' : 'text-[#5a4632]'}`}
-            style={{ left: `${classX[i]}%`, top: '43.5%', width: '12%', height: '8%', opacity: !classId || classId === c.id ? 1 : 0.55 }}>
+            style={{ left: `${classX[i]}%`, top: '43.6%', width: '11.4%', height: '7%', opacity: classId === c.id || (!classId && classes.length > 2) ? 1 : 0.5 }}>
             {c.name}
           </button>
         ))}
@@ -108,30 +110,30 @@ function LoginInner() {
             {t.autoLogoutNotice}
           </p>
         )}
-        <div className="panel absolute left-1/2 top-[65.8%] -translate-x-1/2 -translate-y-1/2 w-[46%] h-[29cqh] flex flex-col items-center gap-[1cqh] px-[1.6cqw] py-[1.4cqh] z-20">
-          <span className="center-box gap-[0.5cqw] w-full">
-            <Sprite src={SPRITE.search} className="w-[3.4cqh] h-[3.4cqh]" />
+        <div className="panel absolute left-1/2 top-[66.4%] -translate-x-1/2 -translate-y-1/2 w-[46%] h-[32cqh] flex flex-col items-center gap-[1cqh] px-[1.2cqw] py-[1.2cqh] z-20">
+          <span className="center-box gap-[0.6cqw] w-[24cqw] h-[5.6cqh] rounded-[1.2cqh] bg-[#fffaf0] border-[0.35cqh] border-[#b9854a]">
+            <Sprite src={SPRITE.search} className="w-[3cqh] h-[3cqh]" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchName} aria-label={t.searchName}
-              className="center-box bg-transparent font-bold outline-none w-[14cqw] text-[2.5cqh]" />
+              className="search-input bg-transparent font-bold outline-none w-[17cqw] text-[2.4cqh]" />
           </span>
           {students === null ? (
             <p className="center-box flex-1 font-black text-[#5a4632] text-[2.6cqh]">{t.loading}</p>
           ) : visible.length === 0 ? (
-            <p className="center-box flex-1 font-black text-[#5a4632] text-[2.6cqh]">{t.errNoStudents}</p>
+            <p className="center-box flex-1 font-black text-[#5a4632] text-[2.4cqh]">{t.errNoStudents}</p>
           ) : (
-            <div className="grid grid-cols-4 gap-[0.6cqw] w-full flex-1 overflow-auto content-start">
+            <div className="grid grid-cols-5 gap-[0.5cqw] w-full flex-1 overflow-auto content-start">
               {visible.map((s) => (
                 <button key={s.id} onClick={() => setSelected(s)}
-                  className="game-btn flex-col gap-[0.3cqh] h-[10.5cqh] text-[2.2cqh]">
-                  <AvatarImage id={s.avatar_id} className="w-[5cqh] h-[5cqh]" />{s.name}
+                  className="name-card">
+                  <AvatarImage id={s.avatar_id} className="w-[5cqh] h-[5cqh]" /><span className="fit">{s.name}</span>
                 </button>
               ))}
             </div>
           )}
           {message && <p className="center-box font-black text-[#b3261e] text-[2.3cqh]">{message}</p>}
         </div>
-        <Link href="/signup" className="slot-btn text-[#5a4632] text-[2.4cqh] whitespace-nowrap underline underline-offset-4"
-          style={{ left: '50%', top: '89.4%', width: '17%', height: '7.5%' }}>
+        <Link href="/signup" className="slot-btn text-[#5a4632] text-[2.4cqh] whitespace-nowrap"
+          style={{ left: '50%', top: '89.8%', width: '17%', height: '7.5%' }}>
           {t.signupButton}
         </Link>
       </div>

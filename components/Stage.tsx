@@ -10,10 +10,9 @@ const FLAG: Record<string, string> = { km: SPRITE.flagKm, ko: SPRITE.flagKo, en:
 const PRELOAD_SCENES = ['/ui/main_menu.webp', '/ui/game_selection.webp', '/ui/typing_practice.webp', '/ui/victory.webp'];
 
 /** 16:9 스테이지: 배경 장면과 폰트가 준비된 뒤에만 화면을 드러냅니다. */
-export function Stage({ bg, children, showTopBar = true, variant = 'scene', hideLogin = false }: {
+export function Stage({ bg, children, showTopBar = true, variant = 'scene' }: {
   bg: string; children: React.ReactNode; showTopBar?: boolean;
   variant?: 'scene' | 'practice' | 'game' | 'pin';
-  hideLogin?: boolean;
 }) {
   const { lang, setLang, t } = useLang();
   const [ready, setReady] = useState(false);
@@ -55,26 +54,20 @@ export function Stage({ bg, children, showTopBar = true, variant = 'scene', hide
         <div className="stage-ui" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           <div className="absolute inset-0 page-in">{children}</div>
           {showTopBar && (
-            <div className="common-frame-bar">
-              <div className="topbar-pill">
-                <Link href="/home" className="game-btn compact w-[4.8cqw] text-[2.4cqh]" aria-label={t.home}><Sprite src={SPRITE.home} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
-                <Link href="/settings" className="game-btn compact w-[4.8cqw] text-[2.4cqh]" aria-label={t.settings}><Sprite src={SPRITE.gear} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
-              </div>
-              <Link href="/home" aria-label={t.home} className="common-frame-logo">
-                <Sprite src={SPRITE.logo} className="w-[12cqw] max-h-[5.2cqh] object-contain" />
-              </Link>
-              <div className="topbar-pill items-center">
+            <>
+              <nav className="corner-nav left">
+                <Link href="/home" className="corner-btn" aria-label={t.home}><Sprite src={SPRITE.home} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
+                <Link href="/settings" className="corner-btn" aria-label={t.settings}><Sprite src={SPRITE.gear} className="w-[3.4cqh] h-[3.4cqh]" /></Link>
+              </nav>
+              <div className="corner-nav right">
                 {LANGS.map((l) => (
-                  <button key={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}
-                    className={`game-btn compact w-[10.5cqw] text-[2.2cqh] gap-[0.4cqw] ${lang === l.code ? 'primary' : ''}`}>
-                    <Sprite src={FLAG[l.code]} className="w-[3.2cqh] h-[2.4cqh]" />{l.label}
+                  <button key={l.code} aria-pressed={lang === l.code} aria-label={l.label} title={l.label}
+                    onClick={() => setLang(l.code)} className="corner-btn">
+                    <Sprite src={FLAG[l.code]} className="w-[4cqh] h-[3cqh]" />
                   </button>
                 ))}
-                {!hideLogin && (
-                  <Link href="/login" className="game-btn compact primary w-[8.5cqw] text-[2.3cqh]">{t.loginButton}</Link>
-                )}
               </div>
-            </div>
+            </>
           )}
         </div>
         <div className="stage-frame" aria-hidden />

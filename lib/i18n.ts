@@ -48,7 +48,7 @@ const ko = {
   welcome: '어서 오세요', hello: '안녕하세요', chooseGame: '게임을 골라주세요',
   fontSmall: '작게', fontNormal: '보통', fontBig: '크게', on: '켜짐', off: '꺼짐',
   photoCredit: '사진 출처', rank: '순위', student: '학생',
-  practiceStartHint: '글자를 그대로 따라 입력하세요', enterButton: '입장하기',
+  progress: '진행', practiceStartHint: '글자를 그대로 따라 입력하세요', enterButton: '입장하기',
 };
 export type Dict = typeof ko;
 const km: Dict = {
@@ -94,7 +94,7 @@ const km: Dict = {
   welcome: 'សូមស្វាគមន៍', hello: 'សួស្តី', chooseGame: 'សូមជ្រើសហ្គេម',
   fontSmall: 'តូច', fontNormal: 'ធម្មតា', fontBig: 'ធំ', on: 'បើក', off: 'បិទ',
   photoCredit: 'ប្រភពរូបថត', rank: 'ចំណាត់ថ្នាក់', student: 'សិស្ស',
-  practiceStartHint: 'វាយតាមអក្សរដែលបង្ហាញ', enterButton: 'ចូលលេង',
+  progress: 'វឌ្ឍនភាព', practiceStartHint: 'វាយតាមអក្សរដែលបង្ហាញ', enterButton: 'ចូលលេង',
 };
 const en: Dict = {
   title: 'HanCam Typing', firstTime: 'First time here', returning: 'I have been here', guest: 'Start as guest',
@@ -139,7 +139,7 @@ const en: Dict = {
   welcome: 'Welcome', hello: 'Hello', chooseGame: 'Choose a game',
   fontSmall: 'Small', fontNormal: 'Normal', fontBig: 'Big', on: 'On', off: 'Off',
   photoCredit: 'Photo credit', rank: 'Rank', student: 'Student',
-  practiceStartHint: 'Type exactly what you see', enterButton: 'Enter',
+  progress: 'Progress', practiceStartHint: 'Type exactly what you see', enterButton: 'Enter',
 };
 export const DICTS: Record<Lang, Dict> = { ko, km, en };
 

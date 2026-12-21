@@ -18,28 +18,30 @@ export function AvatarPicker({ value, unlockedIds, onPick }: {
   const isUnlocked = (id: string, price: number) =>
     price === 0 || (unlockedIds ? unlockedIds.includes(id) : false);
   return (
-    <div className="panel w-full p-3">
-      <div className="flex flex-wrap justify-center gap-2 pb-2">
+    <div className="panel w-full flex-1 min-h-0 flex flex-col gap-[1cqh] px-[0.8cqw] py-[0.6cqh]">
+      <div className="flex justify-center gap-[0.4cqw]">
         {AVATAR_CATEGORIES.map((c) => (
           <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}
-            className={`game-btn w-[11cqw] ${category === c ? 'primary' : ''} text-[1.5cqw]`}>
+            className={`game-btn compact flex-1 min-w-0 h-[5.2cqh] ${category === c ? 'primary' : ''} text-[2.1cqh]`}>
             {labels[c]}
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-5 gap-2 max-h-[12cqh] overflow-auto pr-1">
+      <div className="grid grid-cols-5 grid-rows-2 gap-[0.5cqw] flex-1 min-h-[24cqh]">
         {AVATARS.filter((a) => a.category === category).map((a) => {
           const unlocked = isUnlocked(a.id, a.price);
           return (
             <button key={a.id} type="button" aria-pressed={value === a.id}
               aria-label={unlocked ? a.id : `${a.id} ${t.locked} ${a.price}`} onClick={() => onPick(a.id)}
-              className={`center-box flex-col rounded-xl border-4 py-1 ${value === a.id ? 'border-orange-500 bg-yellow-200' : 'border-transparent bg-white/70'} ${unlocked ? '' : 'opacity-70'}`}>
+              className={`center-box flex-col gap-[0.3cqh] rounded-[1.2cqh] border-[0.5cqh] ${value === a.id ? 'border-orange-500 bg-yellow-200' : 'border-transparent bg-white/70'} ${unlocked ? '' : 'opacity-70'}`}>
               {unlocked
-                ? <AvatarImage id={a.id} className="w-[4.4cqw] h-[4.4cqw] text-[2.6cqw] leading-none" />
-                : <Sprite src={SPRITE.lock} fallback="🔒" className="w-[4cqw] h-[4cqw]" />}
-              <span className="min-h-[2.2cqh] text-[1.9cqh] leading-tight font-bold flex items-center gap-1">
-                {!unlocked && <><Sprite src={SPRITE.coin} fallback="🪙" className="w-4 h-4" />{a.price}</>}
-              </span>
+                ? <AvatarImage id={a.id} className="w-[9.4cqh] h-[9.4cqh]" />
+                : <Sprite src={SPRITE.lock} fallback="🔒" className="w-[6cqh] h-[6cqh]" />}
+              {!unlocked && (
+                <span className="text-[2cqh] leading-none font-bold flex items-center gap-[0.3cqw]">
+                  <Sprite src={SPRITE.coin} className="w-[2.4cqh] h-[2.4cqh]" />{a.price}
+                </span>
+              )}
             </button>
           );
         })}

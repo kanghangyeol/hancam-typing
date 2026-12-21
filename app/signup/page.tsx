@@ -50,30 +50,31 @@ export default function SignupPage() {
   };
 
   return (
-    <Stage bg={UI_ASSETS.characterSelection} hideLogin>
-      <div className="h-full flex flex-col items-center [justify-content:safe_center] gap-[0.9cqh] px-[17%] overflow-hidden pt-[0.5cqh] pb-[8.5cqh]">
-        <h2 className="title-pill center-box font-black text-[4.2cqh] leading-tight">{t.signupButton}</h2>
-        <div className="flex items-start justify-center gap-[2.5cqw] w-full">
-          <div className="flex flex-col items-center gap-[1cqh] w-[52%]">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name}
-              className="panel center-box w-full min-h-[6.4cqh] py-2 text-[2.8cqh] font-bold outline-none" />
+    <Stage bg={UI_ASSETS.characterSelection}>
+      <div className="relative h-full">
+        {/* 배경 명패 칸 = 이름 입력 */}
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name} maxLength={20}
+          className="search-input absolute left-1/2 top-[17.7%] -translate-x-1/2 -translate-y-1/2 w-[31%] h-[6.6%] bg-transparent outline-none text-center font-black text-[#5a4632] text-[3cqh]" />
+        <span aria-hidden className="absolute bg-[#a58c99]" style={{ left: '18%', top: '21.8%', width: '13%', height: '4%' }} />
+        {/* 배경에 그려진 아바타 칸을 덮는 작업 판: 왼쪽 반·아바타 / 오른쪽 PIN */}
+        <div className="absolute left-1/2 top-[50.6%] -translate-x-1/2 -translate-y-1/2 w-[66%] h-[54.4%] bg-[#a58c99] rounded-[1.4cqh] flex items-stretch justify-center gap-[1.4cqw] px-[1cqw] py-[0.6cqh]">
+          <div className="flex-1 min-w-0 flex flex-col items-center gap-[1cqh]">
             {classes.length > 0 && (
-              <div className="flex flex-wrap [justify-content:safe_center] gap-2">
+              <div className="flex justify-center gap-[0.5cqw]">
                 {classes.map((c) => (
-                  <button key={c.id} onClick={() => setClassId(c.id)}
-                    aria-pressed={classId === c.id} className={`game-btn compact ${classId === c.id ? 'primary' : ''} text-[2.4cqh]`}>{c.name}</button>
+                  <button key={c.id} onClick={() => setClassId(c.id)} aria-pressed={classId === c.id}
+                    className={`game-btn compact min-w-[7cqw] h-[5.4cqh] ${classId === c.id ? 'primary' : ''} text-[2.3cqh]`}>{c.name}</button>
                 ))}
               </div>
             )}
             <AvatarPicker value={avatar} onPick={setAvatar} />
           </div>
-          <div className="center-box flex-col gap-[0.8cqh]">
-            <span className="notice-pill center-box font-black text-[2.3cqh]">{t.pin}</span>
-            <PinPad value={pin} onChange={setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
-          </div>
+          <PinPad title={t.pin} value={pin} onChange={setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
         </div>
-        {message && <p className="center-box panel px-4 py-1 font-bold">{message}</p>}
-        <button onClick={submit} disabled={submitting} className="game-btn primary w-[46%] min-h-[7cqh] text-[3cqh] disabled:opacity-60">{t.signup}</button>
+        {message && <p className="notice-pill absolute left-1/2 top-[76.6%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.4cqh] whitespace-nowrap z-30">{message}</p>}
+        {/* 배경 노란 버튼 칸 = 가입하기 */}
+        <button onClick={submit} disabled={submitting} className="slot-btn font-black text-[#5a3200] text-[3.8cqh] disabled:opacity-60"
+          style={{ left: '50%', top: '85.4%', width: '27%', height: '9.6%' }}>{t.signup}</button>
       </div>
     </Stage>
   );

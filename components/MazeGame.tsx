@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from './LanguageProvider';
 import { starsForScore } from '@/lib/policy';
 import { SPRITE, Sprite } from './Sprite';
-import { CountUp, Hearts } from './HudFx';
+import { CountUp, Hearts, HudCell } from './HudFx';
 
 /** 미로 맵 6단계: 1=벽. 단계가 오를수록 맵이 커지고 고양이가 빨라지며, 5단계부터 고양이가 2마리입니다. */
 type StageDef = { map: string[]; catMs: number; cats: number; timeSec: number };
@@ -182,18 +182,20 @@ export function MazeGame({ onFinish }: {
   }, [mouse, cats, state]);
 
   const cells = useMemo(() => map.flatMap((row, y) => [...row].map((c, x) => ({ x, y, wall: c === '1' }))), [map]);
-  const gridW = Math.min(64, (104 * W) / H);
+  // 놀이판 높이 57cqh를 채우도록, 칸을 4:3으로 잡습니다
+  const gridW = Math.min(72, (57 * 9 * W * 4) / (16 * H * 3));
 
   return (
     <div className="relative h-full">
-      <span className="hud-slot text-[2.9cqh]" style={{ left: '15.5%' }}><Hearts lives={Math.max(lives, 0)} /></span>
-      <span className="hud-slot text-[2.9cqh]" style={{ left: '42%' }}><Sprite src={SPRITE.coin} className="w-[3.4cqh] h-[3.4cqh]" />{coins}</span>
-      <span className="hud-slot text-[2.9cqh]" style={{ left: '67%' }}><CountUp value={score} /></span>
-      <span className={`hud-slot text-[2.9cqh] ${state === 'playing' && time <= 10 ? 'timer-urgent' : ''}`} style={{ left: '86.5%' }}>{time}</span>
-      <p className="absolute left-1/2 top-[13%] -translate-x-1/2 center-box font-black text-white title-shadow text-[2.5cqh] whitespace-nowrap">
+      <HudCell slot={1} cover><Hearts lives={Math.max(lives, 0)} /></HudCell>
+      <HudCell slot={2}>{coins}</HudCell>
+      <HudCell slot={3}><CountUp value={score} /></HudCell>
+      <HudCell slot={4} className={state === 'playing' && time <= 10 ? 'timer-urgent' : ''}>{time}</HudCell>
+      <p className="notice-pill absolute left-1/2 top-[15.2%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.3cqh] whitespace-nowrap z-20">
         {t.level} {stage + 1}/{STAGES.length} · {t.mazeHelp}
       </p>
-      <div className="absolute p-[0.6cqh]" style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, left: '50%', top: '51%', transform: 'translate(-50%,-50%)', width: `${gridW}cqw` }}>
+      <div className="maze-field">
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${W}, 1fr)`, width: `${gridW}cqw` }}>
         {cells.map(({ x, y, wall }) => {
           const isMouse = mouse.x === x && mouse.y === y;
           const isCat = cats.some((c) => c.x === x && c.y === y);
@@ -202,41 +204,47 @@ export function MazeGame({ onFinish }: {
             <button key={`${x}-${y}`} type="button" tabIndex={-1} aria-label={`${x},${y}`}
               onMouseEnter={() => { if (Math.abs(x - mouse.x) + Math.abs(y - mouse.y) === 1) moveMouse(x, y); }}
               onClick={() => { if (Math.abs(x - mouse.x) + Math.abs(y - mouse.y) === 1) moveMouse(x, y); }}
-              className={`aspect-square center-box ${wall ? 'bg-[#7a8a5a]' : 'bg-[#f7ead0]/90'}`}>
-              {isMouse ? <Sprite src={state === 'won' || state === 'clear' ? SPRITE.mouseCheer : SPRITE.mouseRun} className="w-[92%] h-[92%]" />
+              className={`aspect-[4/3] center-box ${wall ? 'maze-wall' : 'maze-path'}`}>
+              {isMouse ? <Sprite src={state === 'won' || state === 'clear' ? SPRITE.mouseCheer : SPRITE.mouseRun} className="w-[96%] h-[96%]" />
                 : isCat ? <Sprite src={state === 'won' || state === 'clear' ? SPRITE.catSurprised : SPRITE.catChase} className="w-[92%] h-[92%]" />
                 : isGoal ? <Sprite src={SPRITE.cheese} className="w-[88%] h-[88%]" />
-                : wall ? <Sprite src={SPRITE.palm} className="w-[80%] h-[80%] opacity-70" /> : ''}
+                : null}
             </button>
           );
         })}
       </div>
-      {message && <div className="notice-pill center-box absolute left-1/2 top-[84%] -translate-x-1/2 font-black text-[2.6cqh] z-20 whitespace-nowrap">{message}</div>}
-      {state !== 'playing' && state !== 'clear' && (
-        <div className="absolute left-1/2 top-[90.5%] -translate-x-1/2 -translate-y-1/2 flex items-center gap-[1.4cqw] z-20">
-          {(state === 'won' || state === 'lost') && (
-            <div className="panel center-box px-8 py-2 font-black text-[2.6cqw]">
-              {t.result}: {score}
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.25}s` }}>
-                  <Sprite src={i < starsForScore(score) ? SPRITE.star : SPRITE.starEmpty} className="w-8 h-8 inline-block" />
+      </div>
+      {/* 아래 돌 칸: 놀이 중에는 안내, 시작 전·끝난 뒤에는 단계 고르기와 시작 버튼 */}
+      <div className="absolute left-1/2 top-[89.2%] -translate-x-1/2 -translate-y-1/2 w-[62%] h-[13%] flex items-center justify-center gap-[1.2cqw] z-20">
+        {state === 'playing' || state === 'clear' ? (
+          <span className="center-box text-cream font-black text-[3cqh] whitespace-nowrap">{message}</span>
+        ) : (
+          <>
+            {state === 'ready' ? (
+              <span className="flex items-center gap-[0.4cqw]">
+                {STAGES.map((_, i) => (
+                  <button key={i} onClick={() => start(i)} aria-label={`${t.level} ${i + 1}`}
+                    className={`game-btn compact w-[4.4cqw] h-[7cqh] text-[2.8cqh] ${i === stage ? 'primary' : ''}`}>{i + 1}</button>
+                ))}
+              </span>
+            ) : (
+              <span className="center-box text-cream font-black text-[3.2cqh] gap-[0.8cqw] whitespace-nowrap">
+                {t.result} {score}
+                <span className="flex">
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="star-pop" style={{ animationDelay: `${i * 0.25}s` }}>
+                      <Sprite src={i < starsForScore(score) ? SPRITE.star : SPRITE.starEmpty} className="w-[5cqh] h-[5cqh]" />
+                    </span>
+                  ))}
                 </span>
-              ))}
-            </div>
-          )}
-          <span className="flex items-center gap-[0.5cqw]">
-            {STAGES.map((_, i) => (
-              <button key={i} onClick={() => start(i)} aria-label={`${t.level} ${i + 1}`}
-                className={`game-btn compact min-h-[5cqh] text-[2.3cqh] ${i === stage && state === 'ready' ? 'primary' : ''}`}>
-                {i + 1}
-              </button>
-            ))}
-          </span>
-          <button onClick={() => start(0)} className="game-btn primary w-[20cqw] min-h-[7.6cqh] text-[3.2cqh]">
-            {state === 'ready' ? t.start : t.again}
-          </button>
-        </div>
-      )}
+              </span>
+            )}
+            <button onClick={() => start(0)} className="game-btn primary w-[17cqw] h-[8.4cqh] text-[3.2cqh]">
+              {state === 'ready' ? t.start : t.again}
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -27,16 +27,16 @@ export function MissionList({ missions }: { missions: MissionState[] }) {
   const { t } = useLang();
   if (!missions.length) return null;
   return (
-    <div className="panel w-full p-3">
-      <div className="center-box font-black pb-2">🎯 {t.mission}</div>
-      <div className="grid grid-cols-2 gap-2">
+    <div className="panel w-full px-[1.2cqw] py-[0.8cqh] flex flex-col gap-[0.8cqh]">
+      <div className="center-box font-black text-[2.4cqh]">{t.mission}</div>
+      <div className="grid grid-cols-2 gap-[0.6cqw]">
         {missions.map((m) => (
-          <div key={m.key} className={`rounded-xl px-3 py-2 font-bold ${m.completed ? 'bg-green-200' : 'bg-white/70'}`}>
-            <div className="flex items-center justify-between gap-2 text-[1.5cqw]">
-              <span>{m.completed ? '✅' : '⬜'} {missionLabel(t, m.key)}</span>
-              <span>{m.completed ? t.missionDone : `${m.progress}/${m.goal}`}</span>
+          <div key={m.key} className={`rounded-[1.2cqh] px-[1cqw] py-[0.8cqh] font-bold ${m.completed ? 'bg-green-200' : 'bg-white/70'}`}>
+            <div className="flex items-center justify-between gap-[0.6cqw] text-[2.1cqh]" style={{ lineHeight: 'var(--lh)' }}>
+              <span className="fit">{missionLabel(t, m.key)}</span>
+              <span className="shrink-0">{m.completed ? t.missionDone : `${m.progress}/${m.goal}`}</span>
             </div>
-            <div className="mt-1 h-2 rounded-full bg-black/15 overflow-hidden">
+            <div className="mt-[0.5cqh] h-[1.1cqh] rounded-full bg-black/15 overflow-hidden">
               <div className="h-full bg-orange-400 transition-all"
                 style={{ width: `${Math.min(100, (m.progress / m.goal) * 100)}%` }} />
             </div>

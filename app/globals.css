@@ -12,8 +12,6 @@ html[data-lang="en"] h1, html[data-lang="en"] h2, html[data-lang="en"] .hud, .ke
 }
 html[data-lang="en"] h1, html[data-lang="en"] h2 { letter-spacing: .01em; line-height: 1.35; }
 /* 캄보디아어는 글자 높이가 커서 줄간격을 넉넉히, 버튼·배지 중앙 정렬 유지 */
-html[data-lang="km"] .center-box, html[data-lang="km"] .game-btn { line-height: 1.5; }
-html[data-lang="km"] .game-btn { font-size: .94em; }
 .keycap-label { line-height: 1.1; }
 .keycap-sub { font-family: Galmuri11, var(--font-khmer), "Noto Sans Khmer", sans-serif; }
 button, input, select { font: inherit; }
@@ -34,14 +32,14 @@ button, input, select { font: inherit; }
 .center-box { display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15; }
 /* 돌 버튼 스프라이트는 나인슬라이스로 늘려 모서리 장식이 찌그러지지 않게 합니다. */
 .game-btn { display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; cursor: pointer; color: #10283d; font-weight: 800; text-decoration: none; white-space: nowrap;
-  border: solid transparent; border-width: 1.5cqh 1.17cqw; padding: 0 .75em; height: 5.4cqh; overflow: hidden;
+  border: solid transparent; border-width: 1.5cqh 1.17cqw; padding: 0 .3em;
   background-color: #8fa8c8; border-image-source: url('/sprites/button-light.webp'); border-image-slice: 52 72 fill; border-image-width: 1.5cqh 1.17cqw; border-image-repeat: stretch;
   filter: drop-shadow(0 .55cqh 0 rgba(24,44,66,.55)); }
 .game-btn:active { translate: 0 .4cqh; filter: drop-shadow(0 .14cqh 0 rgba(24,44,66,.55)); }
 .game-btn.primary { background-color: #3d4a6b; border-image-source: url('/sprites/button-dark.webp'); color: #fff8e1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.45); }
-.game-btn.compact { border-width: 1.1cqh .86cqw; border-image-width: 1.1cqh .86cqw; padding: 0 .55em; height: 4.6cqh; }
+.game-btn.compact { border-width: 1.1cqh .86cqw; border-image-width: 1.1cqh .86cqw; padding: 0 .2em; }
 /* 패널은 프레임 이미지를 늘리지 않고 단색+테두리로 그려 어떤 크기에서도 찌그러지지 않게 합니다. */
-.panel { background-color: #fff3d6; color: #2b2118; border: solid transparent; border-width: 1.94cqh .94cqw; border-image-source: url('/sprites/panel-big.webp'); border-image-slice: 105 78 68 78 fill; border-image-width: 1.94cqh .94cqw; border-image-repeat: stretch; }
+.panel { background: #fff3d6; color: #2b2118; border: .55cqh solid #c98f35; border-radius: 1.6cqh; box-shadow: 0 0 0 .4cqh #5b3a1a, inset 0 0 0 .35cqh #ffe2a6; }
 .title-shadow { text-shadow: .42cqh .42cqh 0 rgba(0,0,0,.45); }
 
 /* 화면 전환 */
@@ -119,7 +117,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .veil-spinner { animation: veilSpin 1s linear infinite; }
 .sprite-img { transition: opacity .18s ease; }
 /* 연습 진행바: 배경 막대 위에 실제 진행률을 덮어 그립니다 */
-.progress-track { position: absolute; left: 25.7%; top: 21.3%; width: 48.6%; height: 4.4%; transform: translateY(-50%); background: #2c3e57; border-radius: 999px; overflow: hidden; z-index: 15; box-shadow: inset 0 .28cqh .55cqh rgba(0,0,0,.55); }
+.progress-track { position: absolute; left: 25.9%; top: 23.3%; width: 48.2%; height: 4.4%; transform: translateY(-50%); background: #2c3e57; border-radius: 999px; overflow: hidden; z-index: 15; box-shadow: inset 0 .28cqh .55cqh rgba(0,0,0,.55); }
 .progress-fill { height: 100%; background: linear-gradient(180deg,#8ee63f,#4caf1d); border-radius: 999px; transition: width .25s ease; }
 .slot-input:focus-visible { outline: none; }
 .slot-btn { position: absolute; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; cursor: pointer; background: transparent; border: none; }
@@ -143,9 +141,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .sparkle-burst { animation: sparkleBurst .8s ease-out both; }
 
 /* 축구: 킥→골대 궤적(작아짐), 오답 시 골키퍼에게 막혀 튕김 */
-@keyframes soccerGoal { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); } 55% { transform: translate(16cqw,-24cqh) scale(.72) rotate(220deg); } 100% { transform: translate(32.5cqw,-23cqh) scale(.52) rotate(420deg); } }
+@keyframes soccerGoal { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); } 55% { transform: translate(24cqw,-27cqh) scale(.72) rotate(220deg); } 100% { transform: translate(34.5cqw,-24cqh) scale(.52) rotate(420deg); } }
 .soccer-goal { animation: soccerGoal .8s cubic-bezier(.3,.6,.4,1) .12s both; }
-@keyframes soccerSaved { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); } 55% { transform: translate(17cqw,-19cqh) scale(.7) rotate(200deg); } 75% { transform: translate(20cqw,-13cqh) scale(.78) rotate(300deg); } 100% { transform: translate(15cqw,-2cqh) scale(.9) rotate(380deg); } }
+/* 막힘: 공이 골키퍼 손까지 날아가면 사라지고, 공을 잡은 골키퍼 그림이 이어받습니다 */
+@keyframes soccerSaved { 0% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; } 55% { transform: translate(17cqw,-21cqh) scale(.6) rotate(220deg); opacity: 1; } 56%,100% { transform: translate(17cqw,-21cqh) scale(.6); opacity: 0; } }
 .soccer-saved { animation: soccerSaved .8s ease-out .12s both; }
 @keyframes netShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(.35cqw); } 55% { transform: translateX(-.3cqw); } 80% { transform: translateX(.18cqw); } }
 .net-shake { animation: netShake .55s ease .55s both; }
@@ -186,38 +185,90 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @keyframes arrowTo { from { transform: translate(-50%,-50%) rotate(var(--rot)); } to { transform: translate(calc(var(--dx) - 50%), calc(var(--dy) - 50%)) rotate(var(--rot)); } }
 .arrow-to { animation: arrowTo .45s ease-in both; }
 
-/* 공통 프레임: 전 화면 같은 하단 바(홈·설정 좌 / 로고 중앙 / 언어·로그인 우)와 같은 테두리 */
-.common-frame-bar { position: absolute; left: 1%; right: 1%; bottom: 1.6cqh; z-index: 40; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-.common-frame-bar > * { pointer-events: auto; }
-.common-frame-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; }
-.topbar-pill { align-items: center; padding: .45cqh .45cqw; border: solid transparent; border-width: 1.1cqh .86cqw; background-color: #3d4a6b; border-image-source: url('/sprites/button-dark.webp'); border-image-slice: 52 72 fill; border-image-width: 1.1cqh .86cqw; border-image-repeat: stretch; filter: drop-shadow(0 .55cqh 0 rgba(24,44,66,.55)); }
+/* 공통 이동 버튼: 좌우 아래 구석에만 두어 배경의 입력 칸·명패·키보드를 가리지 않습니다 */
+.corner-nav { position: absolute; bottom: 1.6cqh; z-index: 40; display: flex; gap: .35cqw; }
+.corner-nav.left { left: 1cqw; }
+.corner-nav.right { right: 1cqw; }
+.corner-btn { width: 2.9cqw; height: 5.2cqh; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: #8fa0bd; border: .42cqh solid #24344d; border-radius: .9cqh; box-shadow: inset 0 .4cqh 0 rgba(255,255,255,.4), 0 .5cqh 0 rgba(24,44,66,.6); }
+.corner-btn[aria-pressed="true"] { background: #ffd54a; border-color: #7a4a00; }
+.corner-btn:active { translate: 0 .35cqh; }
 .stage-frame { position: absolute; inset: 0; z-index: 50; pointer-events: none; border: .45cqh solid rgba(24,44,66,.85); box-shadow: inset 0 0 0 .3cqh rgba(255,248,225,.35), inset 0 0 6cqh rgba(13,43,69,.35); }
 .stage-wrap { background: #0d2b45; }
 .stage { box-shadow: 0 0 6cqh rgba(0,0,0,.45); }
-/* 버튼 글자 크기 위계 통일: 슬롯 안에서만 조정 */
-.game-btn { font-size: 2.3cqh; }
-.game-btn.compact { font-size: 2.15cqh; }
+/* 버튼 기본 글자 크기. :where()로 우선순위를 0으로 두어 화면별 text-[..] 지정이 항상 이깁니다. */
+:where(.game-btn) { font-size: 2.3cqh; height: 6.4cqh; }
+:where(.game-btn.compact) { font-size: 2.15cqh; height: 5.2cqh; }
 /* 화면 전환 통일: 페이드+살짝 상승, 로딩 베일과 같은 하늘색 */
 @keyframes pageIn { from { opacity: 0; transform: translateY(1.2cqh); } to { opacity: 1; transform: translateY(0); } }
 .page-in { animation: pageIn .28s ease both; }
 
-/* 글자 정중앙 정렬 통일: flex 중앙 + 폰트 베이스라인 광학 보정.
-   Galmuri/Press Start 글자는 줄 상자 안에서 위로 붙어 보여 위쪽 패딩으로 중심을 내립니다. */
+/* 글자 정중앙 정렬 통일: 모든 글자 칸은 flex 중앙.
+   세로 보정값(--nudge)은 언어별 글꼴의 실제 획 위치를 재서 정했습니다. */
+:root { --nudge: 0em; --lh: 1.15; }
+html[data-lang="km"] { --lh: 1.5; }
+/* 캄보디아어는 아래로 붙는 글자가 많아 살짝 올려야 눈에 가운데로 보입니다 */
+html[data-lang="km"] .game-btn, html[data-lang="km"] .slot-btn { padding-bottom: .2em; }
+html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill { padding-bottom: calc(.5cqh + .22em); }
 .game-btn, .slot-btn, .title-pill, .notice-pill, .center-box, .hud-slot {
-  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1;
+  display: flex; align-items: center; justify-content: center; text-align: center; line-height: var(--lh);
 }
-.game-btn { padding-top: .16em; }
-.game-btn.compact { padding-top: .16em; }
-.slot-btn { padding-top: .16em; }
-.title-pill { padding-top: calc(.7cqh + .14em); }
-.notice-pill { padding-top: calc(.65cqh + .14em); }
-.hud-slot { padding-top: .14em; }
-input.center-box { line-height: 1; padding-top: .14em; }
-.sprite-img { display: block; }
-/* 캄보디아어: 글자 높이가 커서 줄간격을 조금 넓히고 중심을 더 내립니다 */
-html[data-lang="km"] .game-btn, html[data-lang="km"] .slot-btn,
-html[data-lang="km"] .title-pill, html[data-lang="km"] .notice-pill,
-html[data-lang="km"] .center-box { line-height: 1.3; }
-html[data-lang="km"] .game-btn, html[data-lang="km"] .slot-btn { padding-top: .22em; }
-/* 영어 Press Start 2P 제목·HUD: 대문자 높이에 맞춰 중심 보정 */
-html[data-lang="en"] h1, html[data-lang="en"] h2, html[data-lang="en"] .hud-slot { padding-top: .18em; line-height: 1.2; }
+.sprite-img { display: block; flex-shrink: 0; }
+.ink { display: inline-block; transform: translateY(var(--nudge)); }
+
+/* 테두리 이미지의 투명한 모서리로 바탕색이 새어 나오지 않게 합니다 */
+.game-btn { background-clip: padding-box; }
+
+/* 상단 HUD: 배경 칸의 실제 중심(6.6%)에 맞추고, 쓰지 않는 그림은 칸 색으로 덮습니다 */
+.hud-slot { top: 6.6%; }
+.hud-cover { position: absolute; top: 2.8%; height: 8%; z-index: 24; background: #45587a; }
+.hud-label { font-size: .72em; opacity: .82; }
+
+/* 장면에 그려진 돌 막대·명패 위에 글자만 얹는 버튼 */
+.slot-btn { border-radius: 1.4cqh; }
+.slot-btn:not(:disabled):hover { background: rgba(255,255,255,.14); }
+.text-cream { color: #fff8e1; text-shadow: .28cqh .28cqh 0 rgba(0,0,0,.5); }
+
+/* 이름표: 칸보다 긴 이름은 넘치지 않게 줄입니다 */
+.fit { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 읽기 쉬운 입력칸 */
+.type-input { background: #fffaf0; border: .42cqh solid #b9854a; border-radius: 1.2cqh; color: #3b2b1a; text-align: center; font-weight: 800; line-height: var(--lh); padding: 0 1cqw; }
+.type-input::placeholder, .search-input::placeholder { color: #a08b70; opacity: 1; }
+.type-input:focus-visible { outline: none; border-color: #f59e0b; }
+
+/* 화상 키보드 */
+.kb-board { position: absolute; left: 11%; right: 11%; top: 51.4%; bottom: .9%; padding: 1.1cqh .9cqw; border-radius: 1.8cqh; background: #51658a; border: .5cqh solid #22324b; box-shadow: inset 0 .5cqh 0 rgba(255,255,255,.28); display: flex; flex-direction: column; gap: .7cqh; z-index: 10; }
+.kb-row { flex: 1; display: flex; gap: .4cqw; min-height: 0; }
+.kb-key { position: relative; flex-basis: 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .5cqw; border-radius: .9cqh; background: #f7f3ea; color: #24344d; border: .3cqh solid #22324b; box-shadow: inset 0 -.75cqh 0 rgba(34,50,75,.2); font-family: Galmuri11, sans-serif; font-weight: 700; font-size: 2.9cqh; line-height: 1; padding-bottom: .6cqh; }
+.kb-key .sub { font-family: Galmuri11, var(--font-khmer), "Noto Sans Khmer", sans-serif; font-size: 2.7cqh; line-height: 1; color: #a3541b; }
+.kb-key.wide { font-size: 1.9cqh; color: #5b6b86; background: #dfe4ee; }
+.kb-key.next { background: #ffd54a; border-color: #b45309; box-shadow: inset 0 -.75cqh 0 rgba(180,83,9,.3), 0 0 0 .45cqh rgba(255,213,74,.55); z-index: 2; }
+.kb-key.pressed { background: #35a7e8; color: #fff; translate: 0 .3cqh; box-shadow: none; }
+.kb-key.pressed .sub { color: #fff; }
+
+/* 미로 */
+.maze-field { position: absolute; left: 11.6%; top: 18.4%; width: 74%; height: 61%; display: flex; align-items: center; justify-content: center; background: #5f9a34; border: .5cqh solid #2f4a1d; border-radius: 1.2cqh; box-shadow: inset 0 0 0 .5cqh rgba(255,255,255,.12); }
+.maze-wall { background: #b4a894; box-shadow: inset 0 .45cqh 0 #d8cdb8, inset 0 -.55cqh 0 #7d7261; }
+.maze-path { background: #f3e2b4; }
+
+/* 원숭이 대기 동작: 발판 위에서 살짝 들썩임 */
+@keyframes monkeyIdle { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.965); } }
+.monkey-idle { animation: monkeyIdle 1.4s ease-in-out infinite; transform-origin: bottom center; }
+/* 화면 움직임을 줄이도록 설정한 기기에서는 반복 동작을 멈춥니다 */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-iteration-count: 1 !important; } }
+
+/* 설정 화면의 막대·스위치: 배경 디자인과 같은 모양 */
+.px-range { position: absolute; transform: translateY(-50%); height: 5.4cqh; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+.px-range::-webkit-slider-runnable-track { height: 3cqh; border: .45cqh solid #22324b; border-radius: 1.5cqh; background: linear-gradient(90deg,#2f8ff0 var(--v),#8c8c98 var(--v)); }
+.px-range::-moz-range-track { height: 2.2cqh; border: .45cqh solid #22324b; border-radius: 1.5cqh; background: linear-gradient(90deg,#2f8ff0 var(--v),#8c8c98 var(--v)); }
+.px-range::-webkit-slider-thumb { -webkit-appearance: none; width: 4.6cqh; height: 4.6cqh; margin-top: -1.25cqh; border-radius: 50%; background: #ffc531; border: .45cqh solid #5b3a1a; box-shadow: inset .5cqh .5cqh 0 #ffe28a; }
+.px-range::-moz-range-thumb { width: 3.7cqh; height: 3.7cqh; border-radius: 50%; background: #ffc531; border: .45cqh solid #5b3a1a; }
+.px-range:focus-visible { outline: .4cqh solid #f59e0b; outline-offset: .2cqh; border-radius: 1cqh; }
+.px-switch { position: absolute; transform: translate(-50%,-50%); width: 8cqw; height: 6.8cqh; border-radius: 3.4cqh; border: .5cqh solid #22324b; background: #8c8c98; cursor: pointer; transition: background .15s; }
+.px-switch::after { content: ''; position: absolute; top: .3cqh; left: .2cqw; width: 5.2cqh; height: 5.2cqh; border-radius: 50%; background: #fffaf0; border: .35cqh solid #22324b; transition: left .15s; }
+.px-switch[aria-checked="true"] { background: #5cc21f; }
+.px-switch[aria-checked="true"]::after { left: calc(100% - 5.4cqh); }
+/* 이름표 카드 */
+.name-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2cqh; height: 10cqh; border-radius: 1.2cqh; background: rgba(255,255,255,.8); border: .4cqh solid #e0bd84; color: #5a4632; font-weight: 800; font-size: 2.1cqh; line-height: var(--lh); cursor: pointer; }
+.name-card:hover { background: #ffe9a8; border-color: #e08a1e; }

@@ -11,10 +11,19 @@ const KO_SUB: Record<string, string> = {
   a: 'ㅁ', s: 'ㄴ', d: 'ㅇ', f: 'ㄹ', g: 'ㅎ', h: 'ㅗ', j: 'ㅓ', k: 'ㅏ', l: 'ㅣ',
   z: 'ㅋ', x: 'ㅌ', c: 'ㅊ', v: 'ㅍ', b: 'ㅠ', n: 'ㅜ', m: 'ㅡ',
 };
+/** 캄보디아어 NiDA 표준 자판(Shift 없이 누를 때). macOS Khmer 자판과 대조해 확인했습니다. */
 const KM_SUB: Record<string, string> = {
-  q: 'ឆ', w: 'ឹ', e: 'េ', r: 'រ', t: 'ត', y: 'យ', u: 'ុ', i: 'ិ', o: 'ឪ', p: 'ផ',
-  a: 'ា', s: 'ស', d: 'ដ', f: 'ថ', g: 'ង', h: 'ហ', j: '្ញ', k: 'ក', l: 'ល',
-  z: 'ឋ', x: 'ខ', c: 'គ', v: 'វ', b: 'ប', n: 'ន', m: 'ម',
+  q: 'ឆ', w: 'ឹ', e: 'េ', r: 'រ', t: 'ត', y: 'យ', u: 'ុ', i: 'ិ', o: 'ោ', p: 'ផ',
+  a: 'ា', s: 'ស', d: 'ដ', f: 'ថ', g: 'ង', h: 'ហ', j: '្', k: 'ក', l: 'ល',
+  z: 'ឋ', x: 'ខ', c: 'ច', v: 'វ', b: 'ប', n: 'ន', m: 'ម',
+};
+
+/** Shift를 누른 채 치는 글자 → 키. */
+const KO_SHIFT: Record<string, string> = { ㅃ: 'q', ㅉ: 'w', ㄸ: 'e', ㄲ: 'r', ㅆ: 't', ㅒ: 'o', ㅖ: 'p' };
+const KM_SHIFT: Record<string, string> = {
+  ឈ: 'q', '\u17BA': 'w', '\u17C2': 'e', ឬ: 'r', ទ: 't', '\u17BD': 'y', '\u17BC': 'u', '\u17B8': 'i', '\u17C5': 'o', ភ: 'p',
+  ឫ: 'a', '\u17C3': 's', ឌ: 'd', ធ: 'f', អ: 'g', '\u17C7': 'h', ញ: 'j', គ: 'k', ឡ: 'l',
+  ឍ: 'z', ឃ: 'x', ជ: 'c', '\u17C8': 'v', ព: 'b', ណ: 'n', '\u17C6': 'm',
 };
 
 function letter(ch: string, finger: Finger): KeyDef {
@@ -54,7 +63,7 @@ const ROWS: { offset: number; keys: KeyDef[] }[] = [
       letter('h', 'ri'), letter('j', 'ri'), letter('k', 'rm'), letter('l', 'rr'),
       { code: 'Semicolon', label: ';', finger: 'rp' },
       { code: 'Quote', label: "'", finger: 'rp' },
-      { code: 'Enter', label: 'Enter ↵', width: 2.25, finger: 'rp' },
+      { code: 'Enter', label: 'Enter', width: 2.25, finger: 'rp' },
     ],
   },
   {
@@ -74,7 +83,7 @@ const ROWS: { offset: number; keys: KeyDef[] }[] = [
       { code: 'ControlLeft', label: 'Ctrl', width: 1.5, finger: 'lp' },
       { code: 'MetaLeft', label: 'Win', width: 1.25, finger: 'lp' },
       { code: 'AltLeft', label: 'Alt', width: 1.25, finger: 'li' },
-      { code: 'Space', label: 'SPACE', width: 5.75, finger: 'thumb' },
+      { code: 'Space', label: 'Space', width: 5.75, finger: 'thumb' },
       { code: 'AltRight', label: 'Alt', width: 1.25, finger: 'ri' },
       { code: 'MetaRight', label: 'Win', width: 1.25, finger: 'rp' },
       { code: 'ContextMenu', label: 'Menu', width: 1.25, finger: 'rp' },
@@ -93,10 +102,15 @@ export function codeForChar(ch: string | undefined): string | null {
   const byLabel = ALL_KEYS.find((k) => k.label.toLowerCase() === lower);
   if (byLabel) return byLabel.code;
   const bySub = ALL_KEYS.find((k) => k.sub?.ko === ch || k.sub?.km === ch);
-  return bySub?.code ?? null;
+  if (bySub) return bySub.code;
+  const shifted = KO_SHIFT[ch] ?? KM_SHIFT[ch];
+  return shifted ? `Key${shifted.toUpperCase()}` : null;
 }
 
-const FINGER_X: Record<Finger, number> = { lp: -26, lr: -14, lm: -4, li: 8, ri: -8, rm: 4, rr: 14, rp: 26, thumb: 0 };
+function needsShift(ch: string | undefined): boolean {
+  return Boolean(ch && (KO_SHIFT[ch] || KM_SHIFT[ch] || /[A-Z]/.test(ch)));
+}
+
 /** 손가락별 눌림 포즈: 다음 키의 손가락이 실제로 굽혀진 이미지로 교체됩니다. */
 const FINGER_POSE: Record<Finger, { side: 'left' | 'right'; src: string }> = {
   lp: { side: 'left', src: SPRITE.handLeftPinky },
@@ -125,14 +139,14 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
     const isActive = pose?.side === side;
     const base = side === 'left' ? SPRITE.handLeft : SPRITE.handRight;
     const src = isActive && pose && !poseFailed ? pose.src : base;
-    const shift = isActive && finger ? FINGER_X[finger] : 0;
-    const dip = pressedFinger && pose?.side === side ? 7 : 0;
+    const dip = pressedFinger && isActive ? 0.8 : 0;
+    // 손은 키보드 아래쪽 바깥에 두고 손가락 끝만 스페이스 줄에 걸치게 해, 글자를 가리지 않습니다.
     return (
-      <div className="absolute bottom-[-5%] w-[12.5%] pointer-events-none transition-transform duration-300 z-20"
+      <div className="absolute bottom-[-9.5cqh] w-[9.6cqw] pointer-events-none z-20"
         style={{
-          [side]: '17.5%',
-          transform: `translate(${shift}px, ${dip}px)`,
-          opacity: isActive ? 0.72 : 0.42,
+          [side]: '15cqw',
+          transform: `translateY(${dip}cqh)`,
+          opacity: isActive ? 0.95 : 0.55,
         } as React.CSSProperties}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img key={src} src={src} alt="" aria-hidden draggable={false}
@@ -145,10 +159,11 @@ function SpriteHands({ active, pressedFinger }: { active: Finger | null; pressed
 }
 
 export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: string; showHands?: boolean }) {
-  const { lang, t } = useLang();
+  const { lang } = useLang();
   const [pressed, setPressed] = useState<string | null>(null);
   const nextCode = codeForChar(nextChar);
   const nextKey = ALL_KEYS.find((k) => k.code === nextCode);
+  const nextShift = needsShift(nextChar);
   const activeFinger = nextKey?.finger ?? null;
 
   useEffect(() => {
@@ -164,41 +179,29 @@ export function VirtualKeyboard({ nextChar, showHands = true }: { nextChar?: str
 
   const pressedKey = ALL_KEYS.find((k) => k.code === pressed);
   const pressedFinger = pressedKey?.finger ?? null;
-  const unitW = '4.8cqw';
-  const unitH = '7.55cqh';
   return (
-    <div className="flex flex-col items-center gap-[0.55cqh] select-none shrink-0">
-      <div className="panel p-[0.6cqh] relative">
-        {showHands && <SpriteHands active={activeFinger} pressedFinger={pressedFinger} />}
-        {ROWS.map((row, r) => (
-          <div key={r} className="flex gap-[0.35cqw] mb-[0.55cqh] last:mb-0" style={{ marginLeft: `calc(${unitW} * ${row.offset})` }}>
-            {row.keys.map((k) => {
-              const isNext = k.code === nextCode;
-              const isPressed = k.code === pressed;
-              const sub = lang === 'en' ? undefined : k.sub?.[lang];
-              return (
-                <span key={k.code}
-                  className={`relative center-box flex-col rounded-md border-2 font-bold leading-none transition-transform ${
-                    isPressed ? 'border-orange-700 translate-y-[2px] text-white'
-                      : isNext ? 'border-orange-600 scale-110 z-10 shadow-[inset_0_0_0_999px_rgba(253,224,71,.55)]'
-                        : 'border-gray-500'}`}
-                   style={{
-                    width: `calc(${unitW} * ${k.width ?? 1} + ${((k.width ?? 1) - 1) * 0.35}cqw)`, height: unitH, fontSize: '2.3cqh',
-                    backgroundColor: isPressed ? '#3d4a6b' : '#dfe3ee',
-                    backgroundImage: `url('${isPressed ? SPRITE.keycapDark : SPRITE.keycap}')`,
-                    backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat',
-                  }}>
-                  <span className={`keycap-label ${k.label.length > 4 ? 'text-[.46em] whitespace-nowrap tracking-tight' : 'text-[.8em]'}`}>{k.label}</span>
-                  {sub && <span className="keycap-sub text-[.85em] leading-[1.2] opacity-70">{sub}</span>}
-                  {(k.code === 'KeyF' || k.code === 'KeyJ') && (
-                    <span className="absolute bottom-[0.4cqh] w-[38%] h-[0.4cqh] rounded bg-gray-700" aria-hidden />
-                  )}
-                </span>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+    <div className="kb-board select-none" aria-hidden>
+      {ROWS.map((row, r) => (
+        <div key={r} className="kb-row">
+          {row.keys.map((k) => {
+            const sub = lang === 'en' ? undefined : k.sub?.[lang];
+            // 받침 글자(្)와 모음은 점선 동그라미에 붙여야 글자가 제대로 보입니다.
+            const shownSub = sub && lang === 'km' && /[\u17B6-\u17D3]/.test(sub) ? `\u25CC${sub}` : sub;
+            return (
+              <span key={k.code}
+                className={`kb-key ${k.label.length > 1 ? 'wide' : ''} ${k.code === nextCode || (nextShift && k.code === (nextKey?.finger?.startsWith('l') ? 'ShiftRight' : 'ShiftLeft')) ? 'next' : ''} ${k.code === pressed ? 'pressed' : ''}`}
+                style={{ flexGrow: k.width ?? 1 }}>
+                <span>{k.label}</span>
+                {shownSub && <span className="sub">{shownSub}</span>}
+                {(k.code === 'KeyF' || k.code === 'KeyJ') && (
+                  <span className="absolute bottom-[1.1cqh] w-[30%] h-[0.45cqh] rounded bg-[#24344d]" />
+                )}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+      {showHands && <SpriteHands active={activeFinger} pressedFinger={pressedFinger} />}
     </div>
   );
 }
