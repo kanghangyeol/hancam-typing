@@ -330,3 +330,7 @@ html[data-lang="ko"] .practice-text { word-break: keep-all; }
 .team h2::before, .team h2::after { content: ''; flex: 1; border-top: .4cqh dashed rgba(251,246,230,.5); }
 .team-members { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(8, 1fr); grid-auto-flow: column; }
 .team-members li { display: flex; align-items: center; justify-content: center; font-size: 3.4cqh; line-height: 1.2; }
+
+/* 타자 연습: 글 고르기 화살표 */
+.text-pick { width: 4.4cqh; height: 4.4cqh; border-radius: 1cqh; background: #f6c64a; color: #5a3200; font-size: 2cqh; font-weight: 900; box-shadow: 0 .4cqh 0 #b07a12; }
+.text-pick:active { transform: translateY(.3cqh); box-shadow: 0 .1cqh 0 #b07a12; }

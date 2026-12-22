@@ -21,6 +21,9 @@ export default function SignupPage() {
   const [classId, setClassId] = useState('');
   const [avatar, setAvatar] = useState('monkey');
   const [pin, setPin] = useState('');
+  // 확인용으로 한 번 더 누른 PIN. confirming이면 패드가 두 번째 칸을 채웁니다
+  const [pin2, setPin2] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -37,6 +40,9 @@ export default function SignupPage() {
     if (submitting) return;
     if (!name.trim()) { setMessage(t.errName); return; }
     if (!/^\d{4}$/.test(pin)) { setMessage(t.errPinFormat); return; }
+    if (!confirming) { setConfirming(true); setPin2(''); setMessage(t.pinAgainHint); return; }
+    if (pin2.length < 4) { setMessage(t.pinAgainHint); return; }
+    if (pin2 !== pin) { setConfirming(false); setPin(''); setPin2(''); setMessage(t.errPinMismatch); return; }
     setSubmitting(true);
     // 밀린 로그아웃이 새 로그인보다 늦게 도착해 지우지 않게 먼저 끝냅니다
     await settleLogout();
@@ -82,7 +88,7 @@ export default function SignupPage() {
         </div>
         {/* 오른쪽 판 ④ 비밀번호 */}
         <div className="absolute" style={{ left: '62.9%', top: '32.8%', width: '15.2%', height: '42.4%' }}>
-          <PinPad title={step(classes.length > 0 ? 4 : 3, t.stepPin)} value={pin} onChange={setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
+          <PinPad title={step(classes.length > 0 ? 4 : 3, confirming ? t.stepPinAgain : t.stepPin)} value={confirming ? pin2 : pin} onChange={confirming ? setPin2 : setPin} onSubmit={() => void submit()} submitLabel={t.signup} />
         </div>
         {message && <p className="notice-pill absolute left-1/2 top-[70.5%] -translate-x-1/2 -translate-y-1/2 font-black text-[2.4cqh] whitespace-nowrap z-30">{message}</p>}
         {/* 배경 노란 버튼 칸 = 가입하기 */}

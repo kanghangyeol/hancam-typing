@@ -6,7 +6,7 @@ import { useLang } from '@/components/LanguageProvider';
 import { VirtualKeyboard } from '@/components/VirtualKeyboard';
 import { StrokeChips, TypedText, showKey, useKeyTyper } from '@/components/KeyTyper';
 import { UI_ASSETS } from '@/lib/games';
-import { ANTHEMS, TYPING_TEXTS, graphemes, typingStats, type TypingMode } from '@/lib/typing';
+import { ANTHEMS, textCount, textFor, graphemes, typingStats, type TypingMode } from '@/lib/typing';
 import { starsForAccuracy } from '@/lib/policy';
 import { SPRITE, Sprite } from '@/components/Sprite';
 import { ResultScreen, typingValue } from '@/components/Ranking';
@@ -29,7 +29,17 @@ export default function PracticePage() {
   const round = useRef(0);
 
   const anthem = ANTHEMS.find((a) => a.key === lesson);
-  const target = anthem ? anthem.text : TYPING_TEXTS[lesson as Exclude<TypingMode, 'anthem'>][lang];
+  const mode: TypingMode = anthem ? 'anthem' : (lesson as TypingMode);
+  // 모드마다 몇 번째 글을 치고 있는지. 아이가 마지막으로 고른 글을 기억합니다
+  const [pick, setPick] = useState<Record<string, number>>({});
+  const count = textCount(mode, lang);
+  const n = Math.min(count - 1, pick[`${mode}-${lang}`] ?? 0);
+  const target = anthem ? anthem.text : textFor(mode, lang, n);
+  const choose = (next: number) => {
+    const all = { ...pick, [`${mode}-${lang}`]: (next + count) % count };
+    setPick(all);
+    try { localStorage.setItem('hancam-texts', JSON.stringify(all)); } catch { /* 기억 못 해도 연습은 됩니다 */ }
+  };
   // 국가는 화면 언어와 상관없이 그 나라 글자 자판을 보여줍니다
   const layout = lesson === 'cambodia' ? 'km' : lesson === 'korea' ? 'ko' : lang;
   const length = useMemo(() => graphemes(target).length, [target]);
@@ -45,6 +55,7 @@ export default function PracticePage() {
   useEffect(() => {
     setShowHands(localStorage.getItem('hancam-hands') !== '0');
     setShowLetters(localStorage.getItem('hancam-keys') !== '0');
+    try { setPick(JSON.parse(localStorage.getItem('hancam-texts') ?? '{}') as Record<string, number>); } catch { /* 처음 글부터 */ }
   }, []);
 
   const clear = () => {
@@ -66,7 +77,7 @@ export default function PracticePage() {
     setElapsed(sec); setDone(true); playSound('done');
     const final = typingStats(target, typer.strokes.length, typer.errors, sec);
     const mine = round.current;
-    const { res, later } = await sendRecord('/api/typing', { mode: anthem ? 'anthem' : lesson, language: layout, accuracy: final.accuracy, elapsedSec: sec });
+    const { res, later } = await sendRecord('/api/typing', { mode, n, language: layout, accuracy: final.accuracy, elapsedSec: sec });
     if (mine !== round.current) return;
     setSaveNote(res?.ok ? t.recordSaved : res?.status === 401 ? t.guestScoreShort : later ? t.saveLater : t.errServer);
   };
@@ -83,7 +94,7 @@ export default function PracticePage() {
       <ResultScreen board={`game=typing&mode=${anthem ? 'anthem' : lesson}&lang=${layout}`} title={lessons.find(([k]) => k === lesson)![1]} cleared
         value={secText(elapsed, t.seconds)} sub={`${t.typingSpeed} ${Math.round(stats.speed)} · ${t.accuracy} ${Math.round(stats.accuracy)}%`}
         stars={starsForAccuracy(stats.accuracy)} note={saveNote} saved={saveNote === t.recordSaved}
-        onAgain={clear} next={{ label: t.otherLesson, onClick: clear }} valueOf={typingValue(t.seconds)} />
+        onAgain={clear} next={count > 1 ? { label: t.nextText, onClick: () => choose(n + 1) } : { label: t.otherLesson, onClick: clear }} valueOf={typingValue(t.speedUnit)} />
     );
   }
 
@@ -118,6 +129,13 @@ export default function PracticePage() {
         </div>
         {!done && (
           <div className="absolute left-[52.6%] top-[50.4%] -translate-x-1/2 -translate-y-1/2 z-20"><StrokeChips text={target} {...typer} /></div>
+        )}
+        {count > 1 && (
+          <span className="absolute center-box gap-[0.4cqw] left-[28.6%] top-[50.4%] -translate-x-1/2 -translate-y-1/2 z-20" aria-label={t.textNo}>
+            <button onClick={() => choose(n - 1)} className="text-pick" aria-label="◀">◀</button>
+            <span className="center-box px-[0.8cqw] h-[4.4cqh] rounded-[1cqh] bg-[#51658a] text-cream font-black text-[2.1cqh] whitespace-nowrap tabular-nums">{t.textNo} {n + 1}/{count}</span>
+            <button onClick={() => choose(n + 1)} className="text-pick" aria-label="▶">▶</button>
+          </span>
         )}
         <span className="absolute center-box left-[76.6%] top-[50.4%] -translate-x-1/2 -translate-y-1/2 px-[0.8cqw] h-[4.4cqh] rounded-[1cqh] bg-[#51658a] text-cream font-black text-[2.1cqh] z-20 whitespace-nowrap">
           {stats.typedCount}/{length}

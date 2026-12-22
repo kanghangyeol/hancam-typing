@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { UI_ASSETS, type GameKey } from '@/lib/games';
-import { recordText, secText } from '@/lib/goals';
+import { recordText } from '@/lib/goals';
 import { Confetti } from './Effects';
 import { useLang } from './LanguageProvider';
 import { SPRITE, FramedFace, Sprite } from './Sprite';
@@ -124,4 +124,5 @@ export function ResultScreen({ board, title, cleared, value, sub, stars, note, s
 }
 
 export const gameValue = (game: GameKey, unit: string) => (r: RankItem) => recordText(game, r.score, unit);
-export const typingValue = (unit: string) => (r: RankItem) => secText(r.sec ?? 0, unit);
+/** 타자 순위: 타수 */
+export const typingValue = (unit: string) => (r: RankItem) => `${r.score}${/^[a-zក-៿]/.test(unit) ? ' ' : ''}${unit}`;

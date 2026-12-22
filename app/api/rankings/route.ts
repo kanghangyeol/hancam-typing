@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSupabase } from '@/lib/supabase/server';
 import { getSessionStudentId } from '@/lib/session';
 import { GAME_KEYS, type GameKey } from '@/lib/games';
-import { TYPING_MODES, graphemes, textFor, type TypingMode } from '@/lib/typing';
+import { TYPING_MODES } from '@/lib/typing';
 import { getRanking } from '@/lib/rankings';
 import { apiError } from '@/lib/api';
 
 /**
  * 순위. ?game=게임이름 · total(전체) · typing(타자)
  * 방금 기록을 저장했으면 &fresh=1 로 기억해 둔 순위를 건너뜁니다.
- * 타자는 &mode=word&lang=ko 를 붙이면 그 글을 끝낸 시간순입니다.
+ * 타자는 &mode=word&lang=ko 를 붙이면 그 모드에서 빠른 타수순입니다.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -24,9 +24,8 @@ export async function GET(request: NextRequest) {
       getRanking(getServerSupabase(), game as GameKey | 'total' | 'typing', game === 'typing' ? mode : null, lang, q.has('fresh')),
       getSessionStudentId(),
     ]);
-    // 타수를 그 글을 끝낸 시간으로 바꿉니다
-    const size = game === 'typing' && mode ? graphemes(textFor(mode as TypingMode, lang as 'ko' | 'km' | 'en')).length : 0;
-    const shown = all.map(({ sec, ...r }, i) => ({ ...r, rank: i + 1, ...(size && sec ? { sec: Math.round((size * 600) / sec) / 10 } : {}) }));
+    // 글마다 길이가 달라 걸린 시간 대신 타수로 견줍니다
+    const shown = all.map(({ sec: _sec, ...r }, i) => ({ ...r, rank: i + 1 }));
     return NextResponse.json({
       game, total: all.length, rankings: shown.slice(0, 50),
       me: shown.find((r) => r.student_id === myId) ?? null,
