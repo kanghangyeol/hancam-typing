@@ -100,7 +100,7 @@ const en: Dict = {
   title: 'HanCam Typing',
   home: 'Home', settings: 'Settings', practice: 'Typing practice', games: 'Games', ranking: 'Ranking', records: 'My records',
   name: 'Name', className: 'Class', avatar: 'Avatar', pin: '4-digit PIN', signup: 'Sign up', signupButton: 'Sign up',
-  teamButton: 'Our Team', teamTitle: 'Meet the HoneyCambo Team', teamMembers: 'Members', teamRole: { dad: 'Dad', director: 'Director', daughter: 'Daughter', leader: 'Team Leader', subLeader: 'Vice Leader' }, login: 'Enter', loginButton: 'Log in',
+  teamButton: 'Our Team', teamTitle: 'HoneyCambo Team', teamMembers: 'Members', teamRole: { dad: 'Dad', director: 'Director', daughter: 'Daughter', leader: 'Team Leader', subLeader: 'Vice Leader' }, login: 'Enter', loginButton: 'Log in',
   score: 'Score', time: 'Time', combo: 'Combo', correct: 'Correct!', wrong: 'Try again', start: 'Start', again: 'Play again',
   typeWord: 'Type the word', chooseWord: 'Choose the right word', result: 'Result', loading: 'Loading…',
   noRanking: 'No records yet', 

@@ -320,6 +320,8 @@ html[data-lang="ko"] .practice-text { word-break: keep-all; }
 .team { position: absolute; inset: 5.6% 8% 11.5%; display: flex; flex-direction: column; align-items: center; color: #fbf6e6; text-align: center; }
 .team ul { list-style: none; margin: 0; padding: 0; width: 100%; }
 .team h1 { margin: 1.6cqh 0 0; font-size: 5.2cqh; font-weight: 700; line-height: 1.35; color: #ffe27a; }
+.team h1 { display: flex; align-items: center; gap: 1.2cqh; }
+.team-heart { width: 5cqh; height: 5cqh; flex: none; }
 .team-leads { display: flex; justify-content: center; margin-top: 1.4cqh !important; }
 .team-leads li { width: 33.333%; font-size: 4.3cqh; font-weight: 700; line-height: 1.3; }
 .team-leads small { display: block; font-size: 2.5cqh; line-height: 1.45; color: #ffb9c6; }
