@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
       source: '/:dir(ui|sprites|photos)/:path*',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
     }, {
+      // 판 번호(?v=)가 붙은 그림은 바뀌면 주소가 달라지므로, 수업 내내 다시 묻지 않게 1년 동안 그대로 씁니다
+      source: '/:dir(ui|sprites)/:path*',
+      has: [{ type: 'query', key: 'v' }],
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    }, {
       source: '/:path*',
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },

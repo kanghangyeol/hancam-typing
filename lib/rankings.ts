@@ -3,7 +3,7 @@ import type { GameKey } from './games';
 import { RANK_SINCE } from './goals';
 
 type RankRow = { student_id: string; student_name: string; avatar_id: string; score: number; games?: number; sec?: number; accuracy?: number };
-type Raw = { student_id: string; score?: number; game_key?: string; wpm?: number; accuracy?: number; duration_sec: number; students: { name: string; avatar_id: string } | null };
+type Raw = { id?: string; created_at?: string; student_id: string; score?: number; game_key?: string; wpm?: number; accuracy?: number; duration_sec: number; students: { name: string; avatar_id: string } | null };
 
 const PAGE = 1000;
 const who = 'students!inner(name, avatar_id, is_active)';
@@ -19,12 +19,38 @@ async function pages(query: (from: number, to: number) => PromiseLike<{ data: un
   }
 }
 
+/** 데이터베이스에 순위 함수(supabase/2026-12-24-rankings.sql)가 아직 없으면 잠시 예전 방식으로 읽습니다 */
+let noFunctionsUntil = 0;
+const missing = (e: unknown) => ['PGRST202', '42883'].includes((e as { code?: string })?.code ?? '');
+
+/** 학생마다 가장 좋은 기록 한 줄씩만 받습니다. 함수가 없으면 null */
+async function best(db: SupabaseClient, fn: string, args: Record<string, unknown>, keys: string[]): Promise<Raw[] | null> {
+  if (Date.now() < noFunctionsUntil) return null;
+  try {
+    const rows = await pages((a, b) => keys.reduce((q, k) => q.order(k), db.rpc(fn, args)).range(a, b));
+    return (rows as unknown as (Raw & { student_name: string; avatar_id: string })[])
+      .map(({ student_name, avatar_id, ...r }) => ({ ...r, students: { name: student_name, avatar_id } }));
+  } catch (e) {
+    if (!missing(e)) throw e;
+    noFunctionsUntil = Date.now() + 5 * 60_000;
+    return null;
+  }
+}
+const byOrder = (keys: [keyof Raw, 1 | -1][]) => (a: Raw, b: Raw) => {
+  for (const [k, dir] of keys) {
+    const x = a[k] as number | string; const y = b[k] as number | string;
+    if (x !== y) return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x) < String(y) ? -1 : 1) * dir;
+  }
+  return 0;
+};
+
 async function games(db: SupabaseClient, game: GameKey | 'total'): Promise<RankRow[]> {
-  const rows = await pages((a, b) => {
+  const fast = await best(db, 'rank_game_best', { p_game: game === 'total' ? null : game, p_since: RANK_SINCE }, ['student_id', 'game_key']);
+  // 같은 점수면 짧게 걸린 쪽, 그다음 먼저 세운 쪽이 앞입니다
+  const rows = fast?.map((r) => ({ ...r, score: Number(r.score) })).sort(byOrder([['score', -1], ['duration_sec', 1], ['created_at', 1], ['id', 1]])) ?? await pages((a, b) => {
     let q = db.from('game_scores').select(`student_id, game_key, score, duration_sec, ${who}`)
       .eq('is_hidden', false).eq('students.is_active', true).gte('created_at', RANK_SINCE);
     if (game !== 'total') q = q.eq('game_key', game);
-    // 같은 점수면 짧게 걸린 쪽, 그다음 먼저 세운 쪽이 앞입니다
     return q.order('score', { ascending: false }).order('duration_sec').order('created_at').order('id').range(a, b);
   });
   const seen = new Set<string>(); const byKid = new Map<string, RankRow>();
@@ -40,9 +66,10 @@ async function games(db: SupabaseClient, game: GameKey | 'total'): Promise<RankR
   return game === 'total' ? list.sort((a, b) => b.score - a.score) : list;
 }
 
-/** 타자: mode가 있으면 같은 글을 끝낸 시간순, 없으면 가장 빠른 타수순 */
+/** 타자: 가장 빠른 타수순. mode가 있으면 그 모드·언어 안에서 */
 async function typing(db: SupabaseClient, mode: string | null, lang: string): Promise<RankRow[]> {
-  const rows = await pages((a, b) => {
+  const fast = await best(db, 'rank_typing_best', { p_mode: mode, p_lang: lang }, ['student_id']);
+  const rows = fast?.map((r) => ({ ...r, wpm: Number(r.wpm), accuracy: Number(r.accuracy) })).sort(byOrder([['wpm', -1], ['accuracy', -1], ['created_at', 1], ['id', 1]])) ?? await pages((a, b) => {
     let q = db.from('typing_records').select(`student_id, wpm, accuracy, duration_sec, ${who}`)
       .eq('students.is_active', true);
     if (mode) q = q.eq('mode', mode).eq('language', lang);
