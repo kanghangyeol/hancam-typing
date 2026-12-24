@@ -9,6 +9,7 @@ import { logoutAndGo } from '@/components/AuthWatcher';
 import { FramedFace, Sprite } from '@/components/Sprite';
 import { UI_ASSETS } from '@/lib/games';
 import { getVolume, playSound, setVolume } from '@/lib/sound';
+import { saveSetting } from '@/lib/settings';
 
 export default function SettingsPage() {
   const { t } = useLang();
@@ -54,8 +55,8 @@ export default function SettingsPage() {
         <input type="range" min={0} max={1} step={0.1} value={volume} aria-label={t.sound} className="px-range"
           style={{ left: '52.8%', top: '26.9%', width: '17.3%', ['--v' as string]: `${volume * 100}%` }}
           onChange={(e) => { const v = Number(e.target.value); setVol(v); setVolume(v); }} onPointerUp={() => playSound('correct')} onKeyUp={() => playSound('correct')} />
-        {toggle(t.keyLetters, 40.4, letters, () => { const v = !letters; setLetters(v); localStorage.setItem('hancam-keys', v ? '1' : '0'); })}
-        {toggle(t.showHands, 53.8, hands, () => { const v = !hands; setHands(v); localStorage.setItem('hancam-hands', v ? '1' : '0'); })}
+        {toggle(t.keyLetters, 40.4, letters, () => { const v = !letters; setLetters(v); saveSetting({ keys: v }); })}
+        {toggle(t.showHands, 53.8, hands, () => { const v = !hands; setHands(v); saveSetting({ hands: v }); })}
         {toggle(t.fullScreen, 67.3, full, () => { void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {}); })}
 
         <span className="absolute" style={{ left: '29.6%', top: '80.8%', transform: 'translate(-50%,-50%)' }}>{!checked ? null : student ? <FramedFace id={student.avatar_id} photo={student.profile_photo_url} size={8.6} /> : <Sprite src="/sprites/icon/person.webp" className="w-[9cqh] h-[8cqh] object-contain" />}</span>

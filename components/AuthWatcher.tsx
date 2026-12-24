@@ -5,6 +5,7 @@ import { readMe, rememberMe } from '@/lib/me';
 import type { Me } from '@/lib/me-store';
 import { call, flushRecords, serverLogout, settleLogout } from '@/lib/net';
 import { POLICY } from '@/lib/policy';
+import { endStudent, flushSettings } from '@/lib/settings';
 
 /** 미사용 10분 자동 로그아웃. 로그인 상태일 때만 동작합니다. */
 export function AuthWatcher() {
@@ -50,7 +51,7 @@ export function AuthWatcher() {
       if (d?.student && !readMe()?.student && !localStorage.getItem('hancam-leaving')) rememberMe({ student: d.student });
     };
     void who();
-    const go = () => void flushRecords();
+    const go = () => { void flushRecords(); void flushSettings(); };
     const first = setTimeout(go, 3000);
     const id = setInterval(go, 20_000);
     window.addEventListener('online', go);
@@ -62,7 +63,10 @@ export function AuthWatcher() {
 
 async function logout() {
   localStorage.removeItem('hancam-guest');
+  // 방금 바꾼 설정을 계정에 남기고(끊겨 있으면 다음에 로그인할 때 보냅니다), 이 컴퓨터 설정으로 되돌립니다
+  await flushSettings(4000).catch(() => {});
   rememberMe(null);
+  endStudent();
   await serverLogout();
 }
 

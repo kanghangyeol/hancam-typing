@@ -1,4 +1,5 @@
 "use client";
+import { saveSetting } from '@/lib/settings';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
@@ -41,7 +42,7 @@ export default function PracticePage() {
     if (!auto) { newSet(); setDone(false); }
     const all = { ...pick, [`${mode}-${lang}`]: (next + count) % count };
     setPick(all);
-    try { localStorage.setItem('hancam-texts', JSON.stringify(all)); } catch { /* 기억 못 해도 연습은 됩니다 */ }
+    saveSetting({ texts: all });
   };
   // 국가는 화면 언어와 상관없이 그 나라 글자 자판을 보여줍니다
   const layout = lesson === 'cambodia' ? 'km' : lesson === 'korea' ? 'ko' : lang;

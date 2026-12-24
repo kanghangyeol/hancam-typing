@@ -10,6 +10,7 @@ import { AvatarImage, SPRITE, Sprite } from '@/components/Sprite';
 import { PinPad } from '@/components/PinPad';
 import { rememberMe } from '@/lib/me';
 import { call, forgetLogout, post, settleLogout } from '@/lib/net';
+import { startStudent } from '@/lib/settings';
 import { img } from '@/lib/img';
 import { errorText } from '@/lib/i18n';
 
@@ -62,6 +63,8 @@ function LoginInner() {
       forgetLogout();
       rememberMe(null);
       rememberMe({ student: { id: selected.id, name: selected.name, avatar_id: selected.avatar_id, level: selected.level } });
+      const data = (await res.json().catch(() => ({}))) as { settings?: unknown };
+      startStudent(selected.id, data.settings);
       router.push('/home');
       return;
     }

@@ -202,3 +202,4 @@ end $$;
 -- on conflict (id) do nothing;
 
 -- 순위를 빠르게 하는 함수는 supabase/2026-12-24-rankings.sql 에 있습니다. 새로 만들 때 그 파일도 이어서 실행하세요.
+-- 학생별 설정 칸은 supabase/2026-12-24-settings.sql 에 있습니다.

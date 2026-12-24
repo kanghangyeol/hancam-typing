@@ -5,6 +5,8 @@ import { Butterflies } from '@/components/Butterflies';
 import { Stage } from '@/components/Stage';
 import { rememberMe } from '@/lib/me';
 import { call, forgetLogout, post, settleLogout } from '@/lib/net';
+import { startStudent } from '@/lib/settings';
+import type { Me } from '@/lib/me-store';
 import { useLang } from '@/components/LanguageProvider';
 import { AvatarPicker } from '@/components/AvatarPicker';
 import { UI_ASSETS } from '@/lib/games';
@@ -51,6 +53,9 @@ export default function SignupPage() {
       localStorage.removeItem('hancam-guest');
       forgetLogout();
       rememberMe(null);
+      const { student } = (await res.json().catch(() => ({}))) as { student?: Me & { settings?: unknown } };
+      // 새 학생은 이 컴퓨터의 지금 설정으로 시작합니다
+      if (student?.id) { rememberMe({ student }); startStudent(student.id, student.settings); }
       router.push('/home');
       return;
     }

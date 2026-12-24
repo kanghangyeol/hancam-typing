@@ -1,4 +1,5 @@
 "use client";
+import { saveSetting } from './settings';
 /** 설정의 소리 켜짐/꺼짐을 따르는 짧은 효과음 (WebAudio, 파일 없음). */
 let ctx: AudioContext | null = null;
 
@@ -8,7 +9,7 @@ export function getVolume(): number {
   if (v !== null) return Math.min(1, Math.max(0, Number(v) || 0));
   return localStorage.getItem('hancam-sound') === '0' ? 0 : 0.6;
 }
-export function setVolume(v: number) { localStorage.setItem('hancam-volume', String(v)); }
+export function setVolume(v: number) { saveSetting({ volume: v }); }
 
 function beep(freq: number, start: number, dur: number, type: OscillatorType = 'square') {
   if (!ctx) return;
