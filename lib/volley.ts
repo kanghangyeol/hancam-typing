@@ -83,7 +83,7 @@ export function stepVolley(s: Volley, input: Input, dt: number, level: number, r
 
   ball.x += ball.vx * dt; ball.y += ball.vy * dt + 0.5 * GRAVITY * dt * dt; ball.vy += GRAVITY * dt;
 
-  if (ball.last === 'foe' && touch(s, me, 6.5)) {
+  if (ball.last === 'foe' && touch(s, me, 5.5)) {
     const spike = me.y < COURT.ground - 2.5;
     // 누르고 있는 방향으로 짧게·길게 보낼 수 있습니다
     const tx = me.dir < 0 ? 92 + random() * 8 : me.dir > 0 ? 136 + random() * 10 : 100 + random() * 36;
@@ -91,16 +91,16 @@ export function stepVolley(s: Volley, input: Input, dt: number, level: number, r
     launch(s, tx, spike ? 0.75 : 1.3, 'me', spike);
     s.rally += 1;
     const hh = hardness(level, s.rally);
-    s.foeAttack = random() < Math.min(0.95, 0.6 + hh * 0.1);
+    s.foeAttack = random() < Math.min(0.97, 0.75 + hh * 0.08);
     s.thinkAt = s.t + Math.max(0.08, 0.3 - hh * 0.05);
     // 상대도 가끔 놓칩니다. 스파이크는 받기 더 어렵고, 점점 실수가 줄어듭니다.
-    const slip = Math.max(0.02, 0.08 - hh * 0.02) + (spike ? Math.max(0.07, 0.15 - hh * 0.02) : 0);
+    const slip = Math.max(0.01, 0.05 - hh * 0.015) + (spike ? Math.max(0.04, 0.1 - hh * 0.02) : 0);
     s.aim = ball.landX + (random() < slip ? (random() < 0.5 ? -13 : 13) : (random() - 0.5) * 6);
   } else if (ball.last === 'me' && touch(s, foe, 6)) {
     foe.hitAt = s.t; foe.spike = foe.y < COURT.ground - 2.5;
     // 점프해서 때리면 내가 없는 쪽으로 빠르게, 아니면 아무 데나 높이 넘깁니다
     const away = me.x < 40 ? 54 + random() * 16 : 11 + random() * 13;
-    if (foe.spike) launch(s, away, Math.max(0.42, 0.7 - h * 0.07), 'foe', true);
+    if (foe.spike) launch(s, away, Math.max(0.38, 0.62 - h * 0.06), 'foe', true);
     else launch(s, 12 + random() * 58, Math.max(0.75, 1.15 - h * 0.09), 'foe', false);
   }
 
