@@ -67,10 +67,10 @@ export function VolleyGame({ level, playing, onPoint }: { level: number; playing
       spin += b.vx * 0.12;
       parts.ball.style.transform = `translate(${X(b.x)}, ${Y(b.y)}) rotate(${spin}deg)`;
       parts.ballShadow.style.transform = `translate(${X(b.x)}, ${Y(COURT.ground)}) scale(${Math.max(0.3, 0.75 - (COURT.ground - b.y) * 0.007)})`;
-      // 내 쪽으로 오는 공이 떨어질 자리를 알려줍니다
+      // 내 쪽으로 오는 공을 머리 위로 받으려면 설 자리를 알려줍니다
       const show = s.phase === 'rally' && b.last === 'foe';
       parts.spot.style.opacity = show ? '1' : '0';
-      parts.spot.style.transform = `translate(${X(b.landX)}, ${Y(COURT.ground)}) scale(${1 + Math.sin(s.t * 9) * 0.08})`;
+      parts.spot.style.transform = `translate(${X(b.standX ?? b.landX)}, ${Y(COURT.ground)}) scale(${1 + Math.sin(s.t * 9) * 0.08})`;
       const hit = Math.max(s.me.hitAt, s.foe.hitAt); const age = s.t - hit;
       if (age === 0) parts.spark.style.transform = `translate(${X(b.x)}, ${Y(b.y)})`;
       parts.spark.style.opacity = age < 0.18 ? String(1 - age / 0.18) : '0';
