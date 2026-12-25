@@ -47,8 +47,8 @@ const BIRDS = ['bird', 'duck', 'chicken'];
 const clash = (a: Word, b: Word) => a.key === b.key || (BIRDS.includes(a.key) && BIRDS.includes(b.key) && (a.key === 'bird' || b.key === 'bird'));
 
 /** 정답 반짝이가 터지는 자리(%): 실제로 공이나 코코넛이 닿는 곳 */
-/** 무궁화꽃: 인형이 돌아본 뒤 다시 등을 돌리기까지(초). 키를 3초 안에 누르면 이때까지 멈춰 있습니다. */
-const TURN_SEC = 4.2;
+/** 무궁화꽃: 키를 눌러 멈춘 뒤 인형이 다시 등을 돌리기까지(초) */
+const HOLD_SEC = 2;
 
 const SPARK_AT: Partial<Record<GameKey, [number, number]>> = {
   monkey_coconut: [90, 40], soccer: [59, 50], photo_quiz: [35.8, 48],
@@ -170,8 +170,13 @@ export default function GamePage() {
       const tick = () => {
         if (!alive) return;
         const gone = (Date.now() - started) / 1000;
-        // 멈춘 뒤에는 인형이 돌아설 때까지 남은 시간을 셉니다
-        if (freezeRef.current.ok) { setHoldLeft(Math.max(0, TURN_SEC - gone)); if (gone < TURN_SEC) later(tick, 100); return; }
+        // 멈춘 뒤에는 2초를 세고, 다 세면 인형이 다시 등을 돌립니다
+        if (freezeRef.current.ok) {
+          const hold = HOLD_SEC - (Date.now() - freezeRef.current.at) / 1000;
+          setHoldLeft(Math.max(0, hold));
+          if (hold <= 0) cycle(false); else later(tick, 100);
+          return;
+        }
         const left = 3 - gone;
         setFreezeLeft(Math.max(left, 0));
         if (left <= 0) {
@@ -186,14 +191,13 @@ export default function GamePage() {
         later(tick, 100);
       };
       later(tick, 100);
-      later(() => { if (alive && freezeRef.current.ok) cycle(false); }, TURN_SEC * 1000);
     };
     cycle(false);
     const down = (e: KeyboardEvent) => {
       if (!alive || freezeRef.current.ok) return;
       if (e.code === `Key${freezeRef.current.key}`) {
         freezeRef.current.ok = true;
-        setHoldLeft(Math.max(0, TURN_SEC - (Date.now() - freezeRef.current.at) / 1000));
+        freezeRef.current.at = Date.now(); setHoldLeft(HOLD_SEC);
         setHolding(true); setFrozenOk(true); setLastOk(true); playSound('correct');
         setFeedback(t.frozen);
       }

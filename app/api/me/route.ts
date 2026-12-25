@@ -3,7 +3,7 @@ import { getServerSupabase } from '@/lib/supabase/server';
 import { getSessionStudentId } from '@/lib/session';
 import { EMPTY_MISSIONS, getMissions } from '@/lib/missions';
 import { FREE_AVATAR_IDS } from '@/lib/avatars';
-import { RANK_SINCE } from '@/lib/goals';
+import { RANK_SINCE, countsForRank } from '@/lib/goals';
 import { apiError } from '@/lib/api';
 
 /** 내 기록 화면 데이터: 프로필, 해금 아바타, 미션, 타자 분석, 게임별 최고 점수 */
@@ -20,7 +20,7 @@ export async function GET() {
         .eq('student_id', studentId).order('created_at', { ascending: false }).limit(50),
       supabase.from('typing_records').select('wpm').eq('student_id', studentId).order('wpm', { ascending: false }).limit(1),
       // 예전 방식의 점수는 비교할 수 없어 뺍니다
-      supabase.from('game_scores').select('game_key, score')
+      supabase.from('game_scores').select('game_key, score, created_at')
         .eq('student_id', studentId).eq('is_hidden', false).gte('created_at', RANK_SINCE)
         .order('created_at', { ascending: false }).limit(1000),
       supabase.from('game_scores').select('id', { count: 'exact', head: true }).eq('student_id', studentId).eq('is_hidden', false),
@@ -33,7 +33,7 @@ export async function GET() {
 
     const typing = typingRes.data ?? [];
     const bestByGame: Record<string, number> = {};
-    for (const s of bestRes.data ?? []) bestByGame[s.game_key] = Math.max(bestByGame[s.game_key] ?? 0, s.score);
+    for (const s of (bestRes.data ?? []).filter((r) => countsForRank(r.game_key, r.created_at))) bestByGame[s.game_key] = Math.max(bestByGame[s.game_key] ?? 0, s.score);
     const avg = (rows: number[]) => (rows.length ? Math.round((rows.reduce((a, b) => a + b, 0) / rows.length) * 10) / 10 : 0);
 
     return NextResponse.json({

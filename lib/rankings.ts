@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { GameKey } from './games';
-import { RANK_SINCE } from './goals';
+import { RANK_SINCE, countsForRank } from './goals';
 
 type RankRow = { student_id: string; student_name: string; avatar_id: string; score: number; at?: string; games?: number; sec?: number; accuracy?: number };
 type Raw = { id?: string; created_at?: string; student_id: string; score?: number; game_key?: string; wpm?: number; accuracy?: number; duration_sec: number; students: { name: string; avatar_id: string } | null };
@@ -56,7 +56,7 @@ async function games(db: SupabaseClient, game: GameKey | 'total'): Promise<RankR
   const seen = new Set<string>(); const byKid = new Map<string, RankRow>();
   for (const r of rows) {
     const id = `${r.student_id}|${r.game_key}`;
-    if (seen.has(id) || !r.students) continue;
+    if (seen.has(id) || !r.students || !countsForRank(r.game_key ?? '', r.created_at)) continue;
     seen.add(id);
     const kid = byKid.get(r.student_id) ?? { student_id: r.student_id, student_name: r.students.name, avatar_id: r.students.avatar_id, score: 0, games: 0 };
     kid.score += r.score ?? 0; kid.games! += 1;
