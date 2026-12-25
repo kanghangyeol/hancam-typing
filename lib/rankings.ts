@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { GameKey } from './games';
 import { RANK_SINCE } from './goals';
 
-type RankRow = { student_id: string; student_name: string; avatar_id: string; score: number; games?: number; sec?: number; accuracy?: number };
+type RankRow = { student_id: string; student_name: string; avatar_id: string; score: number; at?: string; games?: number; sec?: number; accuracy?: number };
 type Raw = { id?: string; created_at?: string; student_id: string; score?: number; game_key?: string; wpm?: number; accuracy?: number; duration_sec: number; students: { name: string; avatar_id: string } | null };
 
 const PAGE = 1000;
@@ -48,7 +48,7 @@ async function games(db: SupabaseClient, game: GameKey | 'total'): Promise<RankR
   const fast = await best(db, 'rank_game_best', { p_game: game === 'total' ? null : game, p_since: RANK_SINCE }, ['student_id', 'game_key']);
   // 같은 점수면 짧게 걸린 쪽, 그다음 먼저 세운 쪽이 앞입니다
   const rows = fast?.map((r) => ({ ...r, score: Number(r.score) })).sort(byOrder([['score', -1], ['duration_sec', 1], ['created_at', 1], ['id', 1]])) ?? await pages((a, b) => {
-    let q = db.from('game_scores').select(`student_id, game_key, score, duration_sec, ${who}`)
+    let q = db.from('game_scores').select(`student_id, game_key, score, duration_sec, created_at, ${who}`)
       .eq('is_hidden', false).eq('students.is_active', true).gte('created_at', RANK_SINCE);
     if (game !== 'total') q = q.eq('game_key', game);
     return q.order('score', { ascending: false }).order('duration_sec').order('created_at').order('id').range(a, b);
@@ -60,6 +60,8 @@ async function games(db: SupabaseClient, game: GameKey | 'total'): Promise<RankR
     seen.add(id);
     const kid = byKid.get(r.student_id) ?? { student_id: r.student_id, student_name: r.students.name, avatar_id: r.students.avatar_id, score: 0, games: 0 };
     kid.score += r.score ?? 0; kid.games! += 1;
+    // 기록을 세운 때. 전체 순위는 게임별 최고 기록 가운데 가장 최근 것
+    if (r.created_at && (!kid.at || r.created_at > kid.at)) kid.at = r.created_at;
     byKid.set(r.student_id, kid);
   }
   const list = [...byKid.values()];
@@ -70,7 +72,7 @@ async function games(db: SupabaseClient, game: GameKey | 'total'): Promise<RankR
 async function typing(db: SupabaseClient, mode: string | null, lang: string): Promise<RankRow[]> {
   const fast = await best(db, 'rank_typing_best', { p_mode: mode, p_lang: lang }, ['student_id']);
   const rows = fast?.map((r) => ({ ...r, wpm: Number(r.wpm), accuracy: Number(r.accuracy) })).sort(byOrder([['wpm', -1], ['accuracy', -1], ['created_at', 1], ['id', 1]])) ?? await pages((a, b) => {
-    let q = db.from('typing_records').select(`student_id, wpm, accuracy, duration_sec, ${who}`)
+    let q = db.from('typing_records').select(`student_id, wpm, accuracy, duration_sec, created_at, ${who}`)
       .eq('students.is_active', true);
     if (mode) q = q.eq('mode', mode).eq('language', lang);
     return q.order('wpm', { ascending: false }).order('accuracy', { ascending: false }).order('created_at').order('id').range(a, b);
@@ -79,7 +81,7 @@ async function typing(db: SupabaseClient, mode: string | null, lang: string): Pr
   for (const r of rows) {
     if (seen.has(r.student_id) || !r.students) continue;
     seen.add(r.student_id);
-    out.push({ student_id: r.student_id, student_name: r.students.name, avatar_id: r.students.avatar_id, score: Math.round(Number(r.wpm)), sec: Number(r.wpm), accuracy: Number(r.accuracy) });
+    out.push({ student_id: r.student_id, student_name: r.students.name, avatar_id: r.students.avatar_id, score: Math.round(Number(r.wpm)), sec: Number(r.wpm), accuracy: Number(r.accuracy), at: r.created_at });
   }
   return out;
 }

@@ -9,7 +9,7 @@ import { useLang } from './LanguageProvider';
 import { SPRITE, FramedFace, Sprite } from './Sprite';
 import { Stage } from './Stage';
 
-type RankItem = { rank: number; student_id: string; student_name: string; avatar_id: string; score: number; games?: number; sec?: number; accuracy?: number };
+type RankItem = { rank: number; student_id: string; student_name: string; avatar_id: string; score: number; at?: string; games?: number; sec?: number; accuracy?: number };
 
 /** 순위를 불러오고, 새 기록이 저장되면 스스로 다시 불러옵니다. refresh가 바뀌면 바로 새로 읽습니다. */
 export function useRanking(query: string, refresh = '') {

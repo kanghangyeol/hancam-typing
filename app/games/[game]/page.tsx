@@ -47,6 +47,9 @@ const BIRDS = ['bird', 'duck', 'chicken'];
 const clash = (a: Word, b: Word) => a.key === b.key || (BIRDS.includes(a.key) && BIRDS.includes(b.key) && (a.key === 'bird' || b.key === 'bird'));
 
 /** 정답 반짝이가 터지는 자리(%): 실제로 공이나 코코넛이 닿는 곳 */
+/** 무궁화꽃: 인형이 돌아본 뒤 다시 등을 돌리기까지(초). 키를 3초 안에 누르면 이때까지 멈춰 있습니다. */
+const TURN_SEC = 4.2;
+
 const SPARK_AT: Partial<Record<GameKey, [number, number]>> = {
   monkey_coconut: [90, 40], soccer: [59, 50], photo_quiz: [35.8, 48],
 };
@@ -79,10 +82,12 @@ export default function GamePage() {
   const [dollWatching, setDollWatching] = useState(false);
   const [freezeKey, setFreezeKey] = useState('F');
   const [freezeLeft, setFreezeLeft] = useState(3);
+  /** 키를 눌러 멈춘 뒤 인형이 다시 돌아설 때까지 남은 초 */
+  const [holdLeft, setHoldLeft] = useState(0);
   const [holding, setHolding] = useState(false);
   const [frozenOk, setFrozenOk] = useState(false);
   const [lives, setLives] = useState(3);
-  const freezeRef = useRef({ key: 'F', ok: false, lives: 3 });
+  const freezeRef = useRef({ key: 'F', ok: false, lives: 3, at: 0 });
   const [resolving, setResolving] = useState(false);
   const [gain, setGain] = useState<{ n: number } | null>(null);
   const [arrowShot, setArrowShot] = useState<{ x: number; y: number; n: number; ok: boolean } | null>(null);
@@ -159,12 +164,15 @@ export default function GamePage() {
         return;
       }
       const k = KEYS[Math.floor(Math.random() * KEYS.length)];
-      freezeRef.current = { key: k, ok: false, lives: freezeRef.current.lives };
+      freezeRef.current = { key: k, ok: false, lives: freezeRef.current.lives, at: Date.now() };
       setFreezeKey(k); setFreezeLeft(3); setHolding(false); setFrozenOk(false);
       const started = Date.now();
       const tick = () => {
-        if (!alive || freezeRef.current.ok) return;
-        const left = 3 - (Date.now() - started) / 1000;
+        if (!alive) return;
+        const gone = (Date.now() - started) / 1000;
+        // 멈춘 뒤에는 인형이 돌아설 때까지 남은 시간을 셉니다
+        if (freezeRef.current.ok) { setHoldLeft(Math.max(0, TURN_SEC - gone)); if (gone < TURN_SEC) later(tick, 100); return; }
+        const left = 3 - gone;
         setFreezeLeft(Math.max(left, 0));
         if (left <= 0) {
           freezeRef.current.lives -= 1;
@@ -178,13 +186,14 @@ export default function GamePage() {
         later(tick, 100);
       };
       later(tick, 100);
-      later(() => { if (alive && freezeRef.current.ok) cycle(false); }, 4200);
+      later(() => { if (alive && freezeRef.current.ok) cycle(false); }, TURN_SEC * 1000);
     };
     cycle(false);
     const down = (e: KeyboardEvent) => {
       if (!alive || freezeRef.current.ok) return;
       if (e.code === `Key${freezeRef.current.key}`) {
         freezeRef.current.ok = true;
+        setHoldLeft(Math.max(0, TURN_SEC - (Date.now() - freezeRef.current.at) / 1000));
         setHolding(true); setFrozenOk(true); setLastOk(true); playSound('correct');
         setFeedback(t.frozen);
       }
@@ -282,7 +291,7 @@ export default function GamePage() {
         sub={cleared ? t.goalDone : ended.caught ? t.goalCaught : t.goalTimeUp}
         stars={starsForScore(finalScore(key, ended.correct, ended.sec))} note={saveNote} saved={ended.correct === 0 || saveNote.startsWith(t.scoreSaved)}
         onAgain={key === 'maze' ? () => { round.current += 1; savedRef.current = false; setSaveNote(''); setEnded(null); } : start}
-        next={{ label: t.games, href: '/games' }} valueOf={gameValue(key, t.seconds)} />
+        next={{ label: t.otherGame, href: '/games' }} valueOf={gameValue(key, t.seconds)} />
     );
   }
 
@@ -407,9 +416,9 @@ export default function GamePage() {
             </span>
             {playing && dollWatching && (
               <div className="panel center-box flex-col gap-[0.5cqh] px-[2.4cqw] py-[1cqh] absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 z-30">
-                <span className="font-black text-[2.5cqh]">{frozenOk ? t.frozen : t.freezeKeyHint}</span>
+                <span className="font-black text-[2.5cqh]">{frozenOk ? t.frozenWait : t.freezeKeyHint}</span>
                 <span className={`game-btn w-[9cqw] h-[11cqh] text-[6cqh] ${holding ? 'primary' : ''}`}>{freezeKey}</span>
-                <span className="font-black text-[2.6cqh]">{frozenOk ? '✓' : `${freezeLeft.toFixed(1)}s`}</span>
+                <span className="font-black text-[2.6cqh]">{frozenOk ? `✓ ${holdLeft.toFixed(1)}s` : `${freezeLeft.toFixed(1)}s`}</span>
               </div>
             )}
             {/* 술래 인형: 돌아설 때 몸을 휙 돌립니다 */}

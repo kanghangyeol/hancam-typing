@@ -4,7 +4,7 @@ import { useMe } from '@/lib/me';
 import { useLang } from './LanguageProvider';
 import { SPRITE, Sprite } from './Sprite';
 import { playSound } from '@/lib/sound';
-import { STAGES, catStarts, stepCat, type Cat, type Pos } from '@/lib/maze';
+import { STAGES, catStarts, catStepMs, stepCat, type Cat, type Pos } from '@/lib/maze';
 import { ACT, Frames } from './Frames';
 import { Confetti } from './Effects';
 import { CountUp, Hearts, HudCell } from './HudFx';
@@ -100,13 +100,13 @@ export function MazeGame({ initialStage = 0, onFinish }: {
     return () => clearTimeout(id);
   }, [state, time, finishAll]);
 
-  // 고양이: 가까우면 쫓고, 지치면 쉽니다(규칙은 lib/maze.ts)
+  // 고양이: 가까우면 쫓고, 지치면 쉽니다(규칙은 lib/maze.ts). 첫 번째 고양이는 단계가 오를수록 빨라집니다.
   useEffect(() => {
     if (state !== 'playing') return;
-    const id = setInterval(() => {
-      setCats((cs) => cs.map((c) => stepCat(def, c, mouseRef.current)));
-    }, def.catMs);
-    return () => clearInterval(id);
+    const ids = Array.from({ length: def.cats }, (_, i) => setInterval(() => {
+      setCats((cs) => cs.map((c, j) => (j === i ? stepCat(def, c, mouseRef.current) : c)));
+    }, catStepMs(def, i)));
+    return () => ids.forEach(clearInterval);
   }, [state, def]);
 
   // 잡힘/탈출 판정: 클리어하면 다음 맵으로
@@ -173,7 +173,7 @@ export function MazeGame({ initialStage = 0, onFinish }: {
           );
         })}
         {cats.map((c, i) => (
-          <span key={i} className={`maze-actor ${c.hunter ? 'cat-hunter' : ''}`} style={{ ...cell(c), transition: `left ${def.catMs * 0.9}ms linear, top ${def.catMs * 0.9}ms linear` }}>
+          <span key={i} className={`maze-actor ${c.hunter ? 'cat-hunter' : ''}`} style={{ ...cell(c), transition: `left ${catStepMs(def, i) * 0.9}ms linear, top ${catStepMs(def, i) * 0.9}ms linear` }}>
             {walker(ACT.cat, c.from ? c.x - c.from.x : 0, c.from ? c.y - c.from.y : 0, over ? 5 : c.rest > 0 ? 4 : -1)}
             {c.rest > 0 && !over && <span className="cat-zzz">z z</span>}
           </span>

@@ -7,6 +7,7 @@ import { GAME_KEYS, GAMES, UI_ASSETS, type GameKey } from '@/lib/games';
 import { SPRITE, Sprite, FramedFace } from '@/components/Sprite';
 import { useRanking } from '@/components/Ranking';
 import { recordText } from '@/lib/goals';
+import { whenText } from '@/lib/when';
 
 type Board = GameKey | 'total' | 'typing';
 const BOARDS: Board[] = ['total', ...GAME_KEYS, 'typing'];
@@ -61,7 +62,10 @@ export default function RankingPage() {
                 <FramedFace id={row.avatar_id} size={8.6} />
               </span>
               <span className="absolute flex items-center justify-between gap-[1cqw] text-[2.6cqh]" style={{ ...at(game === 'total' || game === 'typing' ? 59.6 : 57, game === 'total' || game === 'typing' ? '25%' : '20%'), lineHeight: 'var(--lh)' }}>
-                <span className="fit">{row.student_name}</span>
+                <span className="flex flex-col min-w-0">
+                  <span className="fit">{row.student_name}</span>
+                  {row.at && <span className="text-[1.7cqh] font-bold text-[#8a6a45] whitespace-nowrap tabular-nums">{whenText(row.at, lang)}</span>}
+                </span>
                 <span className="text-[2.1cqh] text-[#8a6a45] shrink-0">{game === 'total' ? `${row.games ?? 0} ${t.gamesUnit}` : game === 'typing' ? `${t.accuracy} ${Math.round(row.accuracy ?? 0)}%` : ''}</span>
               </span>
               <span className="absolute center-box text-[3cqh] tabular-nums" style={{ ...at(78.8), transform: 'translate(-100%,-50%)' }}>{game === 'total' || game === 'typing' ? row.score : recordText(game, row.score, t.seconds)}</span>

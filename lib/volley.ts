@@ -7,7 +7,7 @@ type Player = { x: number; y: number; vy: number; dir: -1 | 0 | 1; hitAt: number
 export type Volley = {
   t: number; me: Player; foe: Player;
   ball: { x: number; y: number; vx: number; vy: number; landX: number; last: Side; spike: boolean };
-  phase: 'rally' | 'point'; pointAt: number; winner: Side | null; aim: number; thinkAt: number; foeAttack: boolean;
+  phase: 'rally' | 'point'; pointAt: number; rally: number; winner: Side | null; aim: number; thinkAt: number; foeAttack: boolean;
 };
 export type Input = { left: boolean; right: boolean; jump: boolean };
 
@@ -28,7 +28,7 @@ function launch(s: Volley, tx: number, sec: number, by: Side, spike: boolean) {
 }
 
 export function serve(s: Volley, random = Math.random) {
-  s.phase = 'rally'; s.winner = null;
+  s.phase = 'rally'; s.winner = null; s.rally = 0;
   s.me = player(40); s.foe = player(120);
   s.ball = { x: 118, y: 42, vx: 0, vy: 0, landX: 40, last: 'foe', spike: false };
   launch(s, 28 + random() * 26, 1.5, 'foe', false);
@@ -48,6 +48,12 @@ function touch(s: Volley, p: Player, reach: number): boolean {
   return Math.abs(dx) < reach && dy > -14 && dy < 11;
 }
 
+/**
+ * 얼마나 어려운지(1부터). 점수를 낼수록, 그리고 한 랠리에서 공을 주고받을수록 점점 올라갑니다.
+ * 처음 몇 번은 쉽게 받아 넘길 수 있고, 랠리가 길어지면 상대가 빨라지고 실수가 줄어듭니다.
+ */
+export const hardness = (level: number, rally: number) => level + Math.min(rally, 6) * 0.35;
+
 /** 한 순간(dt초)을 진행하고, 점수가 나면 이긴 쪽을 돌려줍니다. */
 export function stepVolley(s: Volley, input: Input, dt: number, level: number, random = Math.random): Side | null {
   s.t += dt;
@@ -61,8 +67,9 @@ export function stepVolley(s: Volley, input: Input, dt: number, level: number, r
   me.x = clamp(me.x + me.dir * PLAYER_SPEED * dt, COURT.left, COURT.net - 9);
   if (input.jump && me.y >= COURT.ground) me.vy = -JUMP;
 
-  // 상대: 공이 넘어오면 잠깐 생각한 뒤 낙하지점으로 달려갑니다. 레벨이 오르면 조금씩 빨라집니다.
-  const speed = Math.min(42, 24 + level * 3);
+  // 상대: 공이 넘어오면 잠깐 생각한 뒤 낙하지점으로 달려갑니다. 점점 빨라집니다.
+  const h = hardness(level, s.rally);
+  const speed = Math.min(48, 23 + h * 4);
   const goal = ball.last === 'me' ? (s.t > s.thinkAt ? s.aim : foe.x) : 118;
   const gap = goal - foe.x;
   foe.dir = Math.abs(gap) < 1 ? 0 : gap < 0 ? -1 : 1;
@@ -81,17 +88,19 @@ export function stepVolley(s: Volley, input: Input, dt: number, level: number, r
     const tx = me.dir < 0 ? 92 + random() * 8 : me.dir > 0 ? 136 + random() * 10 : 100 + random() * 36;
     me.hitAt = s.t; me.spike = spike;
     launch(s, tx, spike ? 0.75 : 1.3, 'me', spike);
-    s.foeAttack = random() < Math.min(0.85, 0.5 + level * 0.09);
-    s.thinkAt = s.t + Math.max(0.15, 0.42 - level * 0.03);
-    // 상대도 가끔 놓칩니다. 스파이크는 받기 더 어렵고, 레벨이 오르면 실수가 줄어듭니다.
-    const slip = Math.max(0.08, 0.24 - level * 0.04) + (spike ? 0.28 : 0);
+    s.rally += 1;
+    const hh = hardness(level, s.rally);
+    s.foeAttack = random() < Math.min(0.9, 0.4 + hh * 0.1);
+    s.thinkAt = s.t + Math.max(0.1, 0.45 - hh * 0.05);
+    // 상대도 가끔 놓칩니다. 스파이크는 받기 더 어렵고, 점점 실수가 줄어듭니다.
+    const slip = Math.max(0.05, 0.25 - hh * 0.045) + (spike ? Math.max(0.14, 0.28 - hh * 0.02) : 0);
     s.aim = ball.landX + (random() < slip ? (random() < 0.5 ? -13 : 13) : (random() - 0.5) * 6);
   } else if (ball.last === 'me' && touch(s, foe, 6)) {
     foe.hitAt = s.t; foe.spike = foe.y < COURT.ground - 2.5;
     // 점프해서 때리면 내가 없는 쪽으로 빠르게, 아니면 아무 데나 높이 넘깁니다
     const away = me.x < 40 ? 54 + random() * 16 : 11 + random() * 13;
-    if (foe.spike) launch(s, away, Math.max(0.62, 0.92 - level * 0.06), 'foe', true);
-    else launch(s, 12 + random() * 58, Math.max(0.9, 1.25 - level * 0.07), 'foe', false);
+    if (foe.spike) launch(s, away, Math.max(0.55, 0.95 - h * 0.08), 'foe', true);
+    else launch(s, 12 + random() * 58, Math.max(0.8, 1.3 - h * 0.09), 'foe', false);
   }
 
   if (ball.y >= COURT.ground - COURT.ballR) {
