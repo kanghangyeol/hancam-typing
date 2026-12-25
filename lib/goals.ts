@@ -10,7 +10,7 @@ export const GOALS: Record<GameKey, { goal: number; limit: number }> = {
   monkey_coconut: { goal: 10, limit: 60 },
   soccer: { goal: 10, limit: 60 },
   volleyball: { goal: 2, limit: 180 },
-  red_light_green_light: { goal: 6, limit: 60 },
+  red_light_green_light: { goal: 10, limit: 120 },
   maze: { goal: 10, limit: 900 },
 };
 
@@ -20,8 +20,8 @@ export const WRONG_PENALTY = 2;
 /** 이 때부터의 기록만 순위에 씁니다. 그 전 점수는 계산 방식이 달라 비교할 수 없습니다. */
 export const RANK_SINCE = '2026-12-21T16:31:00Z';
 
-/** 규칙이 바뀐 게임은 그때부터의 기록만 순위에 씁니다. 배구: 제한 시간 1분 → 3분(2026-12-26) */
-const GAME_SINCE: Partial<Record<GameKey, string>> = { volleyball: '2026-12-25T16:40:00Z' };
+/** 규칙이 바뀐 게임은 그때부터의 기록만 순위에 씁니다. 배구: 제한 시간 1분 → 3분, 무궁화꽃: 단어 6개 → 10개·1분 → 2분(2026-12-26) */
+const GAME_SINCE: Partial<Record<GameKey, string>> = { volleyball: '2026-12-25T16:40:00Z', red_light_green_light: '2026-12-25T16:50:00Z' };
 /** 이 게임의 기록이 순위에 쓰이는지 */
 export const countsForRank = (game: string, createdAt: string | undefined) =>
   !createdAt || Date.parse(createdAt) >= Date.parse(GAME_SINCE[game as GameKey] ?? RANK_SINCE);

@@ -56,7 +56,7 @@ export const STAGES: StageDef[] = [
     '111010111110101111101', '100010000000100000101', '101110101110111110101', '101000100010001000101',
     '101010111011101010101', '100000000000000010001', '111111111111111111111',
   ] },
-  { catMs: 590, cats: 3, timeSec: 170, sight: 5, chase: 7, rest: 5, map: [
+  { catMs: 590, cats: 5, timeSec: 170, sight: 5, chase: 7, rest: 5, map: [
     '11111111111111111111111', '10000000100000000010001', '10111110101111101010101', '10000010000000101000001',
     '11111010111110101010101', '10000010001000101010101', '10111010101010101010101', '10000010000010101000001',
     '10101010111110101110101', '10100010100000100010101', '10111110101011101010101', '10100000101000101010001',
@@ -88,13 +88,18 @@ export function distances(map: string[], to: Pos): Map<string, number> {
 
 export function catStarts(def: StageDef): Cat[] {
   const w = def.map[0].length; const h = def.map.length;
-  // 세 번째 고양이는 한가운데에서 시작합니다
-  let mid = { x: w - 2, y: 1 }; let best = 99;
-  def.map.forEach((row, y) => [...row].forEach((c, x) => {
-    const d = Math.abs(x - (w - 1) / 2) + Math.abs(y - (h - 1) / 2);
-    if (c === '0' && d < best) { best = d; mid = { x, y }; }
-  }));
-  return [{ x: w - 2, y: 1 }, { x: 1, y: h - 2 }, mid].slice(0, def.cats).map((p, i) => ({ ...p, chase: 0, rest: 3, from: null, hunter: i === 0 && STAGES.indexOf(def) >= HUNT_FROM }));
+  // 주어진 자리에서 가장 가까운 빈칸
+  const near = (tx: number, ty: number): Pos => {
+    let at = { x: w - 2, y: 1 }; let best = 99;
+    def.map.forEach((row, y) => [...row].forEach((c, x) => {
+      const d = Math.abs(x - tx) + Math.abs(y - ty);
+      if (c === '0' && d < best) { best = d; at = { x, y }; }
+    }));
+    return at;
+  };
+  // 오른쪽 위, 왼쪽 아래, 한가운데, 그다음(마지막 단계) 위쪽 가운데와 아래쪽 가운데
+  const starts = [{ x: w - 2, y: 1 }, { x: 1, y: h - 2 }, near((w - 1) / 2, (h - 1) / 2), near((w - 1) / 2, 1), near((w - 1) / 2, h - 2)];
+  return starts.slice(0, def.cats).map((p, i) => ({ ...p, chase: 0, rest: 3, from: null, hunter: i === 0 && STAGES.indexOf(def) >= HUNT_FROM }));
 }
 
 /** 고양이가 한 칸 가는 시간(ms). 단계가 오를수록 첫 번째 고양이가 조금씩 더 빨라집니다(마지막 단계는 다른 고양이보다 약 30% 빠름). */
